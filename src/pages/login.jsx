@@ -18,6 +18,7 @@ import {
 } from '../utils/auth';
 import { openAuthPopup, watchAuthPopup } from '../utils/auth-popup';
 import { supportsPKCE } from '../utils/oauth-pkce';
+import { detectInstanceProtocol, getInstanceURL, saveInstanceProtocol } from '../utils/protocol';
 import store from '../utils/store';
 import {
   getCredentialApplication,
@@ -70,7 +71,9 @@ function Login() {
       // WEB_DOMAIN vs LOCAL_DOMAIN negotiation time
       // https://docs.joinmastodon.org/admin/config/#web_domain
       try {
-        const res = await fetch(`https://${instanceURL}/.well-known/host-meta`); // returns XML
+        // Detect protocol: try https first, then http
+        const protocol = await detectInstanceProtocol(instanceURL);
+        const res = await fetch(`${getInstanceURL(instanceURL)}/.well-known/host-meta`); // returns XML
         const text = await res.text();
         // Parse XML
         const parser = new DOMParser();
@@ -176,7 +179,7 @@ function Login() {
         .trim()
     : null;
   const instanceTextLooksLikeDomain =
-    /[^\s\r\n\t\/\\]+\.[^\s\r\n\t\/\\]+/.test(cleanInstanceText) &&
+    /[^\s\r\n\t\/\\]+/.test(cleanInstanceText) &&
     !/[\s\/\\@]/.test(cleanInstanceText);
 
   const instancesSuggestions = cleanInstanceText

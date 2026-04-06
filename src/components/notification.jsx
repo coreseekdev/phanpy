@@ -5,6 +5,7 @@ import { memo } from 'preact/compat';
 
 import { api } from '../utils/api';
 import { isFiltered } from '../utils/filters';
+import { getInstanceURL } from '../utils/protocol';
 import shortenNumber from '../utils/shorten-number';
 import states, { statusKey } from '../utils/states';
 import { getCurrentAccountID } from '../utils/store-utils';
@@ -619,7 +620,7 @@ function Notification({
                 })}
                 <br />
                 <a
-                  href={`https://${instance}/severed_relationships`}
+                  href={`${getInstanceURL(instance)}/severed_relationships`}
                   target="_blank"
                   rel="noopener"
                 >

@@ -13,6 +13,7 @@ import {
 import getTranslateTargetLanguage from '../utils/get-translate-target-language';
 import localeCode2Text from '../utils/localeCode2Text';
 import pmem from '../utils/pmem';
+import { getInstanceURL } from '../utils/protocol';
 
 import Icon from './icon';
 import LazyShazam from './lazy-shazam';
@@ -45,7 +46,7 @@ function _translangTranslate(text, source, target) {
     let fetchPromise;
     if (tooLong) {
       // POST
-      fetchPromise = fetch(`https://${instance}/api/v1/translate`, {
+      fetchPromise = fetch(`${getInstanceURL(instance)}/api/v1/translate`, {
         method: 'POST',
         priority: 'low',
         referrerPolicy: 'no-referrer',
@@ -61,7 +62,7 @@ function _translangTranslate(text, source, target) {
     } else {
       // GET
       fetchPromise = fetch(
-        `https://${instance}/api/v1/translate?sl=${encodeURIComponent(
+        `${getInstanceURL(instance)}/api/v1/translate?sl=${encodeURIComponent(
           source,
         )}&tl=${encodeURIComponent(target)}&text=${encodeURIComponent(text)}`,
         {

@@ -12,6 +12,7 @@ import {
   saveAccount,
   setCurrentAccountID,
 } from './store-utils';
+import { getInstanceURL, getInstanceProtocol, saveInstanceProtocol } from './protocol';
 
 // Default *fallback* instance
 const DEFAULT_INSTANCE = 'mastodon.social';
@@ -40,7 +41,7 @@ export function initClient({ instance, accessToken }) {
       .replace(/\/+$/, '')
       .toLowerCase();
   }
-  const url = instance ? `https://${instance}` : `https://${DEFAULT_INSTANCE}`;
+  const url = instance ? getInstanceURL(instance) : `https://${DEFAULT_INSTANCE}`;
 
   const masto = createRestAPIClient({
     url,
@@ -116,7 +117,7 @@ export async function initInstance(client, instance) {
   // spec: https://github.com/jhass/nodeinfo
   try {
     if (uri || domain) {
-      let urlBase = uri || `https://${domain}`;
+      let urlBase = uri || getInstanceURL(domain);
       const wellKnown = await (
         await fetch(`${urlBase}/.well-known/nodeinfo`)
       ).json();

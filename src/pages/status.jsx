@@ -36,6 +36,7 @@ import {
   EditHistoryProvider,
   useEditHistory,
 } from '../utils/edit-history-context';
+import { getInstanceURL } from '../utils/protocol';
 import htmlContentLength from '../utils/html-content-length';
 import shortenNumber from '../utils/shorten-number';
 import states, {
@@ -741,7 +742,7 @@ function StatusThread({ id, closeLink = '/', instance: propInstance }) {
     (async () => {
       try {
         const { instanceURL } = getCurrentAccount();
-        const contextURL = `https://${instanceURL}/api/v1/statuses/${id}/context`;
+        const contextURL = `${getInstanceURL(instanceURL)}/api/v1/statuses/${id}/context`;
         console.log('Clear cache', contextURL);
         const apiCache = await caches.open('api');
         await apiCache.delete(contextURL, { ignoreVary: true });

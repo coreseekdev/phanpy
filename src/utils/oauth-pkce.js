@@ -26,12 +26,14 @@ export async function generateCodeChallenge(v) {
   return base64urlencode(hashed);
 }
 
+import { getInstanceURL } from './protocol';
+
 // If /.well-known/oauth-authorization-server exists and code_challenge_methods_supported includes "S256", means support PKCE
 export async function supportsPKCE({ instanceURL }) {
   if (!instanceURL) return false;
   try {
     const res = await fetch(
-      `https://${instanceURL}/.well-known/oauth-authorization-server`,
+      `${getInstanceURL(instanceURL)}/.well-known/oauth-authorization-server`,
     );
     if (!res.ok || res.status !== 200) return false;
     const json = await res.json();

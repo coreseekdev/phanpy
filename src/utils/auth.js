@@ -1,4 +1,5 @@
 import { generateCodeChallenge, verifier } from './oauth-pkce';
+import { getInstanceURL } from './protocol';
 
 const {
   DEV,
@@ -31,7 +32,7 @@ export async function registerApplication({ instanceURL }) {
     website: WEBSITE || REDIRECT_URI,
   });
   const registrationResponse = await fetch(
-    `https://${instanceURL}/api/v1/apps`,
+    getInstanceURL(instanceURL, '/api/v1/apps'),
     {
       method: 'POST',
       headers: {
@@ -61,7 +62,7 @@ export async function getPKCEAuthorizationURL({
     scope: SCOPES,
   });
   if (forceLogin) params.append('force_login', true);
-  const authorizationURL = `https://${instanceURL}/oauth/authorize?${params.toString()}`;
+  const authorizationURL = `${getInstanceURL(instanceURL)}/oauth/authorize?${params.toString()}`;
   return [authorizationURL, codeVerifier];
 }
 
@@ -78,7 +79,7 @@ export async function getAuthorizationURL({
     response_type: 'code',
   });
   if (forceLogin) authorizationParams.append('force_login', true);
-  const authorizationURL = `https://${instanceURL}/oauth/authorize?${authorizationParams.toString()}`;
+  const authorizationURL = `${getInstanceURL(instanceURL)}/oauth/authorize?${authorizationParams.toString()}`;
   return authorizationURL;
 }
 
@@ -104,7 +105,7 @@ export async function getAccessToken({
   if (code_verifier) {
     params.append('code_verifier', code_verifier);
   }
-  const tokenResponse = await fetch(`https://${instanceURL}/oauth/token`, {
+  const tokenResponse = await fetch(`${getInstanceURL(instanceURL)}/oauth/token`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',
@@ -129,7 +130,7 @@ export async function revokeAccessToken({
       token,
     });
 
-    const revokeResponse = await fetch(`https://${instanceURL}/oauth/revoke`, {
+    const revokeResponse = await fetch(`${getInstanceURL(instanceURL)}/oauth/revoke`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/x-www-form-urlencoded',

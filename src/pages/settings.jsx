@@ -18,6 +18,7 @@ import { api, getPreferences, setPreferences } from '../utils/api';
 import getTranslateTargetLanguage from '../utils/get-translate-target-language';
 import localeCode2Text from '../utils/localeCode2Text';
 import prettyBytes from '../utils/pretty-bytes';
+import { getInstanceURL } from '../utils/protocol';
 import {
   initSubscription,
   isPushSupported,
@@ -358,7 +359,7 @@ function Settings({ onClose }) {
                 <Trans>
                   Synced to your server's settings.{' '}
                   <a
-                    href={`https://${instance}/`}
+                    href={`${getInstanceURL(instance)}/`}
                     target="_blank"
                     rel="noopener"
                   >
