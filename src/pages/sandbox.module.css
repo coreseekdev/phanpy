@@ -61,16 +61,16 @@
     @media (width > calc(400px + 320px)) {
       &.narrow {
         > [class^='status-'],
-        > .status,
-        > *:not(.status-card-link, [class^='status-']) > .status {
+        > :global(.status),
+        > *:not(:global(.status-card-link), [class^='status-']) > :global(.status) {
           max-width: 320px !important;
         }
       }
     }
 
     > [class^='status-'],
-    > .status,
-    > *:not(.status-card-link, [class^='status-']) > .status {
+    > :global(.status),
+    > *:not(:global(.status-card-link), [class^='status-']) > :global(.status) {
       min-width: 320px;
       max-width: 40em;
       background-color: var(--bg-color);
@@ -80,55 +80,55 @@
         0 8px 32px -4px var(--drop-shadow-color);
       view-transition-name: status;
 
-      > .status-pre-meta {
+      > :global(.status-pre-meta) {
         view-transition-name: status-pre-meta;
       }
     }
 
-    > .status,
-    > *:not(.status-card-link) > .status {
-      > .container > .meta {
+    > :global(.status),
+    > *:not(:global(.status-card-link)) > :global(.status) {
+      > :global(.container) > :global(.meta) {
         view-transition-name: status-meta;
       }
 
-      > a > .avatar {
+      > a > :global(.avatar) {
         view-transition-name: status-avatar;
       }
 
-      .content-container {
+      :global(.content-container) {
         view-transition-name: status-content-container;
       }
 
-      .media-container {
+      :global(.media-container) {
         view-transition-name: status-media;
       }
 
-      .poll {
+      :global(.poll) {
         view-transition-name: status-poll;
       }
 
-      .status-badge {
+      :global(.status-badge) {
         view-transition-name: status-badge;
       }
 
-      .actions {
+      :global(.actions) {
         view-transition-name: status-actions;
       }
 
-      .card-byline {
+      :global(.card-byline) {
         view-transition-name: status-card-byline;
       }
-      .card {
+      :global(.card) {
         view-transition-name: status-card;
       }
 
-      .status-card-link {
+      :global(.status-card-link) {
         * {
           view-transition-name: none !important;
         }
       }
 
-      .status-tags {
+      :global(.status-tags) {
         view-transition-name: status-tags;
       }
     }

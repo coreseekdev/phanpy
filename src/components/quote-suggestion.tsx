@@ -1,4 +1,4 @@
-import './quote-suggestion.css';
+import styles from './quote-suggestion.module.css';
 
 import { Trans } from '@lingui/react/macro';
 
@@ -24,14 +24,14 @@ export default function QuoteSuggestion({
   if (!quoteSuggestion) return null;
 
   return (
-    <div class="quote-suggestion">
-      <div class="quote-suggestion-header">
+    <div class={styles['quote-suggestion']}>
+      <div class={styles['quote-suggestion-header']}>
         <b>
           <Trans>Turn link into a quote?</Trans>
         </b>
-        <div class="quote-suggestion-url">{quoteSuggestion.url}</div>
+        <div class={styles['quote-suggestion-url']}>{quoteSuggestion.url}</div>
       </div>
-      <div class="quote-status">
+      <div class={styles['quote-status']}>
         <Status
           status={quoteSuggestion.status}
           instance={quoteSuggestion.instance}
@@ -39,7 +39,7 @@ export default function QuoteSuggestion({
           readOnly
         />
       </div>
-      <div class="quote-suggestion-actions">
+      <div class={styles['quote-suggestion-actions']}>
         <span class="spacer" />
         <button type="button" class="plain" onClick={onCancel}>
           {hasCurrentQuoteStatus ? (

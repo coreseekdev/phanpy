@@ -1,4 +1,4 @@
-import './qr-code.css';
+import styles from './qr-code.module.css';
 
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import encodeQR from 'qr';
@@ -198,7 +198,7 @@ export default function QrCode({
 
   return (
     <svg
-      class="qr-code"
+      class={styles['qr-code']}
       viewBox={`${-padding} ${-padding} ${viewBoxWidth} ${viewBoxHeight}`}
       xmlns="http://www.w3.org/2000/svg"
       shape-rendering="geometricPrecision"
@@ -358,7 +358,7 @@ export default function QrCode({
           <div
             ref={captionRef}
             xmlns="http://www.w3.org/1999/xhtml"
-            class="qr-code-caption"
+            class={styles['qr-code-caption']}
             dangerouslySetInnerHTML={{ __html: caption }}
           />
         </foreignObject>

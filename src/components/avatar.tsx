@@ -1,4 +1,4 @@
-import './avatar.css';
+import styles from './avatar.module.css';
 
 import { JSX } from 'preact';
 import { useRef } from 'preact/hooks';
@@ -45,8 +45,8 @@ function Avatar({ url, staticUrl, size, alt = '', squircle, ...props }: AvatarPr
   return (
     <picture
       ref={avatarRef}
-      class={`avatar ${squircle ? 'squircle' : ''} ${
-        alphaCache[url] ? 'has-alpha' : ''
+      class={`${styles.avatar} ${squircle ? styles.squircle : ''} ${
+        alphaCache[url] ? styles['has-alpha'] : ''
       }`}
       style={{
         width: size,
@@ -99,7 +99,7 @@ function Avatar({ url, staticUrl, size, alt = '', squircle, ...props }: AvatarPr
                   0.1;
                 if (hasAlpha) {
                   // console.log('hasAlpha', hasAlpha, allPixels.data);
-                  avatarRef.current?.classList.add('has-alpha');
+                  avatarRef.current?.classList.add(styles['has-alpha']);
                 }
                 alphaCache[url] = hasAlpha;
                 ctx.clearRect(0, 0, width, height);

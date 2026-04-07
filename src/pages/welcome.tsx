@@ -1,4 +1,4 @@
-import './welcome.css';
+import styles from './welcome.module.css';
 
 import { Trans, useLingui } from '@lingui/react/macro';
 
@@ -42,13 +42,13 @@ function Welcome() {
   useTitle(null, ['/', '/welcome']);
   return (
     <main id="welcome">
-      <div class="hero-container">
-        <div class="hero-content">
+      <div class={styles['hero-container']}>
+        <div class={styles['hero-content']}>
           <h1>
             <img src={logo} alt="" width="100" height="100" />
             <img src={logoText} alt="Phanpy" width="180" height="52" />
           </h1>
-          <p class="desc">
+          <p class={styles.desc}>
             <Trans>A minimalistic opinionated Mastodon web client.</Trans>
           </p>
           <p>
@@ -84,8 +84,8 @@ function Welcome() {
         </div>
       </div>
       <div id="device-showcase">
-        <div class="device mobile">
-          <div class="device-frame">
+        <div class={`${styles.device} ${styles.mobile}`}>
+          <div class={styles['device-frame']}>
             <picture>
               <source
                 srcSet={homeMobileDark}
@@ -101,8 +101,8 @@ function Welcome() {
             </picture>
           </div>
         </div>
-        <div class="device tablet">
-          <div class="device-frame">
+        <div class={`${styles.device} ${styles.tablet}`}>
+          <div class={styles['device-frame']}>
             <picture>
               <source
                 srcSet={homeTabletDark}
@@ -120,7 +120,7 @@ function Welcome() {
         </div>
       </div>
       <div id="why-container">
-        <div class="sections">
+        <div class={styles.sections}>
           <section>
             <img
               src={boostsCarouselUrl}
@@ -221,7 +221,7 @@ function Welcome() {
       </div>
       <footer>
         {(appSite || appVersion) && (
-          <p class="app-site-version">
+          <p class={styles['app-site-version']}>
             <small>
               {sameSite ? appSite : ''} {appVersion}
             </small>

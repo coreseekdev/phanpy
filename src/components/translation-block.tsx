@@ -1,4 +1,4 @@
-import './translation-block.css';
+import styles from './translation-block.module.css';
 
 import { Trans, useLingui } from '@lingui/react/macro';
 import PQueue from 'p-queue';
@@ -231,7 +231,7 @@ function TranslationBlock({
     ) {
       return (
         <LazyShazam>
-          <div class="status-translation-block-mini">
+          <div class={styles['status-translation-block-mini']}>
             <Icon
               icon="translate"
               alt={t`Auto-translated from ${sourceLangText}`}
@@ -252,7 +252,7 @@ function TranslationBlock({
 
   return (
     <div
-      class="status-translation-block"
+      class={styles['status-translation-block']}
       onClick={(e) => {
         e.preventDefault();
       }}
@@ -282,10 +282,10 @@ function TranslationBlock({
             </span>
           </button>
         </summary>
-        <div class="translated-block">
-          <div class="translation-info insignificant">
+        <div class={styles['translated-block']}>
+          <div class={`${styles['translation-info']} insignificant`}>
             <select
-              class="translated-source-select"
+              class={styles['translated-source-select']}
               disabled={uiState === 'loading'}
               onChange={(e) => {
                 apiSourceLang.current = (e.target as HTMLSelectElement).value;
@@ -323,15 +323,15 @@ function TranslationBlock({
           ) : (
             !!translatedContent && (
               <>
-                <output class="translated-content" lang={targetLang} dir="auto">
+                <output class={styles['translated-content']} lang={targetLang} dir="auto">
                   {translatedContent}
                 </output>
                 {!!pronunciationContent && (
                   <output
-                    class="translated-pronunciation-content"
+                    class={styles['translated-pronunciation-content']}
                     tabIndex={-1}
                     onClick={(e) => {
-                      (e.target as HTMLElement).classList.toggle('expand');
+                      (e.target as HTMLElement).classList.toggle(styles.expand);
                     }}
                   >
                     {pronunciationContent}

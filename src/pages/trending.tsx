@@ -1,5 +1,5 @@
-import '../components/links-bar.css';
-import './trending.css';
+import styles from '../components/links-bar.module.css';
+import trendingStyles from './trending.module.css';
 
 import { Trans, useLingui } from '@lingui/react/macro';
 import { MenuItem } from '@szhsin/react-menu';
@@ -229,7 +229,7 @@ function Trending({ columnMode, ...props }) {
           </div>
         )}
         {!!links.length && (
-          <div class="links-bar">
+          <div class={styles['links-bar']}>
             <header>
               <h3>
                 <Trans>Trending News</Trans>
@@ -277,11 +277,11 @@ function Trending({ columnMode, ...props }) {
                     href={url}
                     target="_blank"
                     rel="noopener"
-                    class={`link-block ${
+                    class={`${styles['link-block']} ${
                       hasCurrentLink
                         ? currentLink === url
-                          ? 'active'
-                          : 'inactive'
+                          ? styles.active
+                          : styles.inactive
                         : ''
                     }`}
                     style={
@@ -305,10 +305,10 @@ function Trending({ columnMode, ...props }) {
                           loading="lazy"
                         />
                       </figure>
-                      <div class="article-body">
+                      <div class={styles['article-body']}>
                         <header>
-                          <div class="article-meta">
-                            <span class="domain">{domain}</span>{' '}
+                          <div class={styles['article-meta']}>
+                            <span class={styles.domain}>{domain}</span>{' '}
                             {!!publishedAt && <>&middot; </>}
                             {!!publishedAt && (
                               <>
@@ -321,7 +321,7 @@ function Trending({ columnMode, ...props }) {
                           </div>
                           {!!title && (
                             <h1
-                              class="title"
+                              class={styles.title}
                               lang={language}
                               dir="auto"
                               title={title}
@@ -332,8 +332,8 @@ function Trending({ columnMode, ...props }) {
                         </header>
                         {!!description && (
                           <p
-                            class={`description ${
-                              hasAuthor && !isShortTitle ? '' : 'more-lines'
+                            class={`${styles.description} ${
+                              hasAuthor && !isShortTitle ? '' : styles['more-lines']
                             }`}
                             lang={language}
                             dir="auto"
@@ -345,7 +345,7 @@ function Trending({ columnMode, ...props }) {
                         {hasAuthor && (
                           <>
                             <hr />
-                            <p class="byline">
+                            <p class={styles.byline}>
                               <small>
                                 <Trans comment="By [Author]">
                                   By{' '}
@@ -393,7 +393,7 @@ function Trending({ columnMode, ...props }) {
         )}
         {supportsTrendingLinkPosts && !!links.length && (
           <div
-            class={`timeline-header-block ${hasCurrentLink ? 'blended' : ''}`}
+            class={`${trendingStyles['timeline-header-block']} ${hasCurrentLink ? trendingStyles.blended : ''}`}
           >
             {hasCurrentLink ? (
               <>
@@ -415,7 +415,7 @@ function Trending({ columnMode, ...props }) {
                 <p>
                   <Trans>
                     Showing posts mentioning{' '}
-                    <span class="link-text">
+                    <span class={trendingStyles['link-text']}>
                       {currentLink
                         .replace(/^https?:\/\/(www\.)?/i, '')
                         .replace(/\/$/, '')}

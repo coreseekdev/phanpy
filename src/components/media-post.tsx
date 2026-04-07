@@ -1,4 +1,4 @@
-import './media-post.css';
+import styles from './media-post.module.css';
 
 import { Trans, useLingui } from '@lingui/react/macro';
 import type { Status } from 'masto';
@@ -143,10 +143,10 @@ function MediaPost({
             : undefined
         }
         class={`
-          media-post
-          ${filterInfo ? 'filtered' : ''}
-          ${hasSpoiler ? 'has-spoiler' : ''}
-          ${showSpoilerMedia ? 'show-media' : ''}
+          ${styles['media-post']}
+          ${filterInfo ? styles.filtered : ''}
+          ${hasSpoiler ? styles['has-spoiler'] : ''}
+          ${showSpoilerMedia ? styles['show-media'] : ''}
         `}
       >
         <Media

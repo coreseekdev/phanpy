@@ -50,7 +50,7 @@
     backdrop-filter: blur(4px);
   }
 
-  .media {
+  :global(.media) {
     border-radius: var(--item-radius);
     overflow: hidden;
     position: relative;
@@ -65,7 +65,7 @@
       border-radius: inherit;
     }
 
-    &:not(.media-audio) {
+    &:not(:global(.media-audio)) {
       background-color: var(--average-color, var(--media-bg-color));
       background-clip: padding-box;
     }
@@ -111,7 +111,7 @@
     }
   }
 
-  &.has-spoiler .media:not(.media-audio) {
+  &.has-spoiler :global(.media):not(:global(.media-audio)) {
     background-image: radial-gradient(
       circle at 50% 50%,
       var(--average-color, var(--bg-faded-color)),

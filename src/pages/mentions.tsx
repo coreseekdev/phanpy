@@ -1,4 +1,4 @@
-import './mentions.css';
+import './mentions.module.css';
 
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useMemo, useRef, useState } from 'preact/hooks';

@@ -1,4 +1,4 @@
-import './sandbox.css';
+import styles from './sandbox.module.css';
 
 import { useEffect, useState } from 'preact/hooks';
 import { uid } from 'uid/single';
@@ -869,7 +869,7 @@ export default function Sandbox() {
         <h1>Sandbox</h1>
       </header>
       <div
-        class={`sandbox-preview ${toggleState.displayStyle}`}
+        class={`${styles['sandbox-preview']} ${toggleState.displayStyle}`}
         onClickCapture={(e) => {
           const isAllowed = e.target.closest(
             '.media, .media-caption, .spoiler-button, .spoiler-media-button, .math-block button, .status-card-unfulfilled button, .poll .poll-results-button, .poll .poll-hide-results-button, .poll-options .poll-option',
@@ -914,13 +914,13 @@ export default function Sandbox() {
           )}
         </FilterContext.Provider>
       </div>
-      <form class="sandbox-toggles" onSubmit={(e) => e.preventDefault()}>
+      <form class={styles['sandbox-toggles']} onSubmit={(e) => e.preventDefault()}>
         <header>
           <h2>Post Controls</h2>
           <button
             type="button"
             onClick={resetToInitialState}
-            class="reset-button small plain6"
+            class={`${styles['reset-button']} small plain6`}
             hidden={!hasChanges()}
           >
             Reset
@@ -1237,7 +1237,7 @@ export default function Sandbox() {
                 </label>
 
                 {parseInt(toggleState.mediaCount) > 0 && (
-                  <ul class="media-types">
+                  <ul class={styles['media-types']}>
                     {Array.from(
                       { length: parseInt(toggleState.mediaCount) },
                       (_, index) => (
@@ -1800,7 +1800,7 @@ export default function Sandbox() {
               </li>
             </ul>
           </li>
-          <li class="toggle-display">
+          <li class={styles['toggle-display']}>
             <b>Display</b>
             <ul>
               <li>

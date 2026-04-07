@@ -1,4 +1,4 @@
-import './loader.css';
+import styles from './loader.module.css';
 import type { JSX } from 'preact';
 
 interface LoaderProps {
@@ -11,11 +11,11 @@ function Loader({ abrupt, hidden, ...props }: LoaderProps): JSX.Element {
   return (
     <span
       {...props}
-      class={`loader-container ${abrupt ? 'abrupt' : ''} ${
-        hidden ? 'hidden' : ''
+      class={`${styles['loader-container']} ${abrupt ? styles.abrupt : ''} ${
+        hidden ? styles.hidden : ''
       }`}
     >
-      <span class="loader" />
+      <span class={styles.loader} />
     </span>
   );
 }

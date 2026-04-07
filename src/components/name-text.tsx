@@ -1,4 +1,4 @@
-import './name-text.css';
+import styles from './name-text.module.css';
 
 import { useLingui } from '@lingui/react';
 import type { Account } from 'masto';
@@ -87,7 +87,7 @@ function NameText({
 
   return (
     <a
-      class={`name-text ${showAcct ? 'show-acct' : ''} ${short ? 'short' : ''}`}
+      class={`${styles['name-text']} ${showAcct ? styles['show-acct'] : ''} ${short ? styles.short : ''}`}
       href={url}
       target={external ? '_blank' : undefined}
       title={

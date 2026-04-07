@@ -1,4 +1,4 @@
-import './drafts.css';
+import styles from './drafts.module.css';
 
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useEffect, useMemo, useReducer, useState } from 'react';
@@ -102,13 +102,13 @@ function Drafts({ onClose }: DraftsProps) {
       <main>
         {hasDrafts ? (
           <>
-            <ul class="drafts-list">
+            <ul class={styles['drafts-list']}>
               {drafts.map((draft) => {
                 const { updatedAt, key, draftStatus, replyTo, quote } = draft;
                 const updatedAtDate = new Date(updatedAt);
                 return (
                   <li key={updatedAt}>
-                    <div class="mini-draft-meta">
+                    <div class={styles['mini-draft-meta']}>
                       <b>
                         <Icon icon={replyTo ? 'reply' : 'quill'} size="s" />{' '}
                         <time>
@@ -155,7 +155,7 @@ function Drafts({ onClose }: DraftsProps) {
                     <button
                       type="button"
                       disabled={uiState === 'loading'}
-                      class="draft-item"
+                      class={styles['draft-item']}
                       onClick={async () => {
                         let replyToStatus: Status | undefined;
                         let quoteStatus: Status | undefined;
@@ -284,10 +284,10 @@ function MiniDraft({ draft }: MiniDraftProps) {
 
   return (
     <>
-      <div class="mini-draft">
+      <div class={styles['mini-draft']}>
         {hasPollOrMedia && (
           <div
-            class={`mini-draft-aside ${firstImageMedia ? 'has-image' : ''}`}
+            class={`${styles['mini-draft-aside']} ${firstImageMedia ? styles['has-image'] : ''}`}
             style={
               firstImageMedia
                 ? {
@@ -306,9 +306,9 @@ function MiniDraft({ draft }: MiniDraftProps) {
             {hasQuote && <Icon icon="quote" alt={t`Quote`} />}
           </div>
         )}
-        <div class="mini-draft-main">
-          {!!spoilerText && <div class="mini-draft-spoiler">{spoilerText}</div>}
-          {!!status && <div class="mini-draft-status">{status}</div>}
+        <div class={styles['mini-draft-main']}>
+          {!!spoilerText && <div class={styles['mini-draft-spoiler']}>{spoilerText}</div>}
+          {!!status && <div class={styles['mini-draft-status']}>{status}</div>}
         </div>
       </div>
     </>

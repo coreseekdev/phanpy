@@ -7,7 +7,7 @@
   );
 }
 
-#login .error {
+#login :global(.error) {
   color: var(--red-color);
 }
 

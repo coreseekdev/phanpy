@@ -1,4 +1,4 @@
-import './login.css';
+import './login.module.css';
 
 import { Trans, useLingui } from '@lingui/react/macro';
 import Fuse from 'fuse.js';

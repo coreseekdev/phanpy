@@ -27,7 +27,7 @@ a.name-text.short:is(:hover, :focus) i {
   opacity: 0.75;
 }
 
-.name-text .avatar {
+.name-text :global(.avatar) {
   vertical-align: middle;
   transform: translateY(-0.1em);
 }
