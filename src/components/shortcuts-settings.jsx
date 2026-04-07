@@ -130,7 +130,7 @@ const TYPE_PARAMS = {
     },
   ],
 };
-const fetchAccountTitle = pmem(async ({ id }) => {
+const fetchAccountTitle = pmem(async ({ id }: { id: string }) => {
   const account = await api().masto.v1.accounts.$select(id).fetch();
   return account.username || account.acct || account.displayName;
 });
@@ -231,11 +231,15 @@ export const SHORTCUTS_META = {
   },
 };
 
-function ShortcutsSettings({ onClose }) {
+interface ShortcutsSettingsProps {
+  onClose?: () => void;
+}
+
+function ShortcutsSettings({ onClose }: ShortcutsSettingsProps) {
   const { _ } = useLingui();
   const snapStates = useSnapshot(states);
   const { shortcuts } = snapStates;
-  const [showForm, setShowForm] = useState(false);
+  const [showForm, setShowForm] = useState<any>(false);
   const [showImportExport, setShowImportExport] = useState(false);
 
   const [shortcutsListParent] = useAutoAnimate();
