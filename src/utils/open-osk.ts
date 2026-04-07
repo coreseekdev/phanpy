@@ -1,6 +1,6 @@
 const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent); // https://stackoverflow.com/a/23522755
 
-export default function openOSK() {
+export default function openOSK(): void {
   if (isSafari) {
     const fauxEl = document.createElement('input');
     fauxEl.style.position = 'absolute';

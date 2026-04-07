@@ -1,53 +1,32 @@
 // Utils for push notifications
+import type { mastodon } from 'masto';
+
 import { api } from './api';
 import { getVapidKey } from './store-utils';
 
-// Subscription is an object with the following structure:
-// {
-//   data: {
-//     alerts: {
-//       admin: {
-//         report: boolean,
-//         signUp: boolean,
-//       },
-//       favourite: boolean,
-//       follow: boolean,
-//       mention: boolean,
-//       poll: boolean,
-//       reblog: boolean,
-//       status: boolean,
-//       update: boolean,
-//     }
-//   },
-//   policy: "all" | "followed" | "follower" | "none",
-//   subscription: {
-//     endpoint: string,
-//     keys: {
-//       auth: string,
-//       p256dh: string,
-//     },
-//   },
-// }
+type PushSubscription = mastodon.v1.PushSubscription;
+type PushSubscriptionCreateParams = mastodon.v1.PushSubscriptionCreateParams;
+type PushSubscriptionUpdateParams = mastodon.v1.PushSubscriptionUpdateParams;
 
 // Back-end CRUD
 // =============
 
-function createBackendPushSubscription(subscription) {
+function createBackendPushSubscription(subscription: PushSubscriptionCreateParams): Promise<PushSubscription> {
   const { masto } = api();
   return masto.v1.push.subscription.create(subscription);
 }
 
-function fetchBackendPushSubscription() {
+function fetchBackendPushSubscription(): Promise<PushSubscription> {
   const { masto } = api();
   return masto.v1.push.subscription.fetch();
 }
 
-function updateBackendPushSubscription(subscription) {
+function updateBackendPushSubscription(subscription: PushSubscriptionUpdateParams): Promise<PushSubscription> {
   const { masto } = api();
   return masto.v1.push.subscription.update(subscription);
 }
 
-function removeBackendPushSubscription() {
+function removeBackendPushSubscription(): Promise<void> {
   const { masto } = api();
   return masto.v1.push.subscription.remove();
 }
@@ -55,16 +34,19 @@ function removeBackendPushSubscription() {
 // Front-end
 // =========
 
-export function isPushSupported() {
+export function isPushSupported(): boolean {
   return 'serviceWorker' in navigator && 'PushManager' in window;
 }
 
-export function getRegistration() {
+export function getRegistration(): Promise<ServiceWorkerRegistration | undefined> {
   // return navigator.serviceWorker.ready;
   return navigator.serviceWorker.getRegistration();
 }
 
-async function getSubscription() {
+async function getSubscription(): Promise<{
+  registration: ServiceWorkerRegistration | undefined;
+  subscription: PushSubscription | undefined;
+}> {
   const registration = await getRegistration();
   const subscription = registration
     ? await registration.pushManager.getSubscription()
@@ -72,7 +54,7 @@ async function getSubscription() {
   return { registration, subscription };
 }
 
-function urlBase64ToUint8Array(base64String) {
+function urlBase64ToUint8Array(base64String: string): Uint8Array {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
   const base64 = `${base64String}${padding}`
     .replace(/-/g, '+')
@@ -91,14 +73,19 @@ function urlBase64ToUint8Array(base64String) {
 // Front-end <-> back-end
 // ======================
 
-export async function initSubscription() {
+interface InitSubscriptionResult {
+  subscription: PushSubscription | undefined;
+  backendSubscription: PushSubscription | null;
+}
+
+export async function initSubscription(): Promise<InitSubscriptionResult | undefined> {
   if (!isPushSupported()) return;
   const { subscription } = await getSubscription();
-  let backendSubscription = null;
+  let backendSubscription: PushSubscription | null = null;
   try {
     backendSubscription = await fetchBackendPushSubscription();
   } catch (err) {
-    if (/(not found|unknown)/i.test(err.message)) {
+    if (/(not found|unknown)/i.test((err as Error).message)) {
       // No subscription found
     } else {
       // Other error
@@ -122,7 +109,7 @@ export async function initSubscription() {
       // Subscription didn't change
     } else {
       // Subscription changed
-      console.error('🔔 Subscription changed', {
+      console.error('Subscription changed', {
         sameEndpoint,
         serverKey: backendSubscription.serverKey,
         vapIdKey: vapidKey,
@@ -133,14 +120,6 @@ export async function initSubscription() {
         key2: vapidKey,
       });
       throw new Error('Backend subscription key and vapid key changed');
-      // Only unsubscribe from backend, not from browser
-      // await removeBackendPushSubscription();
-      // // Now let's resubscribe
-      // // NOTE: I have no idea if this works
-      // return await updateSubscription({
-      //   data: backendSubscription.data,
-      //   policy: backendSubscription.policy,
-      // });
     }
   }
 
@@ -151,14 +130,14 @@ export async function initSubscription() {
       const { applicationServerKey } = subscription.options;
       const vapidKeyStr = urlBase64ToUint8Array(vapidKey).toString();
       const applicationServerKeyStr = new Uint8Array(
-        applicationServerKey,
+        applicationServerKey as ArrayBuffer,
       ).toString();
       const sameKey = vapidKeyStr === applicationServerKeyStr;
       if (sameKey) {
         // Subscription didn't change
       } else {
         // Subscription changed
-        console.error('🔔 Subscription changed', {
+        console.error('Subscription changed', {
           vapidKeyStr,
           applicationServerKeyStr,
           sameKey,
@@ -172,24 +151,24 @@ export async function initSubscription() {
     }
   }
 
-  // Check if backend subscription returns 404
-  // if (subscription && !backendSubscription) {
-  //   // Re-subscribe to backend
-  //   backendSubscription = await createBackendPushSubscription({
-  //     subscription,
-  //     data: {},
-  //     policy: 'all',
-  //   });
-  // }
-
   return { subscription, backendSubscription };
 }
 
-export async function updateSubscription({ data, policy }) {
-  console.log('🔔 Updating subscription', { data, policy });
+interface UpdateSubscriptionParams {
+  data: PushSubscriptionUpdateParams['data'];
+  policy: PushSubscriptionUpdateParams['policy'];
+}
+
+interface UpdateSubscriptionResult {
+  subscription: PushSubscription | undefined;
+  backendSubscription: PushSubscription;
+}
+
+export async function updateSubscription({ data, policy }: UpdateSubscriptionParams): Promise<UpdateSubscriptionResult | undefined> {
+  console.log('Updating subscription', { data, policy });
   if (!isPushSupported()) return;
   let { registration, subscription } = await getSubscription();
-  let backendSubscription = null;
+  let backendSubscription: PushSubscription | null = null;
 
   if (subscription) {
     try {
@@ -212,7 +191,7 @@ export async function updateSubscription({ data, policy }) {
     // User is not subscribed
     const vapidKey = getVapidKey();
     if (!vapidKey) throw new Error('No server key found');
-    subscription = await registration.pushManager.subscribe({
+    subscription = await registration!.pushManager.subscribe({
       userVisibleOnly: true,
       applicationServerKey: urlBase64ToUint8Array(vapidKey),
     });
@@ -227,7 +206,7 @@ export async function updateSubscription({ data, policy }) {
   return { subscription, backendSubscription };
 }
 
-export async function removeSubscription() {
+export async function removeSubscription(): Promise<void> {
   if (!isPushSupported()) return;
   const { subscription } = await getSubscription();
   if (subscription) {

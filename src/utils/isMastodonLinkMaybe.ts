@@ -1,6 +1,6 @@
-export default function isMastodonLinkMaybe(url) {
+export default function isMastodonLinkMaybe(url: string): boolean {
   try {
-    const { pathname, hash, hostname } = URL.parse(url);
+    const { pathname, hash, hostname } = URL.parse(url)!;
     return (
       /^\/.*\/\d+$/i.test(pathname) ||
       /^\/(@[^/]+|users\/[^/]+)\/(statuses|posts)\/[\w-]+\/?$/i.test(
@@ -16,7 +16,7 @@ export default function isMastodonLinkMaybe(url) {
       /^\/[^\/]+\/p\/\d+\.\d+$/i.test(pathname) || // snac2
       /^\/fediverse\/post\/[a-z0-9\-]+$/i.test(pathname) || // Wafrn
       /^\/v\/[a-z0-9]+$/i.test(pathname) || // Loops
-      /#\/[^\/]+\.[^\/]+\/s\/.+/i.test(hash) // Phanpy 🫣
+      /#\/[^\/]+\.[^\/]+\/s\/.+/i.test(hash) // Phanpy
     );
   } catch (e) {
     return false;

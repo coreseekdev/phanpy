@@ -1,12 +1,17 @@
+import type { Account, Relationship } from 'masto';
+
 import { api } from './api';
 import { getCurrentAccountID } from './store-utils';
 
-export async function fetchRelationships(accounts, relationshipsMap = {}) {
+export async function fetchRelationships(
+  accounts: Account[] | undefined,
+  relationshipsMap: Record<string, Relationship> = {},
+): Promise<Record<string, Relationship> | null | undefined> {
   if (!accounts?.length) return;
   const { masto } = api();
 
   const currentAccount = getCurrentAccountID();
-  const uniqueAccountIds = accounts.reduce((acc, a) => {
+  const uniqueAccountIds: string[] = accounts.reduce<string[]>((acc, a) => {
     // 1. Ignore duplicate accounts
     // 2. Ignore accounts that are already inside relationshipsMap
     // 3. Ignore currently logged in account
@@ -25,7 +30,7 @@ export async function fetchRelationships(accounts, relationshipsMap = {}) {
     const relationships = await masto.v1.accounts.relationships.fetch({
       id: uniqueAccountIds,
     });
-    const newRelationshipsMap = relationships.reduce((acc, r) => {
+    const newRelationshipsMap = relationships.reduce<Record<string, Relationship>>((acc, r) => {
       acc[r.id] = r;
       return acc;
     }, {});

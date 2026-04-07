@@ -96,6 +96,7 @@ const states = proxy<AppState>({
   showReportModal: false,
   showQrCodeModal: false,
   showQrScannerModal: false,
+  showOpenLink: false,
   showImportExportAccounts: false,
   showSearchCommand: false,
   // Shortcuts

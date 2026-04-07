@@ -11,6 +11,8 @@ declare const __BENCHMARK__: {
 
 interface Window {
   _memoize?: unknown;
+  _showToast?: (props: string | Record<string, unknown>) => unknown;
+  _localeMatch?: (...args: unknown[]) => string | false;
   __IGNORE_GET_ACCOUNT_ERROR__?: boolean;
   __ACCOUNT_APIS__?: Record<string, Record<string, unknown>>;
   __API__?: {
@@ -18,4 +20,6 @@ interface Window {
     apis: Record<string, unknown>;
     accountApis: Record<string, Record<string, unknown>>;
   };
+  __generateCodeChallenge?: (v: string) => Promise<string>;
+  __COMPOSE__?: Record<string, unknown>;
 }

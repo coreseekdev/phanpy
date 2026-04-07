@@ -1,21 +1,37 @@
+import type { MouseEvent } from 'react';
+
 import states from './states';
 
 const supportsHover = window.matchMedia('(hover: hover)').matches;
 
-function handleContentLinks(opts) {
+interface Mention {
+  url: string;
+  acct: string;
+  username: string;
+}
+
+interface HandleContentLinksOptions {
+  mentions?: Mention[];
+  instance?: string;
+  previewMode?: boolean;
+  statusURL?: string;
+}
+
+function handleContentLinks(opts: HandleContentLinksOptions) {
   const { mentions = [], instance, previewMode, statusURL } = opts || {};
-  return (e) => {
+  return (e: MouseEvent) => {
     // If cmd/ctrl/shift/alt key is pressed or middle-click, let the browser handle it
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.which === 2) {
       return;
     }
 
-    let { target } = e;
+    let target = e.target as HTMLElement;
 
     // Experiment opening custom emoji in a modal
     // TODO: Rename this function because it's not just for links
     if (target.closest('.shortcode-emoji')) {
-      const { naturalWidth, naturalHeight, width, height } = target;
+      const imgTarget = target as HTMLImageElement;
+      const { naturalWidth, naturalHeight, width, height } = imgTarget;
       const kindaLargeRatio = 2;
       const kindaLarge =
         naturalWidth > width * kindaLargeRatio ||
@@ -27,8 +43,8 @@ function handleContentLinks(opts) {
           mediaAttachments: [
             {
               type: 'image',
-              url: target.src,
-              description: target.title || target.alt,
+              url: imgTarget.src,
+              description: imgTarget.title || imgTarget.alt,
             },
           ],
         };
@@ -36,26 +52,26 @@ function handleContentLinks(opts) {
       }
     }
 
-    target = target.closest('a');
-    if (!target) return;
+    const linkTarget = target.closest('a');
+    if (!linkTarget) return;
     // Only handle links inside, not itself or anything outside
-    if (!e.currentTarget.contains(target)) return;
+    if (!e.currentTarget.contains(linkTarget)) return;
 
-    const { href } = target;
+    const { href } = linkTarget;
 
-    const prevText = target.previousSibling?.textContent;
+    const prevText = linkTarget.previousSibling?.textContent;
     const textBeforeLinkIsAt =
       prevText?.endsWith('@') || prevText?.endsWith('＠');
     const textStartsWithAt =
-      target.innerText.startsWith('@') || target.innerText.startsWith('＠');
+      linkTarget.innerText.startsWith('@') || linkTarget.innerText.startsWith('＠');
     if (
-      ((target.classList.contains('u-url') ||
-        target.classList.contains('mention')) &&
+      ((linkTarget.classList.contains('u-url') ||
+        linkTarget.classList.contains('mention')) &&
         textStartsWithAt) ||
       (textBeforeLinkIsAt && !textStartsWithAt)
     ) {
       const targetText = (
-        target.querySelector('span') || target
+        linkTarget.querySelector('span') || linkTarget
       ).innerText.trim();
       const username = targetText.replace(/^[@＠]/, '');
       // Only fallback to acct/username check if url doesn't match
@@ -87,30 +103,30 @@ function handleContentLinks(opts) {
     } else if (!previewMode) {
       const textBeforeLinkIsHash =
         prevText?.endsWith('#') || prevText?.endsWith('＃');
-      if (target.classList.contains('hashtag') || textBeforeLinkIsHash) {
+      if (linkTarget.classList.contains('hashtag') || textBeforeLinkIsHash) {
         e.preventDefault();
         e.stopPropagation();
-        const tag = target.innerText.replace(/^[#＃]/, '').trim();
+        const tag = linkTarget.innerText.replace(/^[#＃]/, '').trim();
         const hashURL = instance ? `#/${instance}/t/${tag}` : `#/t/${tag}`;
         console.log({ hashURL });
         location.hash = hashURL;
         return;
-      } else if (states.unfurledLinks[href]?.url && statusURL !== href) {
+      } else if ((states.unfurledLinks[href] as { url?: string })?.url && statusURL !== href) {
         // If unfurled AND not self-referential
         e.preventDefault();
         e.stopPropagation();
         states.prevLocation = {
           pathname: location.hash.replace(/^#/, ''),
         };
-        location.hash = `#${states.unfurledLinks[href].url}`;
+        location.hash = `#${(states.unfurledLinks[href] as { url: string }).url}`;
         return;
       }
     }
 
     try {
       const urlObj = URL.parse(href);
-      const domain = urlObj.hostname.replace(/^www\./i, '');
-      const containsDomain = target.innerText
+      const domain = urlObj!.hostname.replace(/^www\./i, '');
+      const containsDomain = linkTarget.innerText
         .toLowerCase()
         .includes(domain.toLowerCase());
       // Only show this on non-hover devices (touch-only)
@@ -119,7 +135,7 @@ function handleContentLinks(opts) {
       if (!containsDomain && !supportsHover) {
         e.preventDefault();
         e.stopPropagation();
-        const linkText = target.innerText.trim();
+        const linkText = linkTarget.innerText.trim();
         states.showOpenLink = {
           url: href,
           linkText,

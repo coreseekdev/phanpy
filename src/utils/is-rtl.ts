@@ -4,7 +4,7 @@ let IS_RTL = false;
 const observer = new MutationObserver((mutations) => {
   mutations.forEach((mutation) => {
     if (mutation.type === 'attributes') {
-      const { dir } = mutation.target;
+      const { dir } = mutation.target as HTMLElement;
       if (dir === 'rtl') {
         IS_RTL = true;
       } else {
@@ -21,7 +21,7 @@ observer.observe(document.documentElement, {
   attributeFilter: ['dir'],
 });
 
-export default function isRTL() {
+export default function isRTL(): boolean {
   return IS_RTL;
   // return document.documentElement.dir === 'rtl';
 }

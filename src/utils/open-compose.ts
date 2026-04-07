@@ -1,6 +1,11 @@
 import { t } from '@lingui/core/macro';
 
-export default function openCompose(opts) {
+interface OpenComposeOptions {
+  uid?: string | number;
+  [key: string]: unknown;
+}
+
+export default function openCompose(opts?: OpenComposeOptions): Window | null {
   const url = URL.parse('./compose/', window.location);
   const { width: screenWidth, height: screenHeight } = window.screen;
   const left = Math.max(0, (screenWidth - 600) / 2);
@@ -15,10 +20,6 @@ export default function openCompose(opts) {
   );
 
   if (newWin) {
-    // if (masto) {
-    //   newWin.masto = masto;
-    // }
-
     newWin.__COMPOSE__ = opts;
   } else {
     alert(t`Looks like your browser is blocking popups.`);

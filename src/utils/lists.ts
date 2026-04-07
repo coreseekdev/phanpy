@@ -1,12 +1,16 @@
+import type { mastodon } from 'masto';
+
 import { api } from './api';
 import pmem from './pmem';
 import store from './store';
+
+type List = mastodon.v1.List;
 
 const FETCH_MAX_AGE = 1000 * 60; // 1 minute
 const MAX_AGE = 24 * 60 * 60 * 1000; // 1 day
 
 export const fetchLists = pmem(
-  async () => {
+  async (): Promise<List[]> => {
     const { masto } = api();
     const lists = await masto.v1.lists.list();
     lists.sort((a, b) => a.title.localeCompare(b.title));
@@ -28,11 +32,16 @@ export const fetchLists = pmem(
   },
 );
 
-export async function getLists() {
+interface StoredLists {
+  lists?: List[];
+  updatedAt?: number;
+}
+
+export async function getLists(): Promise<List[]> {
   try {
-    const { lists, updatedAt } = store.account.get('lists') || {};
+    const { lists, updatedAt } = store.account.get<StoredLists>('lists') || {};
     if (!lists?.length) return await fetchLists();
-    if (Date.now() - updatedAt > MAX_AGE) {
+    if (Date.now() - (updatedAt || 0) > MAX_AGE) {
       // Stale-while-revalidate
       fetchLists();
       return lists;
@@ -44,7 +53,7 @@ export async function getLists() {
 }
 
 export const fetchList = pmem(
-  (id) => {
+  (id: string): Promise<List> => {
     const { masto } = api();
     return masto.v1.lists.$select(id).fetch();
   },
@@ -53,8 +62,8 @@ export const fetchList = pmem(
   },
 );
 
-export async function getList(id) {
-  const { lists } = store.account.get('lists') || {};
+export async function getList(id: string): Promise<List | null> {
+  const { lists } = store.account.get<StoredLists>('lists') || {};
   console.log({ lists });
   if (lists?.length) {
     const theList = lists.find((l) => l.id === id);
@@ -67,13 +76,13 @@ export async function getList(id) {
   }
 }
 
-export async function getListTitle(id) {
+export async function getListTitle(id: string): Promise<string> {
   const list = await getList(id);
   return list?.title || '';
 }
 
-export function addListStore(list) {
-  const { lists } = store.account.get('lists') || {};
+export function addListStore(list: List): void {
+  const { lists } = store.account.get<StoredLists>('lists') || {};
   if (lists?.length) {
     lists.push(list);
     lists.sort((a, b) => a.title.localeCompare(b.title));
@@ -84,8 +93,8 @@ export function addListStore(list) {
   }
 }
 
-export function updateListStore(list) {
-  const { lists } = store.account.get('lists') || {};
+export function updateListStore(list: List): void {
+  const { lists } = store.account.get<StoredLists>('lists') || {};
   if (lists?.length) {
     const index = lists.findIndex((l) => l.id === list.id);
     if (index !== -1) {
@@ -99,8 +108,8 @@ export function updateListStore(list) {
   }
 }
 
-export function deleteListStore(listID) {
-  const { lists } = store.account.get('lists') || {};
+export function deleteListStore(listID: string): void {
+  const { lists } = store.account.get<StoredLists>('lists') || {};
   if (lists?.length) {
     const index = lists.findIndex((l) => l.id === listID);
     if (index !== -1) {

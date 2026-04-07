@@ -2,14 +2,20 @@ import { i18n } from '@lingui/core';
 
 import DateTimeFormat from './date-time-format';
 
-function niceDateTime(date, dtfOpts) {
+interface NiceDateTimeOptions {
+  hideTime?: boolean;
+  formatOpts?: Intl.DateTimeFormatOptions;
+  forceOpts?: Intl.DateTimeFormatOptions;
+}
+
+function niceDateTime(date: Date | string | number, dtfOpts?: NiceDateTimeOptions): string {
   if (!(date instanceof Date)) {
     date = new Date(date);
   }
 
   const { hideTime, formatOpts, forceOpts } = dtfOpts || {};
   const currentYear = new Date().getFullYear();
-  const options = forceOpts || {
+  const options: Intl.DateTimeFormatOptions = forceOpts || {
     // Show year if not current year
     year: date.getFullYear() === currentYear ? undefined : 'numeric',
     month: 'short',

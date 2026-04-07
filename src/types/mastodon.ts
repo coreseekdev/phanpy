@@ -148,6 +148,11 @@ export interface QrCodeModalPayload {
   [key: string]: unknown;
 }
 
+export interface ShowOpenLinkPayload {
+  url: string;
+  linkText: string;
+}
+
 // ---------------------------------------------------------------------------
 // ComposerState
 // ---------------------------------------------------------------------------
@@ -256,6 +261,7 @@ export interface AppState {
   showEmbedModal: false | EmbedModalPayload;
   showReportModal: false | ReportModalPayload;
   showQrCodeModal: false | QrCodeModalPayload;
+  showOpenLink: false | ShowOpenLinkPayload;
 
   // Shortcuts
   shortcuts: ShortcutItem[];

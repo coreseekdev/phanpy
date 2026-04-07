@@ -1,7 +1,7 @@
 import { i18n } from '@lingui/core';
 
 // https://tc39.es/ecma402/#table-sanctioned-single-unit-identifiers
-const BYTES_UNITS = [
+const BYTES_UNITS: string[] = [
   'byte',
   'kilobyte',
   'megabyte',
@@ -9,7 +9,8 @@ const BYTES_UNITS = [
   'terabyte',
   'petabyte',
 ];
-export default function prettyBytes(bytes) {
+
+export default function prettyBytes(bytes: number): string {
   const unitIndex = Math.min(
     Math.floor(Math.log2(bytes) / 10),
     BYTES_UNITS.length - 1,

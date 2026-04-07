@@ -6,7 +6,7 @@ import states from './states';
 
 const TOAST_DURATION = 5_000; // 5 seconds
 
-export default function showCompose(opts) {
+export default function showCompose(opts?: unknown): void {
   if (!opts) opts = true;
 
   if (states.showCompose) {
@@ -25,5 +25,5 @@ export default function showCompose(opts) {
   }
 
   openOSK();
-  states.showCompose = opts;
+  states.showCompose = opts as boolean;
 }

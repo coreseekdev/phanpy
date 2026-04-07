@@ -13,7 +13,7 @@ import localeMatch from '../utils/locale-match';
 
 const { PHANPY_DEFAULT_LANG } = import.meta.env;
 
-const langFileMaps = {
+const langFileMaps: Record<string, string> = {
   // kab: 'kab-KAB',
 };
 
@@ -34,27 +34,27 @@ i18n.on('change', () => {
   }
 });
 
-export async function activateLang(lang) {
+export async function activateLang(lang: string): Promise<void> {
   if (!lang || lang === DEFAULT_LANG) {
     i18n.activate(DEFAULT_LANG);
-    console.log('💬 ACTIVATE LANG', DEFAULT_LANG, lang);
+    console.log('ACTIVATE LANG', DEFAULT_LANG, lang);
   } else {
     try {
       const { messages } = await import(
         `../locales/${langFileMaps[lang] || lang}.po`
       );
       i18n.loadAndActivate({ locale: lang, messages });
-      console.log('💬 ACTIVATE LANG', lang, messages);
+      console.log('ACTIVATE LANG', lang, messages);
     } catch (e) {
       console.error(e);
       // Fallback to default language
       i18n.activate(DEFAULT_LANG);
-      console.log('💬 ACTIVATE LANG', DEFAULT_LANG, lang);
+      console.log('ACTIVATE LANG', DEFAULT_LANG, lang);
     }
   }
 }
 
-export function initActivateLang() {
+export function initActivateLang(): void {
   const languages = multipleDetect(
     fromUrl('lang'),
     fromStorage('lang'),
