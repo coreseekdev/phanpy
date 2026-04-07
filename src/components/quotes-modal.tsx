@@ -1,4 +1,4 @@
-import './quotes-modal.css';
+import './quotes-modal.module.css';
 
 import { Trans, useLingui } from '@lingui/react/macro';
 import type { Status } from 'masto';
