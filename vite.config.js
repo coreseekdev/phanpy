@@ -96,6 +96,9 @@ export default defineConfig({
   },
   css: {
     transformer: 'lightningcss',
+    modules: {
+      localsConvention: 'camelCaseOnly',
+    },
     preprocessorMaxWorkers: 1,
     lightningcss: {
       targets: browserslistToTargets(browserslist('defaults, android >= 4')),
