@@ -12,4 +12,10 @@ declare const __BENCHMARK__: {
 interface Window {
   _memoize?: unknown;
   __IGNORE_GET_ACCOUNT_ERROR__?: boolean;
+  __ACCOUNT_APIS__?: Record<string, Record<string, unknown>>;
+  __API__?: {
+    currentAccountApi: unknown;
+    apis: Record<string, unknown>;
+    accountApis: Record<string, Record<string, unknown>>;
+  };
 }

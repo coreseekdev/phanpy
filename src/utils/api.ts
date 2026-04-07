@@ -1,5 +1,6 @@
 import { compareVersions, satisfies, validate } from 'compare-versions';
 import { createRestAPIClient, createStreamingAPIClient } from 'masto';
+import type { mastodon } from 'masto';
 
 import mem from '../utils/mem';
 
@@ -12,7 +13,43 @@ import {
   saveAccount,
   setCurrentAccountID,
 } from './store-utils';
-import { getInstanceURL, getInstanceProtocol, saveInstanceProtocol } from './protocol';
+import type { StoredAccount } from '../types/mastodon';
+import { getInstanceURL, saveInstanceProtocol } from './protocol';
+
+// ---------------------------------------------------------------------------
+// Types
+// ---------------------------------------------------------------------------
+
+type MastoRestClient = mastodon.rest.Client;
+type MastoStreamingClient = mastodon.streaming.Client;
+
+interface ApiClient {
+  masto: MastoRestClient;
+  instance: string;
+  accessToken: string | undefined;
+  streaming?: MastoStreamingClient;
+  onStreamingReady: (this: ApiClient, callback: (streaming: MastoStreamingClient) => void) => void;
+  _streamingCallback?: ((streaming: MastoStreamingClient) => void) | null;
+}
+
+export interface ApiResult {
+  masto: MastoRestClient;
+  streaming: MastoStreamingClient | undefined;
+  client: ApiClient;
+  authenticated: boolean;
+  instance: string;
+}
+
+export interface ApiOptions {
+  instance?: string;
+  accessToken?: string;
+  accountID?: string;
+  account?: StoredAccount;
+}
+
+// ---------------------------------------------------------------------------
+// State
+// ---------------------------------------------------------------------------
 
 // Default *fallback* instance
 const DEFAULT_INSTANCE = 'mastodon.social';
@@ -21,20 +58,30 @@ const DEFAULT_INSTANCE = 'mastodon.social';
 // Useful when only one account is logged in
 // I'm not sure if I'll ever allow multiple logged-in accounts but oh well...
 // E.g. apis['mastodon.social']
-const apis = {};
+const apis: Record<string, ApiClient> = {};
 
 // Per-account masto instance
 // Note: There can be many accounts per instance
 // Useful when multiple accounts are logged in or when certain actions require a specific account
 // Just in case if I need this one day.
 // E.g. accountApis['mastodon.social']['ACCESS_TOKEN']
-const accountApis = {};
+const accountApis: Record<string, Record<string, ApiClient>> = {};
 window.__ACCOUNT_APIS__ = accountApis;
 
 // Current account masto instance
-let currentAccountApi;
+let currentAccountApi: ApiClient | undefined;
 
-export function initClient({ instance, accessToken }) {
+// ---------------------------------------------------------------------------
+// Client initialization
+// ---------------------------------------------------------------------------
+
+export function initClient({
+  instance,
+  accessToken,
+}: {
+  instance: string;
+  accessToken?: string;
+}): ApiClient {
   if (/^https?:\/\//.test(instance)) {
     instance = instance
       .replace(/^https?:\/\//, '')
@@ -50,11 +97,11 @@ export function initClient({ instance, accessToken }) {
     mediaTimeout: 10 * 60_000,
   });
 
-  const client = {
+  const client: ApiClient = {
     masto,
     instance,
     accessToken,
-    onStreamingReady: function (callback) {
+    onStreamingReady: function (this: ApiClient, callback) {
       this._streamingCallback = callback;
     },
   };
@@ -65,25 +112,32 @@ export function initClient({ instance, accessToken }) {
   return client;
 }
 
-export function hasInstance(instance) {
-  const instances = store.local.getJSON('instances') || {};
+export function hasInstance(instance: string): boolean {
+  const instances = store.local.getJSON<Record<string, unknown>>('instances') || {};
   return !!instances[instance];
 }
 
+// ---------------------------------------------------------------------------
+// Instance initialization
+// ---------------------------------------------------------------------------
+
 // Get the instance information
 // The config is needed for composing
-export async function initInstance(client, instance) {
+export async function initInstance(
+  client: ApiClient,
+  instance: string,
+): Promise<void> {
   console.log('INIT INSTANCE', client, instance);
   const { masto, accessToken } = client;
   // Request v2, fallback to v1 if fail
-  let info;
+  let info: Record<string, any> | undefined;
   __BENCHMARK.start('fetch-instance');
   try {
-    info = await masto.v2.instance.fetch();
+    info = (await masto.v2.instance.fetch()) as Record<string, any>;
   } catch (e) {}
   if (!info) {
     try {
-      info = await masto.v1.instance.fetch();
+      info = (await masto.v1.instance.fetch()) as Record<string, any>;
     } catch (e) {}
   }
   __BENCHMARK.end('fetch-instance');
@@ -92,13 +146,15 @@ export async function initInstance(client, instance) {
   const {
     // v1
     uri,
-    urls: { streamingApi } = {},
+    urls: { streamingApi } = {} as { streamingApi?: string },
     // v2
     domain,
-    configuration: { urls: { streaming } = {} } = {},
+    configuration: { urls: { streaming } = {} } = {} as {
+      urls?: { streaming?: string };
+    },
   } = info;
 
-  const instances = store.local.getJSON('instances') || {};
+  const instances = store.local.getJSON<Record<string, Record<string, any>>>('instances') || {};
   if (uri || domain) {
     instances[
       (domain || uri)
@@ -112,15 +168,15 @@ export async function initInstance(client, instance) {
   }
   store.local.setJSON('instances', instances);
 
-  let nodeInfo;
+  let nodeInfo: Record<string, any> | undefined;
   // GoToSocial requires we get the NodeInfo to identify server type
   // spec: https://github.com/jhass/nodeinfo
   try {
     if (uri || domain) {
       let urlBase = uri || getInstanceURL(domain);
-      const wellKnown = await (
+      const wellKnown = (await (
         await fetch(`${urlBase}/.well-known/nodeinfo`)
-      ).json();
+      ).json()) as { links?: Array<{ rel?: string; href?: string }> };
       if (Array.isArray(wellKnown?.links)) {
         const schema = 'http://nodeinfo.diaspora.software/ns/schema/';
         const nodeInfoUrl = wellKnown.links
@@ -131,7 +187,7 @@ export async function initInstance(client, instance) {
               validate(link.rel.slice(schema.length)),
           )
           .map((link) => {
-            let version = link.rel.slice(schema.length);
+            let version = link.rel!.slice(schema.length);
             return {
               version,
               href: link.href,
@@ -145,7 +201,7 @@ export async function initInstance(client, instance) {
       }
     }
   } catch (e) {}
-  const nodeInfos = store.local.getJSON('nodeInfos') || {};
+  const nodeInfos = store.local.getJSON<Record<string, Record<string, any>>>('nodeInfos') || {};
   if (nodeInfo) {
     nodeInfos[instance.toLowerCase()] = nodeInfo;
   }
@@ -179,8 +235,17 @@ export async function initInstance(client, instance) {
   __BENCHMARK.end('init-instance');
 }
 
+// ---------------------------------------------------------------------------
+// Account initialization
+// ---------------------------------------------------------------------------
+
 // Get the account information and store it
-export async function initAccount(client, instance, accessToken, vapidKey) {
+export async function initAccount(
+  client: ApiClient,
+  instance: string,
+  accessToken: string | undefined,
+  vapidKey?: string,
+): Promise<void> {
   const { masto } = client;
   const mastoAccount = await masto.v1.accounts.verifyCredentials();
 
@@ -190,45 +255,55 @@ export async function initAccount(client, instance, accessToken, vapidKey) {
   saveAccount({
     info: mastoAccount,
     instanceURL: instance.toLowerCase(),
-    accessToken,
+    accessToken: accessToken!,
     vapidKey,
     createdAt: Date.now(),
   });
 }
 
+// ---------------------------------------------------------------------------
+// Preferences
+// ---------------------------------------------------------------------------
+
 export const getPreferences = mem(
-  () => store.account.get('preferences') || {},
+  (): Record<string, unknown> => store.account.get<Record<string, unknown>>('preferences') || {},
   {
     expires: 60 * 1000, // 1 minute
   },
 );
 
-export function setPreferences(preferences) {
+export function setPreferences(preferences: Record<string, unknown>): void {
   getPreferences.cache.clear(); // clear memo cache
   store.account.set('preferences', preferences);
 }
 
-export function hasPreferences() {
+export function hasPreferences(): boolean {
   return !!getPreferences();
 }
 
 // Get preferences
-export async function initPreferences(client) {
+export async function initPreferences(client: ApiClient): Promise<void> {
   try {
     const { masto } = client;
     __BENCHMARK.start('fetch-preferences');
     const preferences = await masto.v1.preferences.fetch();
     __BENCHMARK.end('fetch-preferences');
-    setPreferences(preferences);
+    setPreferences(preferences as Record<string, unknown>);
   } catch (e) {
     // silently fail
     console.error(e);
   }
 }
 
+// ---------------------------------------------------------------------------
+// Main API entry point
+// ---------------------------------------------------------------------------
+
 // Get the masto instance
 // If accountID is provided, get the masto instance for that account
-export function api({ instance, accessToken, accountID, account } = {}) {
+export function api(options: ApiOptions = {}): ApiResult {
+  let { instance, accessToken, accountID, account } = options;
+
   // Always lowercase and trim the instance
   if (instance) {
     instance = instance.toLowerCase().trim();
@@ -236,7 +311,7 @@ export function api({ instance, accessToken, accountID, account } = {}) {
 
   // If instance and accessToken are provided, get the masto instance for that account
   if (instance && accessToken) {
-    const client =
+    const client: ApiClient =
       accountApis[instance]?.[accessToken] ||
       initClient({ instance, accessToken });
     const { masto, streaming } = client;
@@ -252,32 +327,32 @@ export function api({ instance, accessToken, accountID, account } = {}) {
   if (accessToken) {
     // If only accessToken is provided, get the masto instance for that accessToken
     console.log('X 1', accountApis);
-    for (const instance in accountApis) {
-      if (accountApis[instance][accessToken]) {
-        console.log('X 2', accountApis, instance, accessToken);
-        const client = accountApis[instance][accessToken];
+    for (const inst in accountApis) {
+      if (accountApis[inst][accessToken]) {
+        console.log('X 2', accountApis, inst, accessToken);
+        const client = accountApis[inst][accessToken];
         const { masto, streaming } = client;
         return {
           masto,
           streaming,
           client,
           authenticated: true,
-          instance,
+          instance: inst,
         };
       } else {
-        console.log('X 3', accountApis, instance, accessToken);
-        const account = getAccountByAccessToken(accessToken);
-        if (account) {
-          const accessToken = account.accessToken;
-          const instance = account.instanceURL.toLowerCase().trim();
-          const client = initClient({ instance, accessToken });
+        console.log('X 3', accountApis, inst, accessToken);
+        const acct = getAccountByAccessToken(accessToken);
+        if (acct) {
+          const token = acct.accessToken;
+          const inst = acct.instanceURL.toLowerCase().trim();
+          const client = initClient({ instance: inst, accessToken: token });
           const { masto, streaming } = client;
           return {
             masto,
             streaming,
             client,
             authenticated: true,
-            instance,
+            instance: inst,
           };
         } else {
           throw new Error(`Access token not found`);
@@ -290,18 +365,18 @@ export function api({ instance, accessToken, accountID, account } = {}) {
   if (account || accountID) {
     account = account || getAccount(accountID);
     if (account) {
-      const accessToken = account.accessToken;
-      const instance = account.instanceURL.toLowerCase().trim();
-      const client =
-        accountApis[instance]?.[accessToken] ||
-        initClient({ instance, accessToken });
+      const token = account.accessToken;
+      const inst = account.instanceURL.toLowerCase().trim();
+      const client: ApiClient =
+        accountApis[inst]?.[token] ||
+        initClient({ instance: inst, accessToken: token });
       const { masto, streaming } = client;
       return {
         masto,
         streaming,
         client,
         authenticated: true,
-        instance,
+        instance: inst,
       };
     } else {
       throw new Error(`Account ${accountID} not found`);
@@ -323,10 +398,10 @@ export function api({ instance, accessToken, accountID, account } = {}) {
     }
 
     if (currentAccount?.instanceURL === instance) {
-      const { accessToken } = currentAccount;
+      const { accessToken: token } = currentAccount;
       currentAccountApi =
-        accountApis[instance]?.[accessToken] ||
-        initClient({ instance, accessToken });
+        accountApis[instance]?.[token!] ||
+        initClient({ instance, accessToken: token! });
       return {
         masto: currentAccountApi.masto,
         streaming: currentAccountApi.streaming,
@@ -338,10 +413,10 @@ export function api({ instance, accessToken, accountID, account } = {}) {
 
     const instanceAccount = getAccountByInstance(instance);
     if (instanceAccount) {
-      const accessToken = instanceAccount.accessToken;
-      const client =
-        accountApis[instance]?.[accessToken] ||
-        initClient({ instance, accessToken });
+      const token = instanceAccount.accessToken;
+      const client: ApiClient =
+        accountApis[instance]?.[token] ||
+        initClient({ instance, accessToken: token });
       const { masto, streaming } = client;
       return {
         masto,
@@ -353,12 +428,12 @@ export function api({ instance, accessToken, accountID, account } = {}) {
     }
 
     const client = apis[instance] || initClient({ instance });
-    const { masto, streaming, accessToken } = client;
+    const { masto, streaming, accessToken: token } = client;
     return {
       masto,
       streaming,
       client,
-      authenticated: !!accessToken,
+      authenticated: !!token,
       instance,
     };
   }
@@ -374,16 +449,16 @@ export function api({ instance, accessToken, accountID, account } = {}) {
     };
   }
   if (currentAccount) {
-    const { accessToken, instanceURL: instance } = currentAccount;
+    const { accessToken: token, instanceURL: inst } = currentAccount;
     currentAccountApi =
-      accountApis[instance]?.[accessToken] ||
-      initClient({ instance, accessToken });
+      accountApis[inst]?.[token!] ||
+      initClient({ instance: inst, accessToken: token! });
     return {
       masto: currentAccountApi.masto,
       streaming: currentAccountApi.streaming,
       client: currentAccountApi,
       authenticated: true,
-      instance,
+      instance: inst,
     };
   }
 
