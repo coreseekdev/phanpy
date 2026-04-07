@@ -77,6 +77,27 @@ function getScrollAnchor(scrollable) {
   return null;
 }
 
+interface Timeline2Props {
+  title?: any;
+  titleComponent?: any;
+  id: string;
+  instance?: string;
+  emptyText?: any;
+  errorText?: any;
+  useItemID?: boolean;
+  fetchItems?: (params?: any) => Promise<any>;
+  checkForUpdates?: (params?: any) => Promise<any>;
+  checkForUpdatesInterval?: number;
+  headerStart?: any;
+  headerEnd?: any;
+  timelineStart?: any;
+  refresh?: any;
+  filterContext?: any;
+  showFollowedTags?: boolean;
+  showReplyParent?: boolean;
+  dedupeBoosts?: boolean;
+}
+
 function Timeline2({
   title,
   titleComponent,
@@ -85,8 +106,8 @@ function Timeline2({
   emptyText,
   errorText,
   useItemID,
-  fetchItems = async () => {},
-  checkForUpdates = async () => {},
+  fetchItems = async () => ({}),
+  checkForUpdates = async () => false,
   checkForUpdatesInterval = 15_000,
   headerStart,
   headerEnd,
@@ -97,7 +118,7 @@ function Timeline2({
   showReplyParent,
   dedupeBoosts: shouldDedupeBoosts,
   // clearWhenRefresh,
-}) {
+}: Timeline2Props) {
   const { t } = useLingui();
   const { masto } = api({ instance });
 
@@ -119,7 +140,7 @@ function Timeline2({
     cachedData.current?.showOlder ?? true,
   );
   const [visible, setVisible] = useState(true);
-  const scrollableRef = useRef();
+  const scrollableRef = useRef<HTMLElement>(null);
 
   const firstLoad = useRef(true);
   const [items, setItems] = useState(() => {
@@ -355,7 +376,7 @@ function Timeline2({
   const kRef = useKHotkeys(scrollableRef);
   const oRef = useOHotkeys();
 
-  const headerRef = useRef();
+  const headerRef = useRef<HTMLElement>(null);
 
   // Cache items whenever they change
   useEffect(() => {

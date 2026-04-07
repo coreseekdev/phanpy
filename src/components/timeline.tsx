@@ -36,6 +36,29 @@ import StatusCarousel from './status-carousel';
 import TimelineStatusCompact from './timeline-status-compact';
 import { useJHotkeys, useKHotkeys, useOHotkeys } from './timeline-hooks';
 
+interface TimelineProps {
+  title?: any;
+  titleComponent?: any;
+  id: string;
+  instance?: string;
+  emptyText?: any;
+  errorText?: any;
+  useItemID?: boolean;
+  boostsCarousel?: boolean;
+  fetchItems?: (firstLoad?: boolean) => Promise<any>;
+  checkForUpdates?: (...args: any[]) => Promise<any>;
+  checkForUpdatesInterval?: number;
+  headerStart?: any;
+  headerEnd?: any;
+  timelineStart?: any;
+  refresh?: any;
+  view?: string;
+  filterContext?: any;
+  showFollowedTags?: boolean;
+  showReplyParent?: boolean;
+  clearWhenRefresh?: any;
+}
+
 function Timeline({
   title,
   titleComponent,
@@ -45,8 +68,8 @@ function Timeline({
   errorText,
   useItemID, // use statusID instead of status object, assuming it's already in states
   boostsCarousel,
-  fetchItems = () => {},
-  checkForUpdates = () => {},
+  fetchItems = async () => ({ done: true, value: null }),
+  checkForUpdates = async () => false,
   checkForUpdatesInterval = 15_000, // 15 seconds
   headerStart,
   headerEnd,
@@ -58,7 +81,7 @@ function Timeline({
   showFollowedTags,
   showReplyParent,
   clearWhenRefresh,
-}) {
+}: TimelineProps) {
   const { t } = useLingui();
   const snapStates = useSnapshot(states);
   const [items, setItems] = useState([]);
@@ -66,7 +89,7 @@ function Timeline({
   const [showMore, setShowMore] = useState(false);
   const [showNew, setShowNew] = useState(false);
   const [visible, setVisible] = useState(true);
-  const scrollableRef = useRef();
+  const scrollableRef = useRef<HTMLElement>(null);
 
   console.debug('RENDER Timeline', id, refresh);
   __BENCHMARK.start(`timeline-${id}-load`);
@@ -173,7 +196,7 @@ function Timeline({
   //   distanceFromEnd: 2,
   //   scrollThresholdStart: 44,
   // });
-  const headerRef = useRef();
+  const headerRef = useRef<HTMLElement>(null);
   // const [hiddenUI, setHiddenUI] = useState(false);
   const [nearReachStart, setNearReachStart] = useState(false);
   const scrollFnCallback = useCallback(
@@ -490,6 +513,15 @@ export const TimelineItem = memo(
     showFollowedTags,
     showReplyParent,
     mediaFirst,
+  }: {
+    status: any;
+    instance?: string;
+    useItemID?: boolean;
+    filterContext?: any;
+    view?: string;
+    showFollowedTags?: boolean;
+    showReplyParent?: boolean;
+    mediaFirst?: boolean;
   }) => {
     const { t } = useLingui();
     console.debug('RENDER TimelineItem', status.id);
@@ -747,7 +779,7 @@ export const TimelineItem = memo(
       </li>
     );
   },
-  (oldProps, newProps) => {
+  (oldProps: any, newProps: any) => {
     const oldID = (oldProps.status?.id || '').toString();
     const newID = (newProps.status?.id || '').toString();
     return (

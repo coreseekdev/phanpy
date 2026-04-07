@@ -24,7 +24,7 @@ import MenuLink from './menu-link';
 import Menu2 from './menu2';
 import SubMenu2 from './submenu2';
 
-function ListsMenuContent({ lists }) {
+function ListsMenuContent({ lists }: { lists: any[] }) {
   return (
     <>
       <MenuLink to="/l">
@@ -63,8 +63,8 @@ function Shortcuts() {
     settings.shortcutsViewMode === 'multi-column' ||
     (!settings.shortcutsViewMode && settings.shortcutsColumnsMode);
 
-  const menuRef = useRef();
-  const tabBarRef = useRef();
+  const menuRef = useRef<any>(null);
+  const tabBarRef = useRef<HTMLElement>(null);
 
   const hasLists = useRef(false);
   const formattedShortcuts = shortcuts
@@ -164,10 +164,10 @@ function Shortcuts() {
     },
   );
 
-  const [lists, setLists] = useState([]);
+  const [lists, setLists] = useState<any[]>([]);
 
-  const listsMenuRef = useRef();
-  const listsLinkRef = useRef();
+  const listsMenuRef = useRef<any>(null);
+  const listsLinkRef = useRef<HTMLElement>(null);
   const [listsMenuState, setListsMenuState] = useState(undefined);
 
   useEffect(() => {
@@ -244,7 +244,7 @@ function Shortcuts() {
                       <Link
                         class={subtitle ? 'has-subtitle' : ''}
                         to={path}
-                        onClick={(e) => {
+                        onClick={(e: any) => {
                           if (e.target.classList.contains('is-active')) {
                             e.preventDefault();
                             const page = document.getElementById(`${id}-page`);
@@ -318,7 +318,7 @@ function Shortcuts() {
           menuClassName="glass-menu shortcuts-menu"
           gap={8}
           position="anchor"
-          onMenuChange={(e) => {
+          onMenuChange={(e: any) => {
             if (e.open && hasLists.current) {
               getLists().then(setLists);
             }

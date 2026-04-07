@@ -125,6 +125,34 @@ const QUESTION_REGEX = /[??？︖❓❔⁇⁈⁉¿‽؟]/;
 
 const { DEV } = import.meta.env;
 
+interface StatusProps {
+  statusID?: string;
+  status?: any;
+  instance?: string;
+  size?: string;
+  contentTextWeight?: boolean;
+  readOnly?: boolean;
+  enableCommentHint?: boolean;
+  withinContext?: boolean;
+  skeleton?: boolean;
+  enableTranslate?: boolean;
+  forceTranslate?: boolean;
+  previewMode?: boolean;
+  allowFilters?: boolean;
+  onMediaClick?: (e: any) => void;
+  quoted?: boolean;
+  quoteDomain?: string;
+  onStatusLinkClick?: (e: any) => void;
+  showFollowedTags?: boolean;
+  allowContextMenu?: boolean;
+  showActionsBar?: boolean;
+  showReplyParent?: boolean;
+  mediaFirst?: boolean;
+  showCommentCount?: boolean;
+  showQuoteCount?: boolean;
+  ghost?: any;
+}
+
 function Status({
   statusID,
   status,
@@ -151,7 +179,7 @@ function Status({
   showCommentCount: forceShowCommentCount,
   showQuoteCount: forceShowQuoteCount,
   ghost,
-}) {
+}: StatusProps) {
   const { _, t, i18n } = useLingui();
   const rtf = RTF(i18n.locale);
 

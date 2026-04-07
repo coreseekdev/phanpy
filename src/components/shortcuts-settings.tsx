@@ -299,7 +299,7 @@ function ShortcutsSettings({ onClose }: ShortcutsSettingsProps) {
                   value={value}
                   checked={checked}
                   onChange={(e) => {
-                    states.settings.shortcutsViewMode = e.target.value;
+                    states.settings.shortcutsViewMode = (e.target as HTMLInputElement).value;
                   }}
                 />{' '}
                 <img src={imgURL} alt="" width="80" height="58" />{' '}
@@ -849,8 +849,8 @@ function ImportExport({ shortcuts, onClose }: { shortcuts: any[]; onClose?: () =
                     onClose: ({ text } = {}) => {
                       if (text) {
                         setImportShortcutStr(text);
-                        shortcutsImportFieldRef.current.value = text;
-                        shortcutsImportFieldRef.current.dispatchEvent(
+                        shortcutsImportFieldRef.current!.value = text;
+                        shortcutsImportFieldRef.current!.dispatchEvent(
                           new Event('input'),
                         );
                       }
@@ -886,9 +886,9 @@ function ImportExport({ shortcuts, onClose }: { shortcuts: any[]; onClose?: () =
                         const settings = note.match(
                           /<phanpy-shortcuts-settings>(.*)<\/phanpy-shortcuts-settings>/,
                         )[1];
-                        const { v, dt, data } = JSON.parse(settings);
-                        shortcutsImportFieldRef.current.value = data;
-                        shortcutsImportFieldRef.current.dispatchEvent(
+                        const { v, dt, data } = JSON.parse(settings) as any;
+                        shortcutsImportFieldRef.current!.value = data;
+                        shortcutsImportFieldRef.current!.dispatchEvent(
                           new Event('input'),
                         );
                       }
