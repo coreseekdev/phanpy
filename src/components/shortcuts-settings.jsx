@@ -539,13 +539,21 @@ const FORM_NOTES = {
   hashtag: msg`Multiple hashtags are supported. Space-separated.`,
 };
 
+interface ShortcutFormProps {
+  onSubmit?: (data: any) => void;
+  disabled?: boolean;
+  shortcut?: any;
+  shortcutIndex?: number;
+  onClose?: () => void;
+}
+
 function ShortcutForm({
   onSubmit,
   disabled,
   shortcut,
   shortcutIndex,
   onClose,
-}) {
+}: ShortcutFormProps) {
   const { _ } = useLingui();
   console.log('shortcut', shortcut);
   const editMode = !!shortcut;
@@ -579,11 +587,11 @@ function ShortcutForm({
     })();
   }, [currentType]);
 
-  const formRef = useRef();
+  const formRef = useRef<HTMLFormElement>(null);
   useEffect(() => {
     if (editMode && currentType && TYPE_PARAMS[currentType]) {
       // Populate form
-      const form = formRef.current;
+      const form = formRef.current!;
       TYPE_PARAMS[currentType].forEach(({ name, type }) => {
         const input = form.querySelector(`[name="${name}"]`);
         if (input && shortcut[name]) {
@@ -613,7 +621,7 @@ function ShortcutForm({
           onSubmit={(e) => {
             // Construct a nice object from form
             e.preventDefault();
-            const data = new FormData(e.target);
+            const data = new FormData(e.currentTarget);
             const result = {};
             data.forEach((value, key) => {
               result[key] = value?.trim();
@@ -633,7 +641,7 @@ function ShortcutForm({
               mode: editMode ? 'edit' : 'add',
             });
             // Reset
-            e.target.reset();
+            (e.target as HTMLFormElement).reset();
             setCurrentType(null);
             onClose?.();
           }}
@@ -647,7 +655,7 @@ function ShortcutForm({
                 required
                 disabled={disabled}
                 onChange={(e) => {
-                  setCurrentType(e.target.value);
+                  setCurrentType((e.target as HTMLSelectElement).value);
                 }}
                 defaultValue={editMode ? shortcut.type : undefined}
                 name="type"
@@ -754,7 +762,7 @@ function ShortcutForm({
   );
 }
 
-function ImportExport({ shortcuts, onClose }) {
+function ImportExport({ shortcuts, onClose }: { shortcuts: any[]; onClose?: () => void }) {
   const { _ } = useLingui();
   const { masto } = api();
   const shortcutsStr = useMemo(() => {
@@ -796,7 +804,7 @@ function ImportExport({ shortcuts, onClose }) {
   }, [importShortcutStr]);
   const hasCurrentSettings = states.shortcuts.length > 0;
 
-  const shortcutsImportFieldRef = useRef();
+  const shortcutsImportFieldRef = useRef<HTMLInputElement>(null);
 
   return (
     <div id="import-export-container" class="sheet">
@@ -828,7 +836,7 @@ function ImportExport({ shortcuts, onClose }) {
               placeholder={t`Paste shortcuts here`}
               class="block"
               onInput={(e) => {
-                setImportShortcutStr(e.target.value);
+                setImportShortcutStr((e.target as HTMLInputElement).value);
               }}
               dir="auto"
             />
@@ -1077,11 +1085,11 @@ function ImportExport({ shortcuts, onClose }) {
               value={shortcutsStr}
               readOnly
               onClick={(e) => {
-                if (!e.target.value) return;
-                e.target.select();
+                if (!(e.target as HTMLInputElement).value) return;
+                (e.target as HTMLInputElement).select();
                 // Copy url to clipboard
                 try {
-                  navigator.clipboard.writeText(e.target.value);
+                  navigator.clipboard.writeText((e.target as HTMLInputElement).value);
                   showToast(t`Shortcuts copied`);
                 } catch (e) {
                   console.error(e);
