@@ -1,14 +1,26 @@
+import type { Status } from 'masto';
+
 import { api } from './api';
 import db from './db';
 import isSearchEnabled from './is-search-enabled';
 import store from './store';
 import { getCurrentAccount, getCurrentAccountNS } from './store-utils';
 
+import type { StoredAccount } from '../types/mastodon';
+
 const YEAR_IN_POSTS_LIST_KEY = 'year-in-posts-list';
 
-export function loadAvailableYears() {
+interface YearInPostsListEntry {
+  year: number;
+  count: number;
+  size: number;
+  fetchedAt: number;
+  timezoneOffset: number;
+}
+
+export function loadAvailableYears(): YearInPostsListEntry[] {
   try {
-    const list = store.account.get(YEAR_IN_POSTS_LIST_KEY) || {};
+    const list = store.account.get<Record<number, Omit<YearInPostsListEntry, 'year'>>>(YEAR_IN_POSTS_LIST_KEY) || {};
     const sortedYears = Object.entries(list)
       .map(([year, data]) => ({ year: parseInt(year), ...data }))
       .sort((a, b) => b.year - a.year);
@@ -19,13 +31,13 @@ export function loadAvailableYears() {
   }
 }
 
-export async function removeYear(yearToRemove) {
+export async function removeYear(yearToRemove: number): Promise<boolean> {
   try {
     const NS = getCurrentAccountNS();
     const dataId = `${NS}-${yearToRemove}`;
     await db.yearInPosts.del(dataId);
 
-    const list = store.account.get(YEAR_IN_POSTS_LIST_KEY) || {};
+    const list = store.account.get<Record<string, unknown>>(YEAR_IN_POSTS_LIST_KEY) || {};
     delete list[yearToRemove];
     store.account.set(YEAR_IN_POSTS_LIST_KEY, list);
 
@@ -36,24 +48,30 @@ export async function removeYear(yearToRemove) {
   }
 }
 
-function isPostInYear(createdAt, year) {
+function isPostInYear(createdAt: string, year: number): boolean {
   const postDate = new Date(createdAt);
   const startOfYear = new Date(year, 0, 1);
   const endOfYear = new Date(year, 11, 31, 23, 59, 59, 999);
   return postDate >= startOfYear && postDate <= endOfYear;
 }
 
-export async function fetchYearPosts(year) {
+interface FetchYearPostsResult {
+  posts: Status[];
+  searchEnabled: boolean;
+  gapsFilled: boolean;
+}
+
+export async function fetchYearPosts(year: number): Promise<FetchYearPostsResult> {
   const { masto, instance } = api();
-  const allResults = [];
+  const allResults: Status[] = [];
   let gapsFilled = false;
 
-  const account = getCurrentAccount();
+  const account = getCurrentAccount() as StoredAccount | null;
   if (!account) {
     throw new Error('No current account');
   }
   const accountId = account.info.id;
-  const accountAcct = account.info.acct;
+  const accountAcct = (account.info as { acct: string }).acct;
 
   const startOfYear = new Date(year, 0, 1);
   const endOfYear = new Date(year, 11, 31, 23, 59, 59, 999);
@@ -61,7 +79,7 @@ export async function fetchYearPosts(year) {
   const searchEnabled = await isSearchEnabled(instance);
 
   // Use search strategies if available
-  let maxId = null;
+  let maxId: string | null = null;
   if (searchEnabled) {
     try {
       const latestPostIterator = masto.v1.accounts
@@ -141,7 +159,7 @@ export async function fetchYearPosts(year) {
     }
   }
 
-  allResults.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+  allResults.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
 
   // Forward verification to check for gaps
   if (allResults.length > 0) {
@@ -194,7 +212,7 @@ export async function fetchYearPosts(year) {
 
       if (gapsFilled) {
         allResults.sort(
-          (a, b) => new Date(a.createdAt) - new Date(b.createdAt),
+          (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
         );
       }
     } catch (e) {
@@ -223,7 +241,7 @@ export async function fetchYearPosts(year) {
     timezoneOffset,
   });
 
-  const list = store.account.get(YEAR_IN_POSTS_LIST_KEY) || {};
+  const list = store.account.get<Record<number, { count: number; size: number; fetchedAt: number; timezoneOffset: number }>>(YEAR_IN_POSTS_LIST_KEY) || {};
   list[year] = {
     count: allResults.length,
     size: totalSize,

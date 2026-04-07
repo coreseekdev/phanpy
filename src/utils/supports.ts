@@ -10,7 +10,7 @@ const notContainPixelfed = /^(?!.*pixelfed).*$/i;
 const containPleroma = /pleroma/i;
 const containAkkoma = /akkoma/i;
 const containGTS = /gotosocial/i;
-const platformFeatures = {
+const platformFeatures: Record<string, RegExp> = {
   '@mastodon/lists': notContainPixelfed,
   '@mastodon/filters': notContainPixelfed,
   '@mastodon/mentions': notContainPixelfed,
@@ -28,15 +28,15 @@ const platformFeatures = {
   '@akkoma/local-visibility-post': containAkkoma,
 };
 
-const supportsCache = {};
+const supportsCache: Record<string, boolean> = {};
 
 const semverExtract = /^\d+\.\d+(\.\d+)?/;
 const atSoftwareSlashMatch = /^@([a-z]+)\//i;
 
-function supports(feature) {
+function supports(feature: string): boolean {
   try {
-    let { version, domain } = getCurrentInstance();
-    let softwareName = getCurrentNodeInfo()?.software?.name || 'mastodon';
+    let { version, domain } = getCurrentInstance() as { version: string; domain: string };
+    let softwareName = (getCurrentNodeInfo() as { software?: { name?: string } })?.software?.name || 'mastodon';
 
     if (softwareName === 'hometown') {
       // Hometown is a Mastodon fork and inherits its features
@@ -57,7 +57,7 @@ function supports(feature) {
       return (supportsCache[key] = softwareName === software);
     }
 
-    const range = features[feature];
+    const range = (features as Record<string, string>)[feature];
     if (!range) return false;
 
     // '@mastodon/blah' => 'mastodon'
@@ -73,7 +73,7 @@ function supports(feature) {
         // E.g. "4.2.1 (compatible; Iceshrimp 2023.12.14-dev-046d237af)" is invalid semver 😅
         // This regex extracts numbers with dots out and tries again
         // Hopefully this doesn't break anything
-        satisfiesRange = satisfies(version.match(semverExtract)?.[0], range, {
+        satisfiesRange = satisfies(version.match(semverExtract)?.[0]!, range, {
           includePrerelease: true,
           loose: false,
         });

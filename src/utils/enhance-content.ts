@@ -1,3 +1,5 @@
+import type { Emoji } from 'masto';
+
 import emojifyText from './emojify-text';
 import escapeHTML from './escape-html';
 import mem from './mem';
@@ -19,7 +21,10 @@ const TWITTER_MENTION_REGEX = /@[a-zA-Z0-9_]+@(twitter|x)\.com/;
 const TWITTER_MENTION_CAPTURE_REGEX = /(@([a-zA-Z0-9_]+)@(twitter|x)\.com)/g;
 const CODE_INLINE_CAPTURE_REGEX = /(`[^]+?`)/g;
 
-function createDOM(html, isDocumentFragment) {
+function createDOM(
+  html: string,
+  isDocumentFragment?: boolean,
+): HTMLDivElement | DocumentFragment {
   if (isDocumentFragment) {
     const tpl = document.createElement('template');
     tpl.innerHTML = html;
@@ -31,7 +36,16 @@ function createDOM(html, isDocumentFragment) {
   }
 }
 
-function _enhanceContent(content, opts = {}) {
+interface EnhanceContentOptions {
+  emojis?: Emoji[];
+  returnDOM?: boolean;
+  postEnhanceDOM?: (dom: HTMLDivElement | DocumentFragment) => void;
+}
+
+function _enhanceContent(
+  content: string,
+  opts: EnhanceContentOptions = {},
+): string | HTMLDivElement | DocumentFragment {
   if (!content) return '';
   const { emojis, returnDOM, postEnhanceDOM = () => {} } = opts;
   let enhancedContent = content;
@@ -64,7 +78,7 @@ function _enhanceContent(content, opts = {}) {
   if (hasLink) {
     const links = dom.querySelectorAll('a[href]');
     for (const link of links) {
-      if (HTTP_LINK_REGEX.test(link.textContent.trim())) {
+      if (HTTP_LINK_REGEX.test(link.textContent!.trim())) {
         link.classList.add('has-url-text');
         shortenLink(link);
       }
@@ -74,7 +88,7 @@ function _enhanceContent(content, opts = {}) {
   // Spanify un-spanned mentions
   if (hasLink) {
     const links = dom.querySelectorAll('a[href]');
-    const usernames = [];
+    const usernames: Array<[string, string | undefined]> = [];
     for (const link of links) {
       const text = link.innerText.trim();
       const hasChildren = link.querySelector('*');
@@ -117,11 +131,11 @@ function _enhanceContent(content, opts = {}) {
   // EMOJIS
   // ======
   // Convert :shortcode: to <img />
-  let textNodes;
+  let textNodes: Text[];
   if (enhancedContent.includes(':') && emojis?.length) {
     textNodes = extractTextNodes(dom);
     for (const node of textNodes) {
-      let html = escapeHTML(node.nodeValue);
+      let html = escapeHTML(node.nodeValue!);
       html = emojifyText(html, emojis);
       fauxDiv.innerHTML = html;
       node.replaceWith(...fauxDiv.childNodes);
@@ -155,23 +169,23 @@ function _enhanceContent(content, opts = {}) {
     );
     // For each codeBlocks, get all paragraphs until the last paragraph with ``` at the end only
     for (const block of codeBlocks) {
-      const nextParagraphs = [block];
+      const nextParagraphs: HTMLParagraphElement[] = [block];
       let hasCodeBlock = false;
       let currentBlock = block;
       while (currentBlock.nextElementSibling) {
         const next = currentBlock.nextElementSibling;
         if (next && next.tagName === 'P') {
-          if (CODE_BLOCK_END_REGEX.test(next.innerText)) {
-            nextParagraphs.push(next);
+          if (CODE_BLOCK_END_REGEX.test((next as HTMLParagraphElement).innerText)) {
+            nextParagraphs.push(next as HTMLParagraphElement);
             hasCodeBlock = true;
             break;
           } else {
-            nextParagraphs.push(next);
+            nextParagraphs.push(next as HTMLParagraphElement);
           }
         } else {
           break;
         }
-        currentBlock = next;
+        currentBlock = next as HTMLParagraphElement;
       }
       if (hasCodeBlock) {
         const pre = document.createElement('pre');
@@ -197,7 +211,7 @@ function _enhanceContent(content, opts = {}) {
   if (enhancedContent.includes('`')) {
     textNodes = extractTextNodes(dom);
     for (const node of textNodes) {
-      let html = escapeHTML(node.nodeValue);
+      let html = escapeHTML(node.nodeValue!);
       if (INLINE_CODE_REGEX.test(html)) {
         html = html.replaceAll(CODE_INLINE_CAPTURE_REGEX, '<code>$1</code>');
       }
@@ -215,7 +229,7 @@ function _enhanceContent(content, opts = {}) {
       rejectFilter: ['A'],
     });
     for (const node of textNodes) {
-      let html = escapeHTML(node.nodeValue);
+      let html = escapeHTML(node.nodeValue!);
       if (TWITTER_MENTION_REGEX.test(html)) {
         html = html.replaceAll(
           TWITTER_MENTION_CAPTURE_REGEX,
@@ -232,7 +246,7 @@ function _enhanceContent(content, opts = {}) {
   // ================
   // Get the <p> that contains a lot of hashtags, add a class to it
   if (enhancedContent.includes('#') || enhancedContent.includes('＃')) {
-    let prevIndex = null;
+    let prevIndex: number | null = null;
     const hashtagStuffedParagraphs = [...dom.querySelectorAll('p')].filter(
       (p, index) => {
         let hashtagCount = 0;
@@ -240,14 +254,14 @@ function _enhanceContent(content, opts = {}) {
           const node = p.childNodes[i];
 
           if (node.nodeType === Node.TEXT_NODE) {
-            const text = node.textContent.trim();
+            const text = node.textContent!.trim();
             if (text !== '') {
               return false;
             }
-          } else if (node.tagName === 'BR') {
+          } else if ((node as Element).tagName === 'BR') {
             // Ignore <br />
-          } else if (node.tagName === 'A') {
-            const linkText = node.textContent.trim();
+          } else if ((node as Element).tagName === 'A') {
+            const linkText = (node as HTMLAnchorElement).textContent!.trim();
             if (
               !linkText ||
               !(linkText.startsWith('#') || linkText.startsWith('＃'))
@@ -271,6 +285,7 @@ function _enhanceContent(content, opts = {}) {
           prevIndex = index;
           return true;
         }
+        return false;
       },
     );
     if (hashtagStuffedParagraphs?.length) {
@@ -297,8 +312,8 @@ function _enhanceContent(content, opts = {}) {
   // FIX CLOAK MODE FOR SAFARI
   // Workaround for Safari so that `text-decoration-thickness` works
   // Wrap child text nodes in spans
-  for (const node of dom.childNodes) {
-    if (node.nodeType === Node.TEXT_NODE && node.textContent.trim?.()) {
+  for (const node of [...dom.childNodes]) {
+    if (node.nodeType === Node.TEXT_NODE && (node.textContent?.trim?.())) {
       const span = document.createElement('span');
       span.textContent = node.textContent;
       dom.replaceChild(span, node);
@@ -346,14 +361,14 @@ const defaultRejectFilter = [
   'SLOT',
   'TEMPLATE',
 ];
-const defaultRejectFilterMap = Object.fromEntries(
+const defaultRejectFilterMap: Record<string, boolean> = Object.fromEntries(
   defaultRejectFilter.map((nodeName) => [nodeName, true]),
 );
 
 const URL_PREFIX_REGEX = /^(https?:\/\/(www\.)?|xmpp:)/;
 const URL_DISPLAY_LENGTH = 30;
 // Similar to https://github.com/mastodon/mastodon/blob/1666b1955992e16f4605b414c6563ca25b3a3f18/app/lib/text_formatter.rb#L54-L69
-function shortenLink(link) {
+function shortenLink(link: HTMLAnchorElement): void {
   if (!link || link.querySelector?.('*')) {
     return;
   }
@@ -373,12 +388,19 @@ function shortenLink(link) {
   } catch (e) {}
 }
 
-function extractTextNodes(dom, opts = {}) {
-  const textNodes = [];
+interface ExtractTextNodesOptions {
+  rejectFilter?: string[];
+}
+
+function extractTextNodes(
+  dom: HTMLDivElement | DocumentFragment,
+  opts: ExtractTextNodesOptions = {},
+): Text[] {
+  const textNodes: Text[] = [];
   const rejectFilterMap = Object.assign(
     {},
     defaultRejectFilterMap,
-    opts.rejectFilter?.reduce((acc, cur) => {
+    opts.rejectFilter?.reduce<Record<string, boolean>>((acc, cur) => {
       acc[cur] = true;
       return acc;
     }, {}),
@@ -387,8 +409,8 @@ function extractTextNodes(dom, opts = {}) {
     dom,
     NodeFilter.SHOW_TEXT,
     {
-      acceptNode(node) {
-        if (rejectFilterMap[node.parentNode.nodeName]) {
+      acceptNode(node: Text) {
+        if ((node.parentNode as Element | null)?.nodeName && rejectFilterMap[(node.parentNode as Element).nodeName]) {
           return NodeFilter.FILTER_REJECT;
         }
         return NodeFilter.FILTER_ACCEPT;
@@ -396,8 +418,8 @@ function extractTextNodes(dom, opts = {}) {
     },
     false,
   );
-  let node;
-  while ((node = walk.nextNode())) {
+  let node: Text | null;
+  while ((node = walk.nextNode() as Text | null)) {
     textNodes.push(node);
   }
   return textNodes;

@@ -1,5 +1,27 @@
 import { useLayoutEffect, useState } from 'preact/hooks';
 
+import type { RefObject } from 'preact';
+
+interface UseScrollOptions {
+  scrollableRef: RefObject<HTMLElement | null>;
+  distanceFromStart?: number;
+  distanceFromEnd?: number;
+  scrollThresholdStart?: number;
+  scrollThresholdEnd?: number;
+  direction?: 'vertical' | 'horizontal';
+  distanceFromStartPx?: number;
+  distanceFromEndPx?: number;
+}
+
+interface UseScrollResult {
+  scrollDirection: 'start' | 'end' | null;
+  reachStart: boolean;
+  reachEnd: boolean;
+  nearReachStart: boolean;
+  nearReachEnd: boolean;
+  init: () => void;
+}
+
 export default function useScroll({
   scrollableRef,
   distanceFromStart = 1, // ratio of clientHeight/clientWidth
@@ -9,8 +31,8 @@ export default function useScroll({
   direction = 'vertical',
   distanceFromStartPx: _distanceFromStartPx,
   distanceFromEndPx: _distanceFromEndPx,
-} = {}) {
-  const [scrollDirection, setScrollDirection] = useState(null);
+}: UseScrollOptions = {} as UseScrollOptions): UseScrollResult {
+  const [scrollDirection, setScrollDirection] = useState<'start' | 'end' | null>(null);
   const [reachStart, setReachStart] = useState(false);
   const [reachEnd, setReachEnd] = useState(false);
   const [nearReachStart, setNearReachStart] = useState(false);
@@ -19,7 +41,7 @@ export default function useScroll({
 
   useLayoutEffect(() => {
     const scrollableElement = scrollableRef.current;
-    if (!scrollableElement) return {};
+    if (!scrollableElement) return;
     let previousScrollStart = isVertical
       ? scrollableElement.scrollTop
       : scrollableElement.scrollLeft;
@@ -32,7 +54,7 @@ export default function useScroll({
         scrollWidth,
         clientHeight,
         clientWidth,
-      } = scrollableElement;
+      } = scrollableElement!;
       const scrollStart = isVertical ? scrollTop : scrollLeft;
       const scrollDimension = isVertical ? scrollHeight : scrollWidth;
       const clientDimension = isVertical ? clientHeight : clientWidth;

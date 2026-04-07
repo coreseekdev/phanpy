@@ -1,6 +1,9 @@
 import { useEffect, useRef } from 'preact/hooks';
 
-export default function usePageVisibility(fn = () => {}, deps = []) {
+export default function usePageVisibility(
+  fn: (visible: boolean) => void = () => {},
+  deps: unknown[] = [],
+): void {
   const savedCallback = useRef(fn);
   useEffect(() => {
     savedCallback.current = fn;

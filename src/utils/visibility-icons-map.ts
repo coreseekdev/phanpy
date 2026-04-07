@@ -4,4 +4,4 @@ export default {
   private: 'lock',
   direct: 'message',
   local: 'building',
-};
+} as Record<string, string>;

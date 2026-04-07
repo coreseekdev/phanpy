@@ -6,22 +6,25 @@ import states from './states';
 
 const { PHANPY_CLIENT_NAME: CLIENT_NAME } = import.meta.env;
 
-export default function useTitle(title, path) {
+export default function useTitle(
+  title?: string,
+  path?: string | string[],
+): void {
   function setTitle() {
     const { currentLocation } = states;
     const hasPaths = Array.isArray(path);
-    let paths = hasPaths ? path : [];
+    let paths: string[] = hasPaths ? path : [];
     // Workaround for matchPath not working for optional path segments
     // https://github.com/remix-run/react-router/discussions/9862
-    if (!hasPaths && /:?\w+\?/.test(path)) {
+    if (!hasPaths && path && /:?\w+\?/.test(path)) {
       paths.push(path.replace(/(:\w+)\?/g, '$1'));
       paths.push(path.replace(/\/?:\w+\?/g, ''));
     }
     let matched = false;
     if (paths.length) {
-      matched = paths.some((p) => matchPath(p, currentLocation));
+      matched = paths.some((p) => matchPath(p, currentLocation as string));
     } else if (path) {
-      matched = matchPath(path, currentLocation);
+      matched = !!matchPath(path, currentLocation as string);
     }
     console.debug('setTitle', { title, path, currentLocation, paths, matched });
     if (matched) {

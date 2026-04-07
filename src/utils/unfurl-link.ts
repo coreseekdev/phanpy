@@ -1,6 +1,8 @@
 import PQueue from 'p-queue';
 import { snapshot } from 'valtio/vanilla';
 
+import type { Status } from 'masto';
+
 import { api } from './api';
 import getDomain from './get-domain';
 import states, { saveStatus } from './states';
@@ -15,7 +17,7 @@ const STATUS_ID_REGEXES = [
   /\/@[^@\/]+@?[^\/]+?\/(\d+)$/i, // Mastodon
   /\/notice\/(\w+)$/i, // Pleroma
 ];
-function getStatusID(path) {
+function getStatusID(path: string): string | null {
   for (let i = 0; i < STATUS_ID_REGEXES.length; i++) {
     const statusMatchID = path.match(STATUS_ID_REGEXES[i])?.[1];
     if (statusMatchID) {
@@ -26,8 +28,22 @@ function getStatusID(path) {
 }
 
 const denylistDomains = /(twitter|github)\.com/i;
-const failedUnfurls = {};
-function _unfurlMastodonLink(instance, url) {
+const failedUnfurls: Record<string, boolean> = {};
+
+interface UnfurlResult {
+  id: string;
+  instance: string;
+  url: string;
+  originalURL: string;
+  originalDomain: string;
+  canonicalURL?: string;
+  canonicalDomain?: string;
+}
+
+function _unfurlMastodonLink(
+  instance: string,
+  url: string,
+): Promise<UnfurlResult> | undefined {
   const snapStates = snapshot(states);
   if (denylistDomains.test(url)) {
     return;
@@ -36,12 +52,12 @@ function _unfurlMastodonLink(instance, url) {
     return;
   }
   const instanceRegex = new RegExp(instance + '/');
-  if (instanceRegex.test(snapStates.unfurledLinks[url]?.url)) {
-    return Promise.resolve(snapStates.unfurledLinks[url]);
+  if (instanceRegex.test((snapStates.unfurledLinks[url] as UnfurlResult | undefined)?.url)) {
+    return Promise.resolve(snapStates.unfurledLinks[url] as UnfurlResult);
   }
   console.debug('🦦 Unfurling URL', url);
 
-  let remoteInstanceFetch;
+  let remoteInstanceFetch: Promise<{ status: Status; instance: string }> | undefined;
   let theURL = url;
 
   // https://elk.zone/domain.com/@stest/123 -> https://domain.com/@stest/123
@@ -57,7 +73,7 @@ function _unfurlMastodonLink(instance, url) {
   // https://phanpy.social/#/domain.com/s/123 -> https://domain.com/statuses/123
   if (/\/#\/[^\/]+\.[^\/]+\/s\/.+/i.test(theURL)) {
     const urlAfterHash = theURL.split('/#/')[1];
-    const finalURL = urlAfterHash.replace(/\/s\//i, '/@fakeUsername/');
+    const finalURL = urlAfterHash!.replace(/\/s\//i, '/@fakeUsername/');
     theURL = `https://${finalURL}`;
   }
 
@@ -115,15 +131,15 @@ function _unfurlMastodonLink(instance, url) {
       throw new Error('No results');
     });
 
-  function handleFulfill(result) {
-    const { status, instance } = result;
+  function handleFulfill(result: { status: Status; instance: string }): UnfurlResult {
+    const { status, instance: inst } = result;
     const { id } = status;
-    const selfURL = `/${instance}/s/${id}`;
+    const selfURL = `/${inst}/s/${id}`;
     console.debug('🦦 Unfurled URL', url, id, selfURL);
     const hasCanonical = theURL !== url;
-    const data = {
+    const data: UnfurlResult = {
       id,
-      instance,
+      instance: inst,
       url: selfURL,
       originalURL: url,
       originalDomain: getDomain(url),
@@ -131,12 +147,12 @@ function _unfurlMastodonLink(instance, url) {
       canonicalDomain: hasCanonical ? getDomain(theURL) : undefined,
     };
     states.unfurledLinks[url] = data;
-    saveStatus(status, instance, {
+    saveStatus(status, inst, {
       skipThreading: true,
     });
     return data;
   }
-  function handleCatch(e) {
+  function handleCatch(_e: unknown): void {
     failedUnfurls[url] = true;
   }
 
@@ -147,10 +163,10 @@ function _unfurlMastodonLink(instance, url) {
     // If mastoSearchFetch is fulfilled within 3s, return it, else return remoteInstanceFetch
     const finalPromise = Promise.race([
       mastoSearchFetch,
-      new Promise((resolve, reject) => setTimeout(reject, 3000)),
+      new Promise<never>((_resolve, reject) => setTimeout(reject, 3000)),
     ]).catch(() => {
       // If remoteInstanceFetch is fullfilled, return it, else return mastoSearchFetch
-      return remoteInstanceFetch.catch(() => mastoSearchFetch);
+      return remoteInstanceFetch!.catch(() => mastoSearchFetch);
     });
     return finalPromise.then(handleFulfill).catch(handleCatch);
   } else {
@@ -158,6 +174,10 @@ function _unfurlMastodonLink(instance, url) {
   }
 }
 
-const unfurlMastodonLink = (instance, url, signal) =>
+const unfurlMastodonLink = (
+  instance: string,
+  url: string,
+  signal?: AbortSignal,
+) =>
   unfurlQueue.add(() => _unfurlMastodonLink(instance, url), { signal });
 export default unfurlMastodonLink;

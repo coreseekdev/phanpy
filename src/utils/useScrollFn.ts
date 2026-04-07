@@ -1,5 +1,31 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { useThrottledCallback } from 'use-debounce';
+
+import type { RefObject } from 'preact';
+
+interface UseScrollFnOptions {
+  scrollableRef: RefObject<HTMLElement | null>;
+  distanceFromStart?: number;
+  distanceFromEnd?: number;
+  scrollThresholdStart?: number;
+  scrollThresholdEnd?: number;
+  direction?: 'vertical' | 'horizontal';
+  distanceFromStartPx?: number;
+  distanceFromEndPx?: number;
+  init?: unknown;
+}
+
+interface ScrollCallbackResult {
+  scrollDirection: 'start' | 'end' | null;
+  reachStart: boolean;
+  reachEnd: boolean;
+  nearReachStart: boolean;
+  nearReachEnd: boolean;
+}
+
+interface UseScrollFnResult {
+  resetScrollDirection: () => void;
+}
 
 export default function useScrollFn(
   {
@@ -12,13 +38,13 @@ export default function useScrollFn(
     distanceFromStartPx: _distanceFromStartPx,
     distanceFromEndPx: _distanceFromEndPx,
     init,
-  } = {},
-  callback,
-) {
+  }: UseScrollFnOptions = {} as UseScrollFnOptions,
+  callback?: (result: ScrollCallbackResult) => void,
+): UseScrollFnResult | void {
   if (!callback) return;
   const isVertical = direction === 'vertical';
-  const previousScrollStart = useRef(null);
-  const scrollDirection = useRef(null);
+  const previousScrollStart = useRef<number | null>(null);
+  const scrollDirection = useRef<'start' | 'end' | null>(null);
 
   const onScroll = useThrottledCallback(
     () => {
@@ -27,7 +53,7 @@ export default function useScrollFn(
       let nearReachStart = false;
       let nearReachEnd = false;
 
-      const scrollableElement = scrollableRef.current;
+      const scrollableElement = scrollableRef.current!;
       const {
         scrollTop,
         scrollLeft,
@@ -39,19 +65,19 @@ export default function useScrollFn(
       const scrollStart = isVertical ? scrollTop : scrollLeft;
       const scrollDimension = isVertical ? scrollHeight : scrollWidth;
       const clientDimension = isVertical ? clientHeight : clientWidth;
-      const scrollDelta = scrollStart - previousScrollStart.current;
+      const scrollDelta = scrollStart - previousScrollStart.current!;
       const isScrollingForward = scrollDelta > 0;
       const threshold = isScrollingForward
         ? scrollThresholdEnd
         : scrollThresholdStart;
-      const distanceFromStartPx =
+      const distFromStartPx =
         _distanceFromStartPx ||
         Math.min(
           clientDimension * distanceFromStart,
           scrollDimension,
           scrollStart,
         );
-      const distanceFromEndPx =
+      const distFromEndPx =
         _distanceFromEndPx ||
         Math.min(
           clientDimension * distanceFromEnd,
@@ -66,9 +92,9 @@ export default function useScrollFn(
 
       reachStart = scrollStart <= 0;
       reachEnd = scrollStart + clientDimension >= scrollDimension;
-      nearReachStart = scrollStart <= distanceFromStartPx;
+      nearReachStart = scrollStart <= distFromStartPx;
       nearReachEnd =
-        scrollStart + clientDimension >= scrollDimension - distanceFromEndPx;
+        scrollStart + clientDimension >= scrollDimension - distFromEndPx;
 
       callback({
         scrollDirection: scrollDirection.current,
@@ -101,7 +127,7 @@ export default function useScrollFn(
   useEffect(() => {
     if (init && scrollableRef.current) {
       queueMicrotask(() => {
-        scrollableRef.current.dispatchEvent(new Event('scroll'));
+        scrollableRef.current!.dispatchEvent(new Event('scroll'));
       });
     }
   }, [init]);

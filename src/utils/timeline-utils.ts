@@ -1,3 +1,5 @@
+import type { Status } from 'masto';
+
 import { api } from './api';
 import { isFiltered } from './filters';
 import { extractTagsFromStatus, getFollowedTags } from './followed-tags';
@@ -8,13 +10,27 @@ import store from './store';
 import { getCurrentAccountID } from './store-utils';
 import supports from './supports';
 
-export function groupBoosts(values) {
-  let newValues = [];
-  let boostStash = [];
+import type { mastodon } from 'masto';
+
+interface BoostGroup {
+  id: string[];
+  items: Status[];
+  type: 'boosts';
+}
+
+interface ThreadGroup {
+  id: string[];
+  items: Status[];
+  type: 'thread' | 'conversation';
+}
+
+export function groupBoosts(values: Status[]): (Status | BoostGroup)[] {
+  let newValues: (Status | BoostGroup)[] = [];
+  let boostStash: Status[] = [];
   let serialBoosts = 0;
   for (let i = 0; i < values.length; i++) {
     const item = values[i];
-    if (item.reblog && !item.account?.group) {
+    if (item.reblog && !(item.account as { group?: boolean }).group) {
       boostStash.push(item);
       serialBoosts++;
     } else {
@@ -58,12 +74,12 @@ export function groupBoosts(values) {
 }
 
 const BOOSTS_LIMIT = 100;
-export function dedupeBoosts(items, instance) {
-  const boostedStatusIDs = store.account.get('boostedStatusIDs') || {};
+export function dedupeBoosts(items: Status[], instance: string): Status[] {
+  const boostedStatusIDs = store.account.get<Record<string, string>>('boostedStatusIDs') || {};
   const filteredItems = items.filter((item) => {
     if (!item.reblog) return true;
-    const statusKey = `${instance}-${item.reblog.id}`;
-    const boosterID = boostedStatusIDs[statusKey];
+    const sKey = `${instance}-${item.reblog.id}`;
+    const boosterID = boostedStatusIDs[sKey];
     if (boosterID && boosterID !== item.id) {
       console.warn(
         `🚫 Duplicate boost by ${item.account.displayName}`,
@@ -72,7 +88,7 @@ export function dedupeBoosts(items, instance) {
       );
       return false;
     } else {
-      boostedStatusIDs[statusKey] = item.id;
+      boostedStatusIDs[sKey] = item.id;
     }
     return true;
   });
@@ -87,7 +103,10 @@ export function dedupeBoosts(items, instance) {
   return filteredItems;
 }
 
-export function filterHiddenStatuses(items, filterContext) {
+export function filterHiddenStatuses(
+  items: Status[],
+  filterContext?: string,
+): Status[] {
   if (!filterContext) return items;
   const currentAccount = getCurrentAccountID();
   return items.filter((item) => {
@@ -101,8 +120,15 @@ export function filterHiddenStatuses(items, filterContext) {
   });
 }
 
-export function groupContext(items, instance) {
-  const contexts = [];
+interface ContextItem extends Status {
+  _differentAuthor?: boolean;
+}
+
+export function groupContext(
+  items: Status[],
+  instance: string,
+): (Status | ThreadGroup)[] {
+  const contexts: ContextItem[][] = [];
   let contextIndex = 0;
   items.forEach((item) => {
     for (let i = 0; i < contexts.length; i++) {
@@ -111,13 +137,13 @@ export function groupContext(items, instance) {
         contexts[i].find((t) => t.id === item.inReplyToId) ||
         contexts[i].find((t) => t.inReplyToId === item.id)
       ) {
-        contexts[i].push(item);
+        contexts[i].push(item as ContextItem);
         return;
       }
     }
     const repliedItem = items.find((i) => i.id === item.inReplyToId);
     if (repliedItem) {
-      contexts[contextIndex++] = [item, repliedItem];
+      contexts[contextIndex++] = [item as ContextItem, repliedItem as ContextItem];
     }
   });
 
@@ -165,9 +191,9 @@ export function groupContext(items, instance) {
 
   if (contexts.length) console.log('🧵 Contexts', contexts);
 
-  const newItems = [];
-  const appliedContextIndices = [];
-  const inReplyToIds = [];
+  const newItems: (Status | ThreadGroup)[] = [];
+  const appliedContextIndices: number[] = [];
+  const inReplyToIds: Array<{ sKey: string; inReplyToId: string }> = [];
   items.forEach((item) => {
     if (item.reblog) {
       newItems.push(item);
@@ -196,32 +222,12 @@ export function groupContext(items, instance) {
     // PREPARE FOR REPLY HINTS
     if (item.inReplyToId && item.inReplyToAccountId !== item.account.id) {
       const sKey = statusKey(item.id, instance);
-      if (!states.statusReply[sKey]) {
+      if (sKey && !states.statusReply[sKey]) {
         // If it's a reply and not a thread
         inReplyToIds.push({
           sKey,
           inReplyToId: item.inReplyToId,
         });
-        // queueMicrotask(async () => {
-        //   try {
-        //     const { masto } = api({ instance });
-        //     // const replyToStatus = await masto.v1.statuses
-        //     //   .$select(item.inReplyToId)
-        //     //   .fetch();
-        //     const replyToStatus = await fetchStatus(item.inReplyToId, masto);
-        //     saveStatus(replyToStatus, instance, {
-        //       skipThreading: true,
-        //       skipUnfurling: true,
-        //     });
-        //     states.statusReply[sKey] = {
-        //       id: replyToStatus.id,
-        //       instance,
-        //     };
-        //   } catch (e) {
-        //     // Silently fail
-        //     console.error(e);
-        //   }
-        // });
       }
     }
 
@@ -239,7 +245,7 @@ export function groupContext(items, instance) {
         for (let i = 0; i < inReplyToIds.length; i++) {
           const { sKey, inReplyToId } = inReplyToIds[i];
           try {
-            const replyToStatus = await fetchStatus(inReplyToId, masto);
+            const replyToStatus = await fetchStatusMemo(inReplyToId, masto);
             saveStatus(replyToStatus, instance, {
               skipThreading: true,
             });
@@ -296,26 +302,33 @@ export function groupContext(items, instance) {
   return newItems;
 }
 
-const fetchStatus = pmem((statusID, masto) => {
+const fetchStatusMemo = pmem((statusID: string, masto: mastodon.rest.Client) => {
   return masto.v1.statuses.$select(statusID).fetch();
 });
 
-export async function assignFollowedTags(items, instance) {
+export async function assignFollowedTags(
+  items: Status[],
+  instance: string,
+): Promise<void> {
   const followedTags = await getFollowedTags(); // [{name: 'tag'}, {...}]
   if (!followedTags.length) return;
   const { statusFollowedTags } = states;
   console.log('statusFollowedTags', statusFollowedTags);
-  const statusWithFollowedTags = [];
+  const statusWithFollowedTags: Array<{
+    item: Status;
+    sKey: string | undefined;
+    followedTags: string[];
+  }> = [];
   items.forEach((item) => {
     if (item.reblog) return;
     const { id, content, tags = [] } = item;
     const sKey = statusKey(id, instance);
-    if (statusFollowedTags[sKey]?.length) return;
+    if (sKey && (statusFollowedTags[sKey] as string[] | undefined)?.length) return;
     const extractedTags = extractTagsFromStatus(content);
     if (!extractedTags.length && !tags.length) return;
-    const itemFollowedTags = followedTags.reduce((acc, tag) => {
+    const itemFollowedTags = followedTags.reduce<string[]>((acc, tag) => {
       if (
-        extractedTags.some((t) => t.toLowerCase() === tag.name.toLowerCase()) ||
+        extractedTags.some((t: string) => t.toLowerCase() === tag.name.toLowerCase()) ||
         tags.some((t) => t.name.toLowerCase() === tag.name.toLowerCase())
       ) {
         acc.push(tag.name);
@@ -323,7 +336,6 @@ export async function assignFollowedTags(items, instance) {
       return acc;
     }, []);
     if (itemFollowedTags.length) {
-      // statusFollowedTags[sKey] = itemFollowedTags;
       statusWithFollowedTags.push({
         item,
         sKey,
@@ -339,14 +351,14 @@ export async function assignFollowedTags(items, instance) {
 
     statusWithFollowedTags.forEach((s) => {
       const { item, sKey, followedTags } = s;
-      const r = relationships[item.account.id];
-      if (r && !r.following) {
+      const r = (relationships as Record<string, { following?: boolean }>)[item.account.id];
+      if (sKey && r && !r.following) {
         statusFollowedTags[sKey] = followedTags;
       }
     });
   }
 }
 
-export function clearFollowedTagsState() {
+export function clearFollowedTagsState(): void {
   states.statusFollowedTags = {};
 }

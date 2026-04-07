@@ -1,6 +1,11 @@
 import { useEffect, useRef } from 'preact/hooks';
 
-function useInterval(fn, delay, deps, immediate) {
+function useInterval(
+  fn: () => void,
+  delay: number | null | false,
+  deps?: unknown[],
+  immediate?: boolean,
+): void {
   const savedCallback = useRef(fn);
   useEffect(() => {
     savedCallback.current = fn;

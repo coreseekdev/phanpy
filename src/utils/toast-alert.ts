@@ -2,9 +2,11 @@
 import Toastify from 'toastify-js';
 
 const nativeAlert = window.alert;
-if (!window.__nativeAlert) window.__nativeAlert = nativeAlert;
+if (!(window as unknown as { __nativeAlert?: (...args: unknown[]) => void }).__nativeAlert) {
+  (window as unknown as { __nativeAlert?: (...args: unknown[]) => void }).__nativeAlert = nativeAlert;
+}
 
-window.alert = function (message) {
+window.alert = function (message: unknown): void {
   console.debug(
     'ALERT: This is a custom alert() function. Native alert() is still available as window.__nativeAlert()',
   );
@@ -18,7 +20,7 @@ window.alert = function (message) {
   }
 
   const toast = Toastify({
-    text: message,
+    text: message as string,
     className: 'alert',
     gravity: 'top',
     position: 'center',
