@@ -30,10 +30,12 @@ import NavMenu from './nav-menu';
 import Status from './status';
 import {
   TimelineItem,
+} from './timeline';
+import {
   useJHotkeys,
   useKHotkeys,
   useOHotkeys,
-} from './timeline';
+} from './timeline-hooks';
 
 // Batch size (Mastodon API limit is around 20-40)
 const BATCH_SIZE = 20;
