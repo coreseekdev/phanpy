@@ -1,6 +1,9 @@
 import { deepEqual } from 'fast-equals';
 import { proxy, subscribe } from 'valtio';
+import type { Op } from 'valtio/vanilla';
 import { subscribeKey } from 'valtio/utils';
+
+import type { Status } from 'masto';
 
 import { api } from './api';
 import isMastodonLinkMaybe from './isMastodonLinkMaybe';
@@ -9,16 +12,42 @@ import rateLimit from './ratelimit';
 import store from './store';
 import unfurlMastodonLink from './unfurl-link';
 
+import type {
+  AppState,
+  StatusQuote,
+  PrevLocation,
+} from '../types/mastodon';
+
+// ---------------------------------------------------------------------------
+// Extended Status type for internal app properties
+// ---------------------------------------------------------------------------
+
+/**
+ * Status with internal app-specific properties not present in the masto type.
+ * These are attached at runtime (e.g. _pinned from bookmark/pinned lookups).
+ */
+interface AppStatus extends Status {
+  _pinned?: boolean;
+  _filtered?: boolean;
+}
+
+// ---------------------------------------------------------------------------
 // Restore prevLocation from sessionStorage for page reload persistence
-function restorePrevLocation() {
-  const saved = store.session.getJSON('prevLocation');
+// ---------------------------------------------------------------------------
+
+function restorePrevLocation(): PrevLocation | null {
+  const saved = store.session.getJSON<PrevLocation>('prevLocation');
   if (saved && saved.pathname) {
     return saved;
   }
   return null;
 }
 
-const states = proxy({
+// ---------------------------------------------------------------------------
+// Valtio proxy — global application state
+// ---------------------------------------------------------------------------
+
+const states = proxy<AppState>({
   appVersion: {},
   // history: [],
   prevLocation: restorePrevLocation(),
@@ -90,7 +119,11 @@ const states = proxy({
 
 export default states;
 
-export function initStates() {
+// ---------------------------------------------------------------------------
+// initStates — load account-scoped persisted values into the proxy
+// ---------------------------------------------------------------------------
+
+export function initStates(): void {
   // init all account based states
   // all keys that uses store.account.get() should be initialized here
   states.notificationsLast = store.account.get('notificationsLast') || null;
@@ -121,13 +154,21 @@ export function initStates() {
   states.settings.cloakMode = store.account.get('settings-cloakMode') ?? false;
 }
 
+// ---------------------------------------------------------------------------
+// Subscriptions — persist state changes back to storage
+// ---------------------------------------------------------------------------
+
 subscribeKey(states, 'notificationsLast', (v) => {
   console.log('CHANGE', v);
   store.account.set('notificationsLast', states.notificationsLast);
 });
+
 subscribe(states, (changes) => {
   console.debug('STATES change', changes);
-  for (const [action, path, value, prevValue] of changes) {
+  for (const change of changes) {
+    // Only 'set' ops have [action, path, value, prevValue]
+    if (change[0] !== 'set') continue;
+    const [, path, value] = change;
     if (path.join('.') === 'settings.autoRefresh') {
       store.account.set('settings-autoRefresh', !!value);
     }
@@ -171,7 +212,11 @@ subscribe(states, (changes) => {
   }
 });
 
-export function hideAllModals() {
+// ---------------------------------------------------------------------------
+// hideAllModals — close every open modal
+// ---------------------------------------------------------------------------
+
+export function hideAllModals(): void {
   states.showCompose = false;
   states.showSettings = false;
   states.showAccount = false;
@@ -189,12 +234,26 @@ export function hideAllModals() {
   states.showImportExportAccounts = false;
 }
 
-export function statusKey(id, instance) {
-  if (!id) return;
+// ---------------------------------------------------------------------------
+// statusKey — generate a cache key for a status + instance pair
+// ---------------------------------------------------------------------------
+
+export function statusKey(
+  id: string | undefined | null,
+  instance?: string,
+): string | undefined {
+  if (!id) return undefined;
   return instance ? `${instance}/${id}` : id;
 }
 
-export function getStatus(statusID, instance) {
+// ---------------------------------------------------------------------------
+// getStatus — retrieve a cached status
+// ---------------------------------------------------------------------------
+
+export function getStatus(
+  statusID: string,
+  instance?: string,
+): AppStatus | undefined {
   if (instance) {
     const key = statusKey(statusID, instance);
     return states.statuses[key];
@@ -202,24 +261,32 @@ export function getStatus(statusID, instance) {
   return states.statuses[statusID];
 }
 
-function saveStatusInternal(status, instance, oldStatus) {
+// ---------------------------------------------------------------------------
+// saveStatusInternal — low-level write into the proxy
+// ---------------------------------------------------------------------------
+
+function saveStatusInternal(
+  status: AppStatus,
+  instance: string | undefined,
+  oldStatus: AppStatus | undefined,
+): void {
   let key = statusKey(status.id, instance);
   if (oldStatus?._pinned) status._pinned = oldStatus._pinned;
   // if (oldStatus?._filtered) status._filtered = oldStatus._filtered;
-  states.statuses[key] = status;
+  states.statuses[key!] = status;
   if (status.reblog?.id) {
     const srKey = statusKey(status.reblog.id, instance);
-    states.statuses[srKey] = status.reblog;
+    states.statuses[srKey!] = status.reblog as AppStatus;
     // Re-assign key to the actual status
     key = srKey;
   }
   const theQuote = status.reblog?.quote || status.quote;
-  if (theQuote?.id) {
+  if (theQuote && 'id' in theQuote && theQuote.id) {
     const { id } = theQuote;
     const sKey = statusKey(id, instance);
-    states.statuses[sKey] = theQuote;
+    states.statuses[sKey!] = theQuote as unknown as AppStatus;
     const selfURL = `/${instance}/s/${id}`;
-    states.statusQuotes[key] = [
+    states.statusQuotes[key!] = [
       {
         id,
         instance,
@@ -231,14 +298,14 @@ function saveStatusInternal(status, instance, oldStatus) {
   // Mastodon native quotes
   if (theQuote?.state) {
     const { quotedStatus, state } = theQuote;
-    if (quotedStatus?.id) {
+    if (quotedStatus && 'id' in quotedStatus && quotedStatus.id) {
       const { id, account } = quotedStatus;
       const selfURL = `/${instance}/s/${id}`;
       const sKey = statusKey(id, instance);
-      states.statuses[sKey] = quotedStatus;
-      states.statusQuotes[key] = [
+      states.statuses[sKey!] = quotedStatus as unknown as AppStatus;
+      states.statusQuotes[key!] = [
         {
-          id,
+          id: id as string,
           instance,
           url: selfURL,
           state,
@@ -248,7 +315,7 @@ function saveStatusInternal(status, instance, oldStatus) {
       ];
     } else {
       // Possibly "revoked"
-      states.statusQuotes[key] = [
+      states.statusQuotes[key!] = [
         {
           // There's not much info here
           state,
@@ -259,10 +326,20 @@ function saveStatusInternal(status, instance, oldStatus) {
   }
 }
 
-const pendingStatusSaves = [];
+// ---------------------------------------------------------------------------
+// Batched save via queueMicrotask
+// ---------------------------------------------------------------------------
+
+interface PendingSave {
+  status: AppStatus;
+  instance: string | undefined;
+  oldStatus: AppStatus | undefined;
+}
+
+const pendingStatusSaves: PendingSave[] = [];
 let saveStatusFlushScheduled = false;
 
-function flushPendingStatusSaves() {
+function flushPendingStatusSaves(): void {
   saveStatusFlushScheduled = false;
   const saves = pendingStatusSaves.splice(0);
   for (const { status, instance, oldStatus } of saves) {
@@ -270,17 +347,36 @@ function flushPendingStatusSaves() {
   }
 }
 
-function queueSaveStatus(status, instance, oldStatus) {
+function queueSaveStatus(
+  status: AppStatus,
+  instance: string | undefined,
+  oldStatus: AppStatus | undefined,
+): void {
   pendingStatusSaves.push({ status, instance, oldStatus });
   if (saveStatusFlushScheduled) return;
   saveStatusFlushScheduled = true;
   queueMicrotask(flushPendingStatusSaves);
 }
 
-export function saveStatus(status, instance, opts) {
+// ---------------------------------------------------------------------------
+// saveStatus — public entry point for persisting a status
+// ---------------------------------------------------------------------------
+
+interface SaveStatusOptions {
+  override?: boolean;
+  skipThreading?: boolean;
+  skipUnfurling?: boolean;
+  sync?: boolean;
+}
+
+export function saveStatus(
+  status: AppStatus,
+  instance?: string | SaveStatusOptions,
+  opts?: SaveStatusOptions,
+): void {
   if (typeof instance === 'object') {
     opts = instance;
-    instance = null;
+    instance = undefined;
   }
   const {
     override = true,
@@ -314,38 +410,48 @@ export function saveStatus(status, instance, opts) {
   }
 }
 
-function _threadifyStatus(status, propInstance) {
+// ---------------------------------------------------------------------------
+// threadifyStatus — traverse the in-reply-to chain (rate-limited)
+// ---------------------------------------------------------------------------
+
+function _threadifyStatus(
+  status: AppStatus,
+  propInstance?: string,
+): Promise<void> {
   const { masto, instance } = api({ instance: propInstance });
   // Return all statuses in the thread, via inReplyToId, if inReplyToAccountId === account.id
   let fetchIndex = 0;
-  async function traverse(status, index = 0) {
-    const { inReplyToId, inReplyToAccountId } = status;
-    if (!inReplyToId || inReplyToAccountId !== status.account.id) {
-      return [status];
+  async function traverse(
+    s: AppStatus,
+    index = 0,
+  ): Promise<AppStatus[]> {
+    const { inReplyToId, inReplyToAccountId } = s;
+    if (!inReplyToId || inReplyToAccountId !== s.account.id) {
+      return [s];
     }
-    if (inReplyToId && inReplyToAccountId !== status.account.id) {
+    if (inReplyToId && inReplyToAccountId !== s.account.id) {
       throw 'Not a thread';
       // Possibly thread of replies by multiple people?
     }
     const key = statusKey(inReplyToId, instance);
-    let prevStatus = states.statuses[key];
+    let prevStatus: AppStatus | undefined = states.statuses[key!];
     if (!prevStatus) {
       if (fetchIndex++ > 3) throw 'Too many fetches for thread'; // Some people revive old threads
       await new Promise((r) => setTimeout(r, 500 * fetchIndex)); // Be nice to rate limits
       // prevStatus = await masto.v1.statuses.$.select(inReplyToId).fetch();
-      prevStatus = await fetchStatus(inReplyToId, masto);
+      prevStatus = (await fetchStatus(inReplyToId, masto)) as AppStatus;
       saveStatus(prevStatus, instance, { skipThreading: true });
     }
     // Prepend so that first status in thread will be index 0
-    return [...(await traverse(prevStatus, ++index)), status];
+    return [...(await traverse(prevStatus, ++index)), s];
   }
   return traverse(status)
-    .then((statuses) => {
-      if (statuses.length > 1) {
-        console.debug('THREAD', statuses);
-        statuses.forEach((status, index) => {
-          const key = statusKey(status.id, instance);
-          states.statusThreadNumber[key] = index + 1;
+    .then((threadStatuses) => {
+      if (threadStatuses.length > 1) {
+        console.debug('THREAD', threadStatuses);
+        threadStatuses.forEach((s, index) => {
+          const key = statusKey(s.id, instance);
+          states.statusThreadNumber[key!] = index + 1;
         });
       }
     })
@@ -353,10 +459,22 @@ function _threadifyStatus(status, propInstance) {
       console.error(e, status);
     });
 }
-export const threadifyStatus = rateLimit(_threadifyStatus, 100);
+
+export const threadifyStatus: (
+  status: AppStatus,
+  propInstance?: string,
+) => void = rateLimit(_threadifyStatus, 100);
+
+// ---------------------------------------------------------------------------
+// unfurlStatus — extract and unfurl links in status content
+// ---------------------------------------------------------------------------
 
 const fauxDiv = document.createElement('div');
-export function unfurlStatus(status, instance) {
+
+export function unfurlStatus(
+  status: AppStatus,
+  instance?: string,
+): void {
   const { instance: currentInstance } = api();
   const content = status?.content;
   const hasLink = /<a/i.test(content);
@@ -381,7 +499,7 @@ export function unfurlStatus(status, instance) {
             // Scenario:
             // 1. Post with [URL]
             // 2. Unfurl [URL], API returns the same post that contains [URL]
-            // 3. 💥 Recursive quote posts 💥
+            // 3. Recursive quote posts
             // Note: Mastodon search doesn't return posts that contains [URL], it's actually used to *resolve* the URL
             // But some non-Mastodon servers, their search API will eventually search posts that contains [URL] and return them
             return;
@@ -390,13 +508,19 @@ export function unfurlStatus(status, instance) {
             states.statusQuotes[sKey] = [];
           }
           if (!states.statusQuotes[sKey][i]) {
-            states.statusQuotes[sKey].splice(i, 0, result);
+            states.statusQuotes[sKey].splice(i, 0, result as StatusQuote);
           }
         });
       });
   }
 }
 
-const fetchStatus = pmem((statusID, masto) => {
-  return masto.v1.statuses.$select(statusID).fetch();
-});
+// ---------------------------------------------------------------------------
+// fetchStatus — memoised status fetch
+// ---------------------------------------------------------------------------
+
+const fetchStatus = pmem(
+  (statusID: string, masto: ReturnType<typeof api>['masto']) => {
+    return masto.v1.statuses.$select(statusID).fetch();
+  },
+);
