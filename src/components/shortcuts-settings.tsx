@@ -1,4 +1,4 @@
-import './shortcuts-settings.css';
+import styles from './shortcuts-settings.module.css';
 
 import { useAutoAnimate } from '@formkit/auto-animate/preact';
 import { msg, t } from '@lingui/core/macro';
@@ -269,7 +269,7 @@ function ShortcutsSettings({ onClose }: ShortcutsSettingsProps) {
         <p>
           <Trans>Specify a list of shortcuts that'll appear&nbsp;as:</Trans>
         </p>
-        <div class="shortcuts-view-mode">
+        <div class={styles['shortcuts-view-mode']}>
           {[
             {
               value: 'float-button',
@@ -292,7 +292,7 @@ function ShortcutsSettings({ onClose }: ShortcutsSettingsProps) {
               (value === 'float-button' &&
                 !snapStates.settings.shortcutsViewMode);
             return (
-              <label key={value} class={checked ? 'checked' : ''}>
+              <label key={value} class={checked ? styles.checked : ''}>
                 <input
                   type="radio"
                   name="shortcuts-view-mode"
@@ -310,7 +310,7 @@ function ShortcutsSettings({ onClose }: ShortcutsSettingsProps) {
         </div>
         {shortcuts.length > 0 ? (
           <>
-            <ol class="shortcuts-list" ref={shortcutsListParent}>
+            <ol class={styles['shortcuts-list']} ref={shortcutsListParent}>
               {shortcuts.filter(Boolean).map((shortcut, i) => {
                 // const key = i + Object.values(shortcut);
                 const key = Object.values(shortcut).join('-');
@@ -340,7 +340,7 @@ function ShortcutsSettings({ onClose }: ShortcutsSettingsProps) {
                 return (
                   <li key={key}>
                     <Icon icon={icon} />
-                    <span class="shortcut-text">
+                    <span class={styles['shortcut-text']}>
                       <AsyncText>{title}</AsyncText>
                       {subtitle && (
                         <>
@@ -354,7 +354,7 @@ function ShortcutsSettings({ onClose }: ShortcutsSettingsProps) {
                         </span>
                       )}
                     </span>
-                    <span class="shortcut-actions">
+                    <span class={styles['shortcut-actions']}>
                       <button
                         type="button"
                         class="plain small"
@@ -730,7 +730,7 @@ function ShortcutForm({
             },
           )}
           {!!FORM_NOTES[currentType] && (
-            <p class="form-note insignificant">
+            <p class={`${styles['form-note']} insignificant`}>
               <Icon icon="info" />
               {_(FORM_NOTES[currentType])}
             </p>
@@ -828,7 +828,7 @@ function ImportExport({ shortcuts, onClose }: { shortcuts: any[]; onClose?: () =
               <Trans>Import</Trans>
             </span>
           </h3>
-          <p class="field-button">
+          <p class={styles['field-button']}>
             <input
               ref={shortcutsImportFieldRef}
               type="text"
@@ -917,7 +917,7 @@ function ImportExport({ shortcuts, onClose }: { shortcuts: any[]; onClose?: () =
                     ({importShortcutStr.length} characters)
                   </small>
                 </p>
-                <ol class="import-settings-list">
+                <ol class={styles['import-settings-list']}>
                   {parsedImportShortcutStr.map((shortcut) => (
                     <li>
                       <span
@@ -1078,7 +1078,7 @@ function ImportExport({ shortcuts, onClose }: { shortcuts: any[]; onClose?: () =
               <Trans>Export</Trans>
             </span>
           </h3>
-          <p class="field-button">
+          <p class={styles['field-button']}>
             <input
               style={{ width: '100%' }}
               type="text"

@@ -1,4 +1,4 @@
-import './custom-emojis-modal.css';
+import styles from './custom-emojis-modal.module.css';
 
 import { Trans, useLingui } from '@lingui/react/macro';
 import { memo } from 'preact/compat';
@@ -45,13 +45,13 @@ const CustomEmojiButton = memo(({ emoji, onClick, showCode }: CustomEmojiButtonP
       const selfRect = e.currentTarget.getBoundingClientRect();
       const targetClassList = e.currentTarget.classList;
       if (selfRect.left < rect.left + buffer) {
-        targetClassList.add('edge-left');
-        targetClassList.remove('edge-right');
+        targetClassList.add(styles['edge-left']);
+        targetClassList.remove(styles['edge-right']);
       } else if (selfRect.right > rect.right - buffer) {
-        targetClassList.add('edge-right');
-        targetClassList.remove('edge-left');
+        targetClassList.add(styles['edge-right']);
+        targetClassList.remove(styles['edge-left']);
       } else {
-        targetClassList.remove('edge-left', 'edge-right');
+        targetClassList.remove(styles['edge-left'], styles['edge-right']);
       }
     }
   };
@@ -339,9 +339,9 @@ function CustomEmojisModal({
         {hasCustomEmojis ? (
           <>
             {matches !== null ? (
-              <ul class="custom-emojis-matches custom-emojis-list">
+              <ul class={`${styles['custom-emojis-matches']} ${styles['custom-emojis-list']}`}>
                 {matches.map((emoji) => (
-                  <li key={emoji.shortcode} class="custom-emojis-match">
+                  <li key={emoji.shortcode} class={styles['custom-emojis-match']}>
                     <CustomEmojiButton
                       emoji={emoji}
                       onClick={() => {
@@ -353,7 +353,7 @@ function CustomEmojisModal({
                 ))}
               </ul>
             ) : (
-              <div class="custom-emojis-list">
+              <div class={styles['custom-emojis-list']}>
                 {uiState === 'error' && (
                   <div class="ui-state">
                     <p>
@@ -365,8 +365,8 @@ function CustomEmojisModal({
                   Object.entries(customEmojisCatList).map(
                     ([category, emojis]) =>
                       !!emojis?.length && (
-                        <div class="section-container">
-                          <div class="section-header">
+                        <div class={styles['section-container']}>
+                          <div class={styles['section-header']}>
                             {{
                               '--recent--': t`Recently used`,
                               '--others--': t`Others`,
@@ -381,7 +381,7 @@ function CustomEmojisModal({
                   )}
               </div>
             )}
-            <div class="size-range">
+            <div class={styles['size-range']}>
               <button
                 type="button"
                 class="plain4"

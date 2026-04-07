@@ -1,4 +1,4 @@
-import './search.css';
+import './search.module.css';
 
 import { useAutoAnimate } from '@formkit/auto-animate/preact';
 import { Trans, useLingui } from '@lingui/react/macro';

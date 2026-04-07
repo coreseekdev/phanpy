@@ -1,4 +1,4 @@
-import './quote-settings-sheet.css';
+import styles from './quote-settings-sheet.module.css';
 
 import { Trans, useLingui } from '@lingui/react/macro';
 import type { Status } from 'masto';
@@ -75,7 +75,7 @@ function QuoteSettingsSheet({ onClose, post, currentPolicy }: QuoteSettingsSheet
       </header>
       <main>
         {!!post && (
-          <div class="post-preview">
+          <div class={styles['post-preview']}>
             <Status status={post} size="s" readOnly />
           </div>
         )}

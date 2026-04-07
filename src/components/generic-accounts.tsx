@@ -1,4 +1,4 @@
-import './generic-accounts.css';
+import styles from './generic-accounts.module.css';
 
 import { Trans, useLingui } from '@lingui/react/macro';
 import type { Account } from 'masto';
@@ -176,21 +176,21 @@ export default function GenericAccounts({
         {post && (
           <Link
             to={`/${instance || currentInstance}/s/${post.id}`}
-            class="post-preview"
+            class={styles['post-preview']}
           >
             <Status status={post} size="s" readOnly />
           </Link>
         )}
         {accounts.length > 0 ? (
           <>
-            <ul class="accounts-list">
+            <ul class={styles['accounts-list']}>
               {accounts.map((account) => {
                 const relationship = relationshipsMap[account.id];
                 const key = `${account.id}-${account._types?.length || ''}`;
                 return (
                   <li key={key}>
                     {showReactions && account._types?.length > 0 && (
-                      <div class="reactions-block">
+                      <div class={styles['reactions-block']}>
                         {account._types.map((type) => (
                           <Icon
                             icon={
@@ -204,7 +204,7 @@ export default function GenericAccounts({
                         ))}
                       </div>
                     )}
-                    <div class="account-relationships">
+                    <div class={styles['account-relationships']}>
                       <AccountBlock
                         account={account}
                         showStats

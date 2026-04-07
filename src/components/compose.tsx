@@ -1,4 +1,4 @@
-import './compose.css';
+import styles from './compose.module.css';
 
 import type { Status } from 'masto';
 import { msg, plural } from '@lingui/core/macro';

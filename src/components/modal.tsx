@@ -1,4 +1,4 @@
-import './modal.css';
+import './modal.module.css';
 
 import { createPortal } from 'preact/compat';
 import type { ComponentChildren } from 'preact';

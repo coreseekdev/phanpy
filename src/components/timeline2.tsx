@@ -1,4 +1,4 @@
-import './timeline2.css';
+import styles from './timeline2.module.css';
 
 import { Trans, useLingui } from '@lingui/react/macro';
 import {
@@ -322,7 +322,7 @@ function Timeline2({
               setShowNewer(false);
             } else if (loadState === 'next') {
               maxID.current = maxIDValue;
-              scrollableRef.current.classList.add('scrolling-next');
+              scrollableRef.current.classList.add(styles['scrolling-next']);
               setItems((prevItems) => {
                 saveScrollAnchor({ items: prevItems, direction: 'next' });
                 const newItems = [...prevItems, ...value].slice(
@@ -335,7 +335,7 @@ function Timeline2({
               setShowNewer(true);
             } else if (loadState === 'prev') {
               minID.current = minIDValue;
-              scrollableRef.current.classList.add('scrolling-prev');
+              scrollableRef.current.classList.add(styles['scrolling-prev']);
               setItems((prevItems) => {
                 saveScrollAnchor({ items: prevItems, direction: 'prev' });
                 const newItems = [...value, ...prevItems].slice(
@@ -524,7 +524,7 @@ function Timeline2({
         scrollableRef.current.scrollTop += delta;
       }
       setTimeout(() => {
-        scrollableRef.current?.classList.remove(`scrolling-${direction}`);
+        scrollableRef.current?.classList.remove(styles[`scrolling-${direction}`]);
       }, 300);
     } else {
       console.warn('Target element not found', {
@@ -539,7 +539,7 @@ function Timeline2({
     <FilterContext.Provider value={filterContext}>
       <div
         id={`${id}-page`}
-        class="deck-container timeline-2-container"
+        class={`deck-container ${styles['timeline-2-container']}`}
         ref={(node) => {
           scrollableRef.current = node;
           jRef.current = node;
@@ -603,7 +603,7 @@ function Timeline2({
             <>
               {showNewer && (
                 <div
-                  class={`timeline-pagination timeline-pagination-top ${firstLoad.current ? '' : 'transitioning'}`}
+                  class={`${styles['timeline-pagination']} ${styles['timeline-pagination-top']} ${firstLoad.current ? '' : styles.transitioning}`}
                 >
                   <button
                     type="button"
@@ -664,7 +664,7 @@ function Timeline2({
                 )} */}
               </ul>
               {showOlder ? (
-                <div class="timeline-pagination timeline-pagination-bottom">
+                <div class={`${styles['timeline-pagination']} ${styles['timeline-pagination-bottom']}`}>
                   <button
                     type="button"
                     class="plain4 block"

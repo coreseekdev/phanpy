@@ -1,4 +1,4 @@
-import './filters.css';
+import styles from './filters.module.css';
 
 import { msg } from '@lingui/core/macro';
 import { Plural, Trans, useLingui } from '@lingui/react/macro';
@@ -109,7 +109,7 @@ function Filters() {
         <main>
           {filters.length > 0 ? (
             <>
-              <ul class="filters-list">
+              <ul class={styles['filters-list']}>
                 {filters.map((filter) => {
                   const { id, title, expiresAt, keywords } = filter;
                   return (
@@ -350,7 +350,7 @@ function FiltersAddEdit({ filter, onClose }) {
             })();
           }}
         >
-          <div class="filter-form-row">
+          <div class={styles['filter-form-row']}>
             <label>
               <b>
                 <Trans>Title</Trans>
@@ -366,9 +366,9 @@ function FiltersAddEdit({ filter, onClose }) {
               />
             </label>
           </div>
-          <div class="filter-form-keywords" ref={keywordsRef}>
+          <div class={styles['filter-form-keywords']} ref={keywordsRef}>
             {filteredEditKeywords.length ? (
-              <ul class="filter-keywords">
+              <ul class={styles['filter-keywords']}>
                 {filteredEditKeywords.map((k) => {
                   const { id, keyword, wholeWord, _id } = k;
                   return (
@@ -387,7 +387,7 @@ function FiltersAddEdit({ filter, onClose }) {
                         dir="auto"
                         enterKeyHint="done"
                       />
-                      <div class="filter-keyword-actions">
+                      <div class={styles['filter-keyword-actions']}>
                         <label>
                           <input
                             name="keyword_attributes[][whole_word]"
@@ -420,13 +420,13 @@ function FiltersAddEdit({ filter, onClose }) {
                 })}
               </ul>
             ) : (
-              <div class="filter-keywords">
+              <div class={styles['filter-keywords']}>
                 <div class="insignificant">
                   <Trans>No keywords. Add one.</Trans>
                 </div>
               </div>
             )}
-            <footer class="filter-keywords-footer">
+            <footer class={styles['filter-keywords-footer']}>
               <button
                 type="button"
                 class="light"
@@ -462,8 +462,8 @@ function FiltersAddEdit({ filter, onClose }) {
               )}
             </footer>
           </div>
-          <div class="filter-form-cols">
-            <div class="filter-form-col">
+          <div class={styles['filter-form-cols']}>
+            <div class={styles['filter-form-col']}>
               <div>
                 <b>
                   <Trans>Filter from…</Trans>
@@ -496,7 +496,7 @@ function FiltersAddEdit({ filter, onClose }) {
                 </small>
               </p>
             </div>
-            <div class="filter-form-col">
+            <div class={styles['filter-form-col']}>
               {editMode && (
                 <Trans>
                   Status:{' '}
@@ -566,7 +566,7 @@ function FiltersAddEdit({ filter, onClose }) {
               </p>
             </div>
           </div>
-          <footer class="filter-form-footer">
+          <footer class={styles['filter-form-footer']}>
             <span>
               <button type="submit" disabled={uiState === 'loading'}>
                 {editMode ? t`Save` : t`Create`}

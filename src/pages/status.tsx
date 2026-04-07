@@ -1,4 +1,4 @@
-import './status.css';
+import styles from './status.module.css';
 
 import { plural } from '@lingui/core/macro';
 import { Plural, Trans, useLingui } from '@lingui/react/macro';
@@ -1084,7 +1084,7 @@ function StatusThread({ id, closeLink = '/', instance: propInstance }) {
                 />
               </InView>
               {uiState !== 'loading' && !authenticated ? (
-                <div class="post-status-banner">
+                <div class={styles['post-status-banner']}>
                   <p>
                     <Trans>
                       You're not logged in. Interactions (reply, boost, etc) are
@@ -1104,7 +1104,7 @@ function StatusThread({ id, closeLink = '/', instance: propInstance }) {
                 </div>
               ) : (
                 !sameInstance && (
-                  <div class="post-status-banner">
+                  <div class={styles['post-status-banner']}>
                     <p>
                       <Trans>
                         This post is from another server (<b>{instance}</b>).
@@ -1396,14 +1396,14 @@ function StatusThread({ id, closeLink = '/', instance: propInstance }) {
       <div
         tabIndex="-1"
         ref={scrollableRef}
-        class={`status-deck deck contained ${
+        class={`${styles['status-deck']} deck contained ${
           statuses.length > 1 ? 'padded-bottom' : ''
         } ${
           initialPageState.current === 'status' && !firstLoad.current
             ? 'slide-in'
             : ''
         } ${viewMode ? `deck-view-${viewMode}` : ''} ${
-          editHistoryMode ? 'edit-history-mode' : ''
+          editHistoryMode ? styles['edit-history-mode'] : ''
         }`}
         style={
           editHistoryMode
@@ -1438,7 +1438,7 @@ function StatusThread({ id, closeLink = '/', instance: propInstance }) {
               {prevLocationIsStatusPage && (
                 <button
                   type="button"
-                  class="plain deck-back"
+                  class={`plain ${styles['deck-back']}`}
                   onClick={() => {
                     history.back();
                   }}
@@ -1448,7 +1448,7 @@ function StatusThread({ id, closeLink = '/', instance: propInstance }) {
               )}
               {!heroInView && heroStatus && uiState !== 'loading' ? (
                 <>
-                  <span class="hero-heading">
+                  <span class={styles['hero-heading']}>
                     <NameText
                       account={heroStatus.account}
                       instance={instance}
@@ -1465,7 +1465,7 @@ function StatusThread({ id, closeLink = '/', instance: propInstance }) {
                   </span>{' '}
                   <button
                     type="button"
-                    class="ancestors-indicator light small"
+                    class={`${styles['ancestors-indicator']} light small`}
                     onClick={(e) => {
                       e.preventDefault();
                       e.stopPropagation();
@@ -1486,7 +1486,7 @@ function StatusThread({ id, closeLink = '/', instance: propInstance }) {
                   <Trans id="post.title">Post</Trans>{' '}
                   <button
                     type="button"
-                    class="ancestors-indicator light small"
+                    class={`${styles['ancestors-indicator']} light small`}
                     onClick={(e) => {
                       // Scroll to top
                       e.preventDefault();
@@ -1553,7 +1553,7 @@ function StatusThread({ id, closeLink = '/', instance: propInstance }) {
               {showRefresh && (
                 <button
                   type="button"
-                  class="plain button-refresh"
+                  class={`plain ${styles['button-refresh']}`}
                   onClick={() => {
                     states.reloadStatusPage++;
                     setShowRefresh(false);

@@ -1,4 +1,4 @@
-import './account-info.css';
+import styles from './account-info.module.css';
 
 import type { Account, AccountCredentials, Status } from 'masto';
 import { msg, plural } from '@lingui/core/macro';
@@ -397,7 +397,7 @@ function AccountInfo({
     <>
       <div
         tabIndex="-1"
-        class={`account-container ${uiState === 'loading' ? 'skeleton' : ''}`}
+        class={`${styles['account-container']} ${uiState === 'loading' ? styles.skeleton : ''}`}
         style={{
           '--header-color-1': headerCornerColors[0],
           '--header-color-2': headerCornerColors[1],
@@ -435,22 +435,22 @@ function AccountInfo({
               <AccountBlock avatarSize="xxxl" skeleton />
             </header>
             <main>
-              <div class="note">
+              <div class={styles.note}>
                 <p>███████ ████ ████</p>
                 <p>████ ████████ ██████ █████████ ████ ██</p>
               </div>
-              <div class="account-metadata-box">
-                <div class="profile-metadata">
-                  <div class="profile-field">
+              <div class={styles['account-metadata-box']}>
+                <div class={styles['profile-metadata']}>
+                  <div class={styles['profile-field']}>
                     <b class="more-insignificant">███</b>
                     <p>██████</p>
                   </div>
-                  <div class="profile-field">
+                  <div class={styles['profile-field']}>
                     <b class="more-insignificant">████</b>
                     <p>███████████</p>
                   </div>
                 </div>
-                <div class="stats">
+                <div class={styles.stats}>
                   <div>
                     <span>██</span> ██████
                   </div>
@@ -462,9 +462,9 @@ function AccountInfo({
                   </div>
                 </div>
               </div>
-              <div class="actions">
+              <div class={styles.actions}>
                 <span />
-                <span class="buttons">
+                <span class={styles.buttons}>
                   <button type="button" class="plain4" disabled>
                     <Icon icon="more2" size="l" />
                   </button>
@@ -476,7 +476,7 @@ function AccountInfo({
           info && (
             <>
               {!!moved && (
-                <div class="account-moved">
+                <div class={styles['account-moved']}>
                   <p>
                     <Trans>
                       <b>{displayName}</b> has indicated that their new account
@@ -497,8 +497,8 @@ function AccountInfo({
                 <img
                   src={header}
                   alt=""
-                  class={`header-banner ${
-                    headerIsAvatar ? 'header-is-avatar' : ''
+                  class={`${styles['header-banner']} ${
+                    headerIsAvatar ? styles['header-is-avatar'] : ''
                   }`}
                   onError={(e) => {
                     if (e.target.crossOrigin) {
@@ -516,7 +516,7 @@ function AccountInfo({
                   }}
                   crossOrigin="anonymous"
                   onLoad={(e) => {
-                    e.target.classList.add('loaded');
+                    e.target.classList.add(styles.loaded);
                     const { width, height } = e.target;
                     // 25px per second (rough estimate)
                     // Clamp between 10s and 120s
@@ -722,7 +722,7 @@ function AccountInfo({
                   />
                 )}
               </header>
-              <div class="faux-header-bg" aria-hidden="true" />
+              <div class={styles['faux-header-bg']} aria-hidden="true" />
               <main>
                 {!!memorial && (
                   <span class="tag">
@@ -740,7 +740,7 @@ function AccountInfo({
                   </span>
                 )}
                 <div
-                  class="note"
+                  class={styles.note}
                   dir="auto"
                   onClick={handleContentLinks({
                     instance: currentInstance,
@@ -749,13 +749,13 @@ function AccountInfo({
                     __html: enhanceContent(note, { emojis }),
                   }}
                 />
-                <div class="account-metadata-box">
+                <div class={styles['account-metadata-box']}>
                   {fields?.length > 0 && (
-                    <div class="profile-metadata">
+                    <div class={styles['profile-metadata']}>
                       {fields.map(({ name, value, verifiedAt }, i) => (
                         <div
-                          class={`profile-field ${
-                            verifiedAt ? 'profile-verified' : ''
+                          class={`${styles['profile-field']} ${
+                            verifiedAt ? styles['profile-verified'] : ''
                           }`}
                           key={name + i}
                           dir="auto"
@@ -779,7 +779,7 @@ function AccountInfo({
                       ))}
                     </div>
                   )}
-                  <div class="stats">
+                  <div class={styles.stats}>
                     <LinkOrDiv
                       tabIndex={0}
                       to={accountLink}
@@ -802,7 +802,7 @@ function AccountInfo({
                     >
                       {!!familiarFollowers.length && (
                         <span class="shazam-container-horizontal">
-                          <span class="shazam-container-inner stats-avatars-bunch">
+                          <span class={`shazam-container-inner ${styles['stats-avatars-bunch']}`}>
                             {familiarFollowers.map((follower) => (
                               <Avatar
                                 url={follower.avatarStatic}
@@ -911,7 +911,7 @@ function AccountInfo({
                 {!!postingStats && (
                   <LinkOrDiv
                     to={accountLink}
-                    class="account-metadata-box"
+                    class={styles['account-metadata-box']}
                     onClick={
                       import.meta.env.DEV && standalone
                         ? () => {
@@ -924,7 +924,7 @@ function AccountInfo({
                       <div class="shazam-container-inner">
                         {hasPostingStats ? (
                           <div
-                            class="posting-stats"
+                            class={styles['posting-stats']}
                             title={
                               supportsNativeQuote()
                                 ? t`${(
@@ -982,10 +982,10 @@ function AccountInfo({
                                     other: `Last ${postingStats.total} posts in the past year(s)`,
                                   })}
                             </div>
-                            <div class="posting-stats-bar">
+                            <div class={styles['posting-stats-bar']}>
                               {postingStats.originals > 0 && (
                                 <div
-                                  class="posting-stats-bar-section posting-stats-bar-originals"
+                                  class={`${styles['posting-stats-bar-section']} ${styles['posting-stats-bar-originals']}`}
                                   style={{
                                     '--percentage': `${
                                       (postingStats.originals /
@@ -997,7 +997,7 @@ function AccountInfo({
                               )}
                               {postingStats.replies > 0 && (
                                 <div
-                                  class="posting-stats-bar-section posting-stats-bar-replies"
+                                  class={`${styles['posting-stats-bar-section']} ${styles['posting-stats-bar-replies']}`}
                                   style={{
                                     '--percentage': `${
                                       (postingStats.replies /
@@ -1009,7 +1009,7 @@ function AccountInfo({
                               )}
                               {postingStats.quotes > 0 && (
                                 <div
-                                  class="posting-stats-bar-section posting-stats-bar-quotes"
+                                  class={`${styles['posting-stats-bar-section']} ${styles['posting-stats-bar-quotes']}`}
                                   style={{
                                     '--percentage': `${
                                       (postingStats.quotes /
@@ -1021,7 +1021,7 @@ function AccountInfo({
                               )}
                               {postingStats.boosts > 0 && (
                                 <div
-                                  class="posting-stats-bar-section posting-stats-bar-boosts"
+                                  class={`${styles['posting-stats-bar-section']} ${styles['posting-stats-bar-boosts']}`}
                                   style={{
                                     '--percentage': `${
                                       (postingStats.boosts /
@@ -1032,29 +1032,29 @@ function AccountInfo({
                                 />
                               )}
                             </div>
-                            <div class="posting-stats-legends">
+                            <div class={styles['posting-stats-legends']}>
                               <span class="ib">
-                                <span class="posting-stats-legend-item posting-stats-bar-originals" />{' '}
+                                <span class={`${styles['posting-stats-legend-item']} ${styles['posting-stats-bar-originals']}`} />{' '}
                                 <Trans>Original</Trans>
                               </span>{' '}
                               <span class="ib">
-                                <span class="posting-stats-legend-item posting-stats-bar-replies" />{' '}
+                                <span class={`${styles['posting-stats-legend-item']} ${styles['posting-stats-bar-replies']}`} />{' '}
                                 <Trans>Replies</Trans>
                               </span>{' '}
                               {supportsNativeQuote() && (
                                 <span class="ib">
-                                  <span class="posting-stats-legend-item posting-stats-bar-quotes" />{' '}
+                                  <span class={`${styles['posting-stats-legend-item']} ${styles['posting-stats-bar-quotes']}`} />{' '}
                                   <Trans>Quotes</Trans>
                                 </span>
                               )}
                               <span class="ib">
-                                <span class="posting-stats-legend-item posting-stats-bar-boosts" />{' '}
+                                <span class={`${styles['posting-stats-legend-item']} ${styles['posting-stats-bar-boosts']}`} />{' '}
                                 <Trans>Boosts</Trans>
                               </span>
                             </div>
                           </div>
                         ) : (
-                          <div class="posting-stats">
+                          <div class={styles['posting-stats']}>
                             <Trans>Post stats unavailable.</Trans>
                           </div>
                         )}
@@ -1063,7 +1063,7 @@ function AccountInfo({
                   </LinkOrDiv>
                 )}
                 {!moved && (
-                  <div class="account-metadata-box">
+                  <div class={styles['account-metadata-box']}>
                     <div
                       class="shazam-container no-animation"
                       hidden={!!postingStats}
@@ -1071,15 +1071,15 @@ function AccountInfo({
                       <div class="shazam-container-inner">
                         <button
                           type="button"
-                          class="posting-stats-button"
+                          class={styles['posting-stats-button']}
                           disabled={postingStatsUIState === 'loading'}
                           onClick={() => {
                             renderPostingStats();
                           }}
                         >
                           <div
-                            class={`posting-stats-icon ${
-                              postingStatsUIState === 'loading' ? 'loading' : ''
+                            class={`${styles['posting-stats-icon']} ${
+                              postingStatsUIState === 'loading' ? styles.loading : ''
                             }`}
                           />
                           <Trans>View post stats</Trans>{' '}

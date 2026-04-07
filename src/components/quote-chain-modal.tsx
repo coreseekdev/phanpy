@@ -1,4 +1,4 @@
-import './quote-chain-modal.css';
+import styles from './quote-chain-modal.module.css';
 
 import { Trans, useLingui } from '@lingui/react/macro';
 import type { Status } from 'masto';
@@ -116,9 +116,9 @@ export default function QuoteChainModal({
         )}
       </header>
       <main>
-        <ul class="quoted-posts-list">
+        <ul class={styles['quoted-posts-list']}>
           {posts.map((post) => (
-            <li key={post.id} class="quoted-post-item">
+            <li key={post.id} class={styles['quoted-post-item']}>
               <TruncatedLink
                 to={instance ? `/${instance}/s/${post.id}` : `/s/${post.id}`}
                 class="status-link"

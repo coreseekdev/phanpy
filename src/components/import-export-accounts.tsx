@@ -1,4 +1,4 @@
-import './import-export-accounts.css';
+import styles from './import-export-accounts.module.css';
 
 import { Plural, Trans, useLingui } from '@lingui/react/macro';
 import { useState } from 'preact/hooks';
@@ -120,8 +120,8 @@ export default function ImportExportAccounts({ onClose }: { onClose?: () => void
       <main>
         <section>
           <label
-            class={`section-button button-import button plain4 ${
-              dragOver ? 'drag-over' : ''
+            class={`${styles['section-button']} ${styles['button-import']} button plain4 ${
+              dragOver ? styles['drag-over'] : ''
             }`}
             tabindex="0"
           >
@@ -144,7 +144,7 @@ export default function ImportExportAccounts({ onClose }: { onClose?: () => void
           </label>{' '}
           <button
             type="button"
-            class="section-button button-export plain4"
+            class={`${styles['section-button']} ${styles['button-export']} plain4`}
             onClick={handleExport}
             disabled={uiState === 'exporting' || accounts.length === 0}
           >

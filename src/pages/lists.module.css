@@ -2,30 +2,30 @@
   display: none;
 }
 
-.list-form {
+:global(.list-form) {
   padding: 8px 0;
   display: flex;
   gap: 8px;
   flex-direction: column;
 }
 
-.list-form-row :is(input[type='text'], select) {
+:global(.list-form-row) :is(input[type='text'], select) {
   width: 100%;
   appearance: none;
 }
 
-.list-form-row .label-block {
+:global(.list-form-row) :global(.label-block) {
   display: flex;
   padding: 8px 0;
   gap: 4px;
 }
 
-.list-form-footer {
+:global(.list-form-footer) {
   display: flex;
   gap: 8px;
   justify-content: space-between;
 }
-.list-form-footer button[type='submit'] {
+:global(.list-form-footer) button[type='submit'] {
   padding-inline: 24px;
 }
 

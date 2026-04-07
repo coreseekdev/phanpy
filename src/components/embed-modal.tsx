@@ -1,4 +1,4 @@
-import './embed-modal.css';
+import styles from './embed-modal.module.css';
 
 import { Trans, useLingui } from '@lingui/react/macro';
 import type { ComponentProps } from 'preact';
@@ -16,8 +16,8 @@ interface EmbedModalProps {
 function EmbedModal({ html, url, width, height, onClose = () => {} }: EmbedModalProps) {
   const { t } = useLingui();
   return (
-    <div class="embed-modal-container">
-      <div class="top-controls">
+    <div class={styles['embed-modal-container']}>
+      <div class={styles['top-controls']}>
         <button type="button" class="light" onClick={() => onClose()}>
           <Icon icon="x" alt={t`Close`} />
         </button>
@@ -31,7 +31,7 @@ function EmbedModal({ html, url, width, height, onClose = () => {} }: EmbedModal
         )}
       </div>
       <div
-        class="embed-content"
+        class={styles['embed-content']}
         dangerouslySetInnerHTML={{ __html: html }}
         style={{
           '--width': width + 'px',

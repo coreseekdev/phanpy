@@ -1,4 +1,4 @@
-import './status.css';
+import styles from './status.module.css';
 
 import { msg, plural } from '@lingui/core/macro';
 import { Plural, Trans, useLingui } from '@lingui/react/macro';
@@ -1709,18 +1709,18 @@ function Status({
     'x',
     (e) => {
       const activeStatus = document.activeElement.closest(
-        '.status-link, .status-focus',
+        `.${styles['status-link']}, .${styles['status-focus']}`,
       );
       if (activeStatus) {
         const spoilerButton = activeStatus.querySelector(
-          '.spoiler-button:not(.spoiling)',
+          `.${styles['spoiler-button']}:not(.${styles.spoiling})`,
         );
         if (spoilerButton) {
           e.stopPropagation();
           spoilerButton.click();
         } else {
           const spoilerMediaButton = activeStatus.querySelector(
-            '.spoiler-media-button:not(.spoiling)',
+            `.${styles['spoiler-media-button']}:not(.${styles.spoiling})`,
           );
           if (spoilerMediaButton) {
             e.stopPropagation();

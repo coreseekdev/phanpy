@@ -1,4 +1,4 @@
-import './import-accounts-selection.css';
+import styles from './import-accounts-selection.module.css';
 
 import { Plural, Trans, useLingui } from '@lingui/react/macro';
 import type { ComponentChildren } from 'preact';
@@ -98,11 +98,11 @@ function ImportAccountsSelection({ accounts: importedAccounts, onClose }: Import
         </b>
       </header>
       <main>
-        <div class="import-selection">
+        <div class={styles['import-selection']}>
           {accountsToImport.filter((a) => a.__status !== 'duplicate').length >
             3 && (
-            <div class="accounts-list-header">
-              <label class="account-item">
+            <div class={styles['accounts-list-header']}>
+              <label class={styles['account-item']}>
                 <input
                   type="checkbox"
                   checked={
@@ -124,20 +124,20 @@ function ImportAccountsSelection({ accounts: importedAccounts, onClose }: Import
                   }}
                   disabled={uiState === 'importing'}
                 />
-                <span class="account-info">
+                <span class={styles['account-info']}>
                   <Trans>Select all</Trans>
                 </span>
               </label>
             </div>
           )}
-          <ul class="accounts-list">
+          <ul class={styles['accounts-list']}>
             {accountsToImport.map((account) => {
               const key = account.info.id + account.instanceURL;
               const isSelected = selectedAccounts[key];
               const { __status: status } = account;
               return (
                 <li key={key}>
-                  <label class="account-item">
+                  <label class={styles['account-item']}>
                     <input
                       type="checkbox"
                       checked={isSelected}
@@ -152,7 +152,7 @@ function ImportAccountsSelection({ accounts: importedAccounts, onClose }: Import
                       }
                     />
                     <Avatar url={(account.info as any).avatarStatic} size="xl" />
-                    <div class="account-info">
+                    <div class={styles['account-info']}>
                       <NameText
                         account={{
                           ...account.info,

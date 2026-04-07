@@ -1,4 +1,4 @@
-import './lists.css';
+import './lists.module.css';
 
 import { Trans, useLingui } from '@lingui/react/macro';
 import { Menu, MenuDivider, MenuHeader, MenuItem } from '@szhsin/react-menu';

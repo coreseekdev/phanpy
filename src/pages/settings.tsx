@@ -1,4 +1,4 @@
-import './settings.css';
+import styles from './settings.module.css';
 
 import '../components/button-install';
 
@@ -64,6 +64,10 @@ function Settings({ onClose }) {
 
   const [prefs, setPrefs] = useState(getPreferences());
   const { masto, authenticated, instance } = api();
+  const subSectionClass = styles["sub-section"];
+  const subSectionInsignificantClass = subSectionClass + " insignificant";
+  const textSizeControlClass = styles["text-size-control"];
+  const defaultSizeClass = styles["default-size"];
 
   // Get preferences every time Settings is opened
   // NOTE: Disabled for now because I don't expect this to change often. Also for some reason, the /api/v1/preferences endpoint is cached for a while and return old prefs if refresh immediately after changing them.
@@ -183,7 +187,7 @@ function Settings({ onClose }) {
                     }
                   }}
                 >
-                  <div class="radio-group">
+                  <div class={styles['radio-group']}>
                     <label>
                       <input
                         type="radio"
@@ -260,7 +264,7 @@ function Settings({ onClose }) {
                 <li>
                   <label for="posting-privacy-field">
                     <Trans>Default visibility</Trans>{' '}
-                    <Icon icon="cloud" alt={t`Synced`} class="synced-icon" />
+                    <Icon icon="cloud" alt={t`Synced`} class={styles['synced-icon']} />
                   </label>
                   <select
                     id="posting-privacy-field"
@@ -306,7 +310,7 @@ function Settings({ onClose }) {
                   <li>
                     <label for="posting-quote-policy-field">
                       <Trans>Quote settings</Trans>{' '}
-                      <Icon icon="cloud" alt={t`Synced`} class="synced-icon" />
+                      <Icon icon="cloud" alt={t`Synced`} class={styles['synced-icon']} />
                     </label>
                     <select
                       id="posting-quote-policy-field"
@@ -353,8 +357,8 @@ function Settings({ onClose }) {
                 )}
               </ul>
             </section>
-            <p class="section-postnote">
-              <Icon icon="cloud" alt={t`Synced`} class="synced-icon" />{' '}
+            <p class={styles['section-postnote']}>
+              <Icon icon="cloud" alt={t`Synced`} class={styles['synced-icon']} />{' '}
               <small>
                 <Trans>
                   Synced to your server's settings.{' '}
@@ -375,7 +379,7 @@ function Settings({ onClose }) {
         </h3>
         <section>
           <ul>
-            <li class="block">
+            <li class={styles.block}>
               <label>
                 <input
                   type="checkbox"
@@ -387,7 +391,7 @@ function Settings({ onClose }) {
                 <Trans>Auto refresh timeline posts</Trans>
               </label>
             </li>
-            <li class="block">
+            <li class={styles.block}>
               <label>
                 <input
                   type="checkbox"
@@ -400,7 +404,7 @@ function Settings({ onClose }) {
               </label>
             </li>
             {!!TRANSLANG_INSTANCES && (
-              <li class="block">
+              <li class={styles.block}>
                 <label>
                   <input
                     type="checkbox"
@@ -416,7 +420,7 @@ function Settings({ onClose }) {
                   <Trans>Post translation</Trans>
                 </label>
                 <div
-                  class={`sub-section ${
+                  class={`${subSectionClass} ${
                     !snapStates.settings.contentTranslation
                       ? 'more-insignificant'
                       : ''
@@ -460,7 +464,7 @@ function Settings({ onClose }) {
                     </label>
                   </div>
                   <hr />
-                  <div class="checkbox-fieldset">
+                  <div class={styles['checkbox-fieldset']}>
                     <Plural
                       value={
                         snapStates.settings.contentTranslationHideLanguages
@@ -469,7 +473,7 @@ function Settings({ onClose }) {
                       _0={`Hide "Translate" button for:`}
                       other={`Hide "Translate" button for (#):`}
                     />
-                    <div class="checkbox-fields">
+                    <div class={styles['checkbox-fields']}>
                       {targetLanguages.map((lang) => {
                         const common = localeCode2Text({
                           code: lang.code,
@@ -560,7 +564,7 @@ function Settings({ onClose }) {
               </li>
             )}
             {authenticated && (
-              <li class="block">
+              <li class={styles.block}>
                 <label>
                   <input
                     type="checkbox"
@@ -577,7 +581,7 @@ function Settings({ onClose }) {
                   />{' '}
                   <Trans>Paginated timeline (beta)</Trans>
                 </label>
-                <div class="sub-section insignificant">
+                <div class={subSectionInsignificantClass}>
                   <small>
                     <Trans>
                       Manual pagination of timeline posts instead of infinite
@@ -590,7 +594,7 @@ function Settings({ onClose }) {
               </li>
             )}
             {!!GIPHY_API_KEY && authenticated && (
-              <li class="block">
+              <li class={styles.block}>
                 <label>
                   <input
                     type="checkbox"
@@ -601,7 +605,7 @@ function Settings({ onClose }) {
                   />{' '}
                   <Trans>GIF Picker for composer</Trans>
                 </label>
-                <div class="sub-section insignificant">
+                <div class={subSectionInsignificantClass}>
                   <small>
                     <Trans>
                       Note: This feature uses external GIF search service,
@@ -623,7 +627,7 @@ function Settings({ onClose }) {
               </li>
             )}
             {!!IMG_ALT_API_URL && authenticated && (
-              <li class="block">
+              <li class={styles.block}>
                 <label>
                   <input
                     type="checkbox"
@@ -635,14 +639,14 @@ function Settings({ onClose }) {
                   <Trans>Image description generator</Trans>{' '}
                   <Icon icon="sparkles2" class="more-insignificant" />
                 </label>
-                <div class="sub-section insignificant">
+                <div class={subSectionInsignificantClass}>
                   <small>
                     <Trans>
                       Only for new images while composing new posts.
                     </Trans>
                   </small>
                 </div>
-                <div class="sub-section insignificant">
+                <div class={subSectionInsignificantClass}>
                   <small>
                     <Trans>
                       Note: This feature uses external AI service, powered by{' '}
@@ -660,7 +664,7 @@ function Settings({ onClose }) {
               </li>
             )}
             {authenticated && (
-              <li class="block">
+              <li class={styles.block}>
                 <label>
                   <input
                     type="checkbox"
@@ -675,7 +679,7 @@ function Settings({ onClose }) {
                   <Trans>"Cloud" import/export for shortcuts settings</Trans>{' '}
                   <Icon icon="cloud" class="more-insignificant" />
                 </label>
-                <div class="sub-section insignificant">
+                <div class={subSectionInsignificantClass}>
                   <small>
                     <Trans>
                       ⚠️⚠️⚠️ Very experimental.
@@ -686,7 +690,7 @@ function Settings({ onClose }) {
                     </Trans>
                   </small>
                 </div>
-                <div class="sub-section insignificant">
+                <div class={subSectionInsignificantClass}>
                   <small>
                     <Trans>
                       Note: This feature uses currently-logged-in server API.
@@ -695,7 +699,7 @@ function Settings({ onClose }) {
                 </div>
               </li>
             )}
-            <li class="block">
+            <li class={styles.block}>
               <label>
                 <input
                   type="checkbox"
@@ -711,7 +715,7 @@ function Settings({ onClose }) {
                   </span>
                 </Trans>
               </label>
-              <div class="sub-section insignificant">
+              <div class={subSectionInsignificantClass}>
                 <small>
                   <Trans>
                     Replace text as blocks, useful when taking screenshots, for
@@ -864,7 +868,7 @@ function Settings({ onClose }) {
                 <span class="insignificant">Version:</span>{' '}
                 <input
                   type="text"
-                  class="version-string"
+                  class={styles['version-string']}
                   readOnly
                   size="18" // Manually calculated here
                   value={`${__COMMIT_TIME__.slice(0, 10).replace(/-/g, '.')}${
@@ -1012,11 +1016,11 @@ function TextSizeControl({ currentTextSize }) {
   }, [debouncedSize]);
 
   return (
-    <div class={`text-size-control ${size !== debouncedSize ? 'loading' : ''}`}>
+    <div class={`${textSizeControlClass} ${size !== debouncedSize ? styles.loading : ''}`}>
       <button
         type="button"
         style={{ fontSize: SMALLEST_TEXT_SIZE }}
-        class={`small light ${size === DEFAULT_TEXT_SIZE ? 'default-size' : ''}`}
+        class={`small light ${size === DEFAULT_TEXT_SIZE ? defaultSizeClass : ''}`}
         disabled={size === SMALLEST_TEXT_SIZE}
         onClick={() => {
           setSize(Math.max(SMALLEST_TEXT_SIZE, size - 1));
@@ -1040,7 +1044,7 @@ function TextSizeControl({ currentTextSize }) {
       <button
         type="button"
         style={{ fontSize: LARGEST_TEXT_SIZE }}
-        class={`small light ${size === DEFAULT_TEXT_SIZE ? 'default-size' : ''}`}
+        class={`small light ${size === DEFAULT_TEXT_SIZE ? defaultSizeClass : ''}`}
         disabled={size === LARGEST_TEXT_SIZE}
         onClick={() => {
           setSize(Math.min(LARGEST_TEXT_SIZE, size + 1));
@@ -1288,7 +1292,7 @@ function PushNotificationsSection({ onClose }) {
               hidden={!allowNotifications}
             >
               <div class="shazam-container-inner">
-                <div class="sub-section">
+                <div class={subSectionClass}>
                   <ul>
                     {[
                       {
@@ -1336,7 +1340,7 @@ function PushNotificationsSection({ onClose }) {
               </div>
             </div>
             {needRelogin && (
-              <div class="sub-section">
+              <div class={subSectionClass}>
                 <p>
                   <Trans>
                     Push permission was not granted since your last login.
@@ -1352,7 +1356,7 @@ function PushNotificationsSection({ onClose }) {
           </li>
         </ul>
       </section>
-      <p class="section-postnote">
+      <p class={styles['section-postnote']}>
         <small>
           <Trans>
             NOTE: Push notifications only work for <b>one account</b>.

@@ -1,4 +1,4 @@
-import './nav-menu.css';
+import styles from './nav-menu.module.css';
 
 import { Trans, useLingui } from '@lingui/react/macro';
 import { ControlledMenu, MenuDivider, MenuItem } from '@szhsin/react-menu';
@@ -124,7 +124,7 @@ function NavMenu(props: Record<string, unknown>) {
         <Icon icon="menu" size={showAvatarInButton ? 's' : 'l'} alt={t`Menu`} />
       </button>
       <ControlledMenu
-        menuClassName="nav-menu"
+        menuClassName={styles['nav-menu']}
         state={menuState}
         anchorRef={buttonRef}
         onClose={() => {
@@ -153,7 +153,7 @@ function NavMenu(props: Record<string, unknown>) {
       >
         {!!snapStates.appVersion?.commitHash &&
           __COMMIT_HASH__ !== snapStates.appVersion.commitHash && (
-            <div class="top-menu">
+            <div class={styles['top-menu']}>
               <MenuItem
                 onClick={() => {
                   const yes = confirm(t`Reload page now to update?`);
@@ -166,7 +166,7 @@ function NavMenu(props: Record<string, unknown>) {
                   }
                 }}
               >
-                <Icon icon="sparkles" class="sparkle-icon" size="l" />{' '}
+                <Icon icon="sparkles" class={styles['sparkle-icon']} size="l" />{' '}
                 <span>
                   <Trans>New update available…</Trans>
                 </span>
@@ -234,7 +234,7 @@ function NavMenu(props: Record<string, unknown>) {
                 </span>
               </MenuLink>
               <SubMenu2
-                menuClassName="nav-submenu"
+                menuClassName={styles['nav-submenu']}
                 overflow="auto"
                 gap={-8}
                 label={
@@ -357,7 +357,7 @@ function NavMenu(props: Record<string, unknown>) {
           </MenuLink>
           {authenticated ? (
             <>
-              <MenuDivider className="divider-grow" />
+              <MenuDivider className={styles['divider-grow']} />
               <MenuItem
                 onClick={() => {
                   states.showKeyboardShortcutsHelp = true;

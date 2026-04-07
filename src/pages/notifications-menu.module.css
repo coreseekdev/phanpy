@@ -12,12 +12,12 @@
     transform: rotate(0deg);
   }
 }
-.notifications-button.open {
+:global(.notifications-button):global(.open) {
   animation: bell 0.3s ease-out both;
   transform-origin: 50% 0;
 }
 
-.notifications-menu {
+:global(.notifications-menu) {
   width: 28em;
   font-size: 90%;
   padding: 0;
@@ -25,26 +25,26 @@
   overflow: auto;
   overscroll-behavior: contain;
 }
-.notifications-menu .status {
+:global(.notifications-menu) :global(.status) {
   font-size: inherit;
 }
-.notifications-menu header {
+:global(.notifications-menu) header {
   padding: 16px;
   margin: 0;
   border-bottom: var(--hairline-width) solid var(--outline-color);
 }
-.notifications-menu header h2 {
+:global(.notifications-menu) header h2 {
   margin: 0;
   padding: 0;
   font-size: 1.2em;
 }
-.notifications-menu main {
+:global(.notifications-menu) main {
   min-height: 100%;
 }
-.notifications-menu .notification {
+:global(.notifications-menu) :global(.notification) {
   animation: appear-smooth 0.3s ease-out 0.1s both;
 }
-.notifications-menu footer {
+:global(.notifications-menu) footer {
   animation: slide-up 0.3s ease-out 0.2s both;
   position: sticky;
   bottom: 0;

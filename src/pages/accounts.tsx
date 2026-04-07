@@ -1,4 +1,4 @@
-import './accounts.css';
+import styles from './accounts.module.css';
 
 import { useAutoAnimate } from '@formkit/auto-animate/preact';
 import { Trans, useLingui } from '@lingui/react/macro';
@@ -53,7 +53,7 @@ function Accounts({ onClose }) {
       </header>
       <main>
         <section>
-          <ul class="accounts-list" ref={accountsListParent}>
+          <ul class={styles['accounts-list']} ref={accountsListParent}>
             {accounts.map((account, i) => {
               const isCurrent = account.info.id === currentAccount;
               const isDefault = i === 0; // first account is always default
@@ -82,7 +82,7 @@ function Accounts({ onClose }) {
                 <li key={account.info.id}>
                   <div>
                     {moreThanOneAccount && (
-                      <span class={`current ${isCurrent ? 'is-current' : ''}`}>
+                      <span class={`${styles.current} ${isCurrent ? styles['is-current'] : ''}`}>
                         <Icon icon="check-circle" alt={t`Current`} />
                       </span>
                     )}
@@ -129,7 +129,7 @@ function Accounts({ onClose }) {
                       }}
                     />
                   </div>
-                  <div class="actions">
+                  <div class={styles.actions}>
                     {isLoggedOut && (
                       <span class="tag">
                         <Trans>Logged out</Trans>

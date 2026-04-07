@@ -1,4 +1,4 @@
-import './year-in-posts.css';
+import styles from './year-in-posts.module.css';
 
 import { Plural, Trans, useLingui } from '@lingui/react/macro';
 import { MenuDivider, MenuItem } from '@szhsin/react-menu';
@@ -667,7 +667,7 @@ function YearInPosts() {
   useEffect(() => {
     if (month !== null && uiState === 'results') {
       const monthFilter = document.querySelector(
-        `.calendar-bar .month-filter[data-month="${month}"]`,
+        `.${styles['calendar-bar']} .${styles['month-filter']}[data-month="${month}"]`,
       );
       monthFilter?.focus();
       monthFilter?.scrollIntoView({
@@ -811,7 +811,7 @@ function YearInPosts() {
 
         <main>
           {!year && (
-            <div class="year-in-posts-start">
+            <div class={styles['year-in-posts-start']}>
               {uiState !== 'generating' ? (
                 <>
                   <h1>
@@ -844,7 +844,7 @@ function YearInPosts() {
                     </p>
                   </details>
 
-                  <form class="year-generate" onSubmit={handleGenerate}>
+                  <form class={styles['year-generate']} onSubmit={handleGenerate}>
                     <label>
                       <input
                         type="number"
@@ -883,7 +883,7 @@ function YearInPosts() {
                   )}
                 </>
               ) : (
-                <div class="ui-state year-in-posts-start">
+                <div class={`ui-state ${styles['year-in-posts-start']}`}>
                   <Loader abrupt />
                   <p class="insignificant">Generating Year in Posts…</p>
                   <p class="insignificant">This might take a while.</p>
@@ -891,7 +891,7 @@ function YearInPosts() {
               )}
 
               {availableYears.length > 0 && uiState !== 'generating' && (
-                <div class="year-selection">
+                <div class={styles['year-selection']}>
                   <p>Archived Year in Posts:</p>
                   <ul>
                     {availableYears.map(
@@ -1008,17 +1008,17 @@ function YearInPosts() {
               )}
 
               {(month !== null || searchQuery) && (
-                <div class="post-type-filters">
+                <div class={styles['post-type-filters']}>
                   {Object.entries(FILTER_KEYS).map(
                     ([key, label]) =>
                       filterCounts[key] > 0 && (
                         <button
                           key={key}
                           type="button"
-                          class={`filter-cat plain ${postType === key ? 'is-active' : ''}`}
+                          class={`${styles['filter-cat']} plain ${postType === key ? styles['is-active'] : ''}`}
                           onClick={() => setPostType(key)}
                         >
-                          {label} <span class="count">{filterCounts[key]}</span>
+                          {label} <span class={styles.count}>{filterCounts[key]}</span>
                         </button>
                       ),
                   )}
@@ -1026,16 +1026,16 @@ function YearInPosts() {
               )}
 
               {(month !== null || searchQuery) && filteredPosts.length > 1 && (
-                <div class="sort-controls">
-                  <span class="filter-label">Sort</span>{' '}
-                  <fieldset class="radio-field-group">
+                <div class={styles['sort-controls']}>
+                  <span class={styles['filter-label']}>Sort</span>{' '}
+                  <fieldset class={styles['radio-field-group']}>
                     {SORT_OPTIONS.filter((o) => {
                       if (o.key === 'relevance') return !!searchQuery;
                       if (o.key === 'createdAt') return true;
                       return !searchQuery;
                     }).map(({ key }) => (
                       <label
-                        class="filter-sort"
+                        class={styles['filter-sort']}
                         key={key}
                         onClick={(e) => {
                           if (sortBy === key && key !== 'relevance') {
@@ -1098,7 +1098,7 @@ function YearInPosts() {
                         return (
                           <>
                             {showDateHeader && (
-                              <li class="date-header" key={post.createdAt}>
+                              <li class={styles['date-header']} key={post.createdAt}>
                                 <h2>
                                   <span>
                                     {niceDateTime(post.createdAt, {
@@ -1167,7 +1167,7 @@ function YearInPosts() {
                   )}
 
                   {!searchQuery && (
-                    <div class="year-in-posts-nav">
+                    <div class={styles['year-in-posts-nav']}>
                       {prevMonth ? (
                         <Link
                           to={`/yip?year=${year}&month=${prevMonth.month}`}
@@ -1208,7 +1208,7 @@ function YearInPosts() {
           )}
         </main>
       </div>
-      <div class={`tron-grid ${month === null ? 'animated' : ''}`} />
+      <div class={`${styles['tron-grid']} ${month === null ? styles.animated : ''}`} />
     </div>
   );
 }
@@ -1271,7 +1271,7 @@ function CalendarBar({ year, month, monthsWithPosts, postType }) {
   const { i18n } = useLingui();
   return (
     <div
-      class={`calendar-bar ${month === null ? 'grid' : 'horizontal'} ${postType === 'media' ? 'media-grid' : ''}`}
+      class={`${styles['calendar-bar']} ${month === null ? styles.grid : styles.horizontal} ${postType === 'media' ? styles['media-grid'] : ''}`}
     >
       {monthsWithPosts.map(
         ({
@@ -1294,7 +1294,7 @@ function CalendarBar({ year, month, monthsWithPosts, postType }) {
               to={`/yip?year=${year}&month=${m}${postType !== 'all' ? `&postType=${postType}` : ''}`}
               key={m}
               class={`button plain ${
-                month === m ? 'is-active month-filter' : 'month-filter'
+                month === m ? `${styles['is-active']} ${styles['month-filter']}` : styles['month-filter']
               }`}
               style={{
                 '--month-original-ratio': originalRatio,
@@ -1304,19 +1304,19 @@ function CalendarBar({ year, month, monthsWithPosts, postType }) {
               }}
               data-month={m}
             >
-              <div class="month-name">{getMonthName(m, i18n.locale)}</div>
+              <div class={styles['month-name']}>{getMonthName(m, i18n.locale)}</div>
               {postType === 'media'
                 ? mediaGrid.length > 0 && (
-                    <div class="month-media-grid">
+                    <div class={styles['month-media-grid']}>
                       {mediaGrid.map((item, i) => {
                         if (!item)
-                          return <span key={i} class="media-day empty" />;
+                          return <span key={i} class={`${styles['media-day']} ${styles.empty}`} />;
                         if (!item.hasMedia)
-                          return <span key={i} class="media-day no-media" />;
+                          return <span key={i} class={`${styles['media-day']} ${styles['no-media']}`} />;
                         const status = item.post;
                         const media = status.mediaAttachments?.[0];
                         return (
-                          <span key={i} class="media-day">
+                          <span key={i} class={styles['media-day']}>
                             <img
                               src={media.previewUrl || media.url}
                               loading="lazy"
@@ -1341,7 +1341,7 @@ function CalendarBar({ year, month, monthsWithPosts, postType }) {
                     </div>
                   )
                 : heatmap.length > 0 && (
-                    <div class="month-heatmap">
+                    <div class={styles['month-heatmap']}>
                       {heatmap.map((dayData, i) => {
                         const total = dayData.count || 0;
                         const originalRatio =
@@ -1356,7 +1356,7 @@ function CalendarBar({ year, month, monthsWithPosts, postType }) {
                         return (
                           <span
                             key={i}
-                            class={`heatmap-day ${dayData.day === null ? 'empty' : ''} ${i % 7 === 0 || i % 7 === 6 ? 'weekend' : ''}`}
+                            class={`${styles['heatmap-day']} ${dayData.day === null ? styles.empty : ''} ${i % 7 === 0 || i % 7 === 6 ? styles.weekend : ''}`}
                             data-ratio={dayData.ratio}
                             style={{
                               '--ratio': dayData.ratio,
@@ -1370,7 +1370,7 @@ function CalendarBar({ year, month, monthsWithPosts, postType }) {
                       })}
                     </div>
                   )}
-              <div class="month-metadata">
+              <div class={styles['month-metadata']}>
                 {/* <Plural value={count} one="# post" other="# posts" /> */}
                 {count} posts {/* TODO: Use Plural above when finalized */}
               </div>
@@ -1384,25 +1384,25 @@ function CalendarBar({ year, month, monthsWithPosts, postType }) {
 
 function CalendarLegend() {
   return (
-    <div class="calendar-bar-legends">
+    <div class={styles['calendar-bar-legends']}>
       <span class="ib">
-        <span class="calendar-bar-legend-item calendar-bar-original" />{' '}
+        <span class={`${styles['calendar-bar-legend-item']} ${styles['calendar-bar-original']}`} />{' '}
         <Trans>Original</Trans>
       </span>{' '}
       <span class="ib">
-        <span class="calendar-bar-legend-item calendar-bar-reply" />{' '}
+        <span class={`${styles['calendar-bar-legend-item']} ${styles['calendar-bar-reply']}`} />{' '}
         <Trans>Replies</Trans>
       </span>{' '}
       {supportsNativeQuote() && (
         <>
           <span class="ib">
-            <span class="calendar-bar-legend-item calendar-bar-quote" />{' '}
+            <span class={`${styles['calendar-bar-legend-item']} ${styles['calendar-bar-quote']}`} />{' '}
             <Trans>Quotes</Trans>
           </span>{' '}
         </>
       )}
       <span class="ib">
-        <span class="calendar-bar-legend-item calendar-bar-boost" />{' '}
+        <span class={`${styles['calendar-bar-legend-item']} ${styles['calendar-bar-boost']}`} />{' '}
         <Trans>Boosts</Trans>
       </span>
     </div>

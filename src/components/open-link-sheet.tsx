@@ -1,4 +1,4 @@
-import './open-link-sheet.css';
+import styles from './open-link-sheet.module.css';
 
 import { Trans, useLingui } from '@lingui/react/macro';
 import type { ComponentChildren } from 'preact';
@@ -66,15 +66,15 @@ export default function OpenLinkSheet({ url, linkText, onClose }: OpenLinkSheetP
       <main>
         {!!linkText && (
           <>
-            <p class="link-text">
+            <p class={styles['link-text']}>
               <Icon icon="cursor-hand" size="xl" /> {linkText}
             </p>
-            <div class="arrow">
+            <div class={styles['arrow']}>
               <Icon icon="arrow-down" />
             </div>
           </>
         )}
-        <p class="full-url">{displayUrl}</p>
+        <p class={styles['full-url']}>{displayUrl}</p>
       </main>
       <footer>
         <button type="button" class="light" onClick={onClose}>

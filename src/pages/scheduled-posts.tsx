@@ -1,4 +1,4 @@
-import './scheduled-posts.css';
+import styles from './scheduled-posts.module.css';
 
 import { Trans, useLingui } from '@lingui/react/macro';
 import { MenuItem } from '@szhsin/react-menu';
@@ -110,7 +110,7 @@ export default function ScheduledPosts() {
               {uiState === 'loading' ? <Loader /> : t`No scheduled posts.`}
             </p>
           ) : (
-            <ul class="posts-list">
+            <ul class={styles['posts-list']}>
               {scheduledPosts.map((post) => {
                 const { id, params, scheduledAt, mediaAttachments } = post;
                 const {
@@ -204,7 +204,7 @@ function ScheduledPostPreview({ status, scheduledAt, onClick }) {
 
   return (
     <button type="button" class="textual block" onClick={onClick}>
-      <div class={`post-schedule-meta post-schedule-${icon}`}>
+      <div class={`${styles['post-schedule-meta']} ${styles[`post-schedule-${icon}`]}`}>
         <Icon icon={icon} class="insignificant" />{' '}
         <span>
           <Trans comment="Scheduled [in 1 day] ([Thu, Feb 27, 6:30:00 PM])">

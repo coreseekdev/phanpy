@@ -1,4 +1,4 @@
-import './lists.css';
+import './lists.module.css';
 
 import { Plural, Trans, useLingui } from '@lingui/react/macro';
 import { useEffect, useReducer, useState } from 'preact/hooks';

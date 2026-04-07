@@ -1,4 +1,4 @@
-import './account-statuses.css';
+import './account-statuses.module.css';
 
 import { Trans, useLingui } from '@lingui/react/macro';
 import { MenuItem } from '@szhsin/react-menu';

@@ -1,4 +1,4 @@
-import './notifications-menu.css';
+import './notifications-menu.module.css';
 
 import { msg } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';

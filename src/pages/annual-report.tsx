@@ -1,4 +1,4 @@
-import './annual-report.css';
+import styles from './annual-report.module.css';
 
 import { Trans } from '@lingui/react/macro';
 import { useEffect, useState } from 'preact/hooks';
@@ -40,7 +40,7 @@ export default function AnnualReport() {
 
   return (
     <div id="annual-report-page" class="deck-container" tabIndex="-1">
-      <div class={`report ${uiState === 'loading' ? 'loading-mask' : ''}`}>
+      <div class={`${styles.report} ${uiState === 'loading' ? 'loading-mask' : ''}`}>
         <h1>{year} #Wrapstodon</h1>
         {!!report && (
           <dl>
@@ -60,7 +60,7 @@ export default function AnnualReport() {
               return (
                 <>
                   <dt>{key}</dt>
-                  <dd class={`report-${key}`}>
+                  <dd class={styles[`report-${key}`]}>
                     {Array.isArray(value) ? (
                       <table>
                         <thead>

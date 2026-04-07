@@ -1,9 +1,9 @@
 #notifications-page {
-  .notification {
+  :global(.notification) {
     content-visibility: auto;
   }
 
-  .timeline-header {
+  :global(.timeline-header) {
     position: sticky;
     --mask-padding: 8px;
     top: calc(48px - var(--mask-padding));
@@ -39,7 +39,7 @@
   }
 }
 
-.notification {
+:global(.notification) {
   display: flex;
   padding: 16px !important;
   gap: 12px;
@@ -51,62 +51,62 @@
     cursor: pointer;
   }
 }
-.notification-type:is(
-  .notification-mention,
-  .notification-quote,
-  .notification-mention\+quote
+:global(.notification-type):is(
+  :global(.notification-mention),
+  :global(.notification-quote),
+  :global(.notification-mention\+quote)
 ) {
   padding-top: 16px;
 }
-.only-mentions .notification:not(.notification-mention),
-.only-mentions .timeline-empty {
+:global(.only-mentions) :global(.notification):not(:global(.notification-mention)),
+:global(.only-mentions) :global(.timeline-empty) {
   display: none;
 }
-.notification.skeleton {
+:global(.notification) :global(.skeleton) {
   color: var(--outline-color);
 }
 
-.notification-type {
+:global(.notification-type) {
   width: 24px;
   flex-shrink: 0;
   opacity: 0.75;
   color: var(--text-insignificant-color);
   line-height: 0;
 }
-.notification-type.notification-mention {
+:global(.notification-type) :global(.notification-mention) {
   color: var(--reply-to-color);
 }
-.notification-type.notification-favourite {
+:global(.notification-type) :global(.notification-favourite) {
   color: var(--favourite-color);
 }
-.notification-type.notification-reblog {
+:global(.notification-type) :global(.notification-reblog) {
   color: var(--reblog-color);
 }
-.notification-type.notification-quote {
+:global(.notification-type) :global(.notification-quote) {
   color: var(--quote-color);
 }
-.notification-type.notification-poll {
+:global(.notification-type) :global(.notification-poll) {
   color: var(--link-color);
 }
 
-.notification .reblog-icon {
+:global(.notification) :global(.reblog-icon) {
   color: var(--reblog-color);
 }
-.notification .favourite-icon {
+:global(.notification) :global(.favourite-icon) {
   color: var(--favourite-color);
 }
-.notification .mention-icon {
+:global(.notification) :global(.mention-icon) {
   color: var(--reply-to-color);
 }
-.notification .quote-icon {
+:global(.notification) :global(.quote-icon) {
   color: var(--quote-color);
 }
 
-.notification .account-avatar-stack {
+:global(.notification) :global(.account-avatar-stack) {
   position: relative;
   text-align: center;
 }
-.notification .account-avatar-stack .account-sub-icons {
+:global(.notification) :global(.account-avatar-stack) :global(.account-sub-icons) {
   display: block;
   width: fit-content;
   margin: -0.25em auto 0;
@@ -125,48 +125,48 @@
   border: var(--hairline-width) solid var(--bg-color);
   box-shadow: 0 1px var(--drop-shadow-color);
 }
-.notification .avatars-stack .account-avatar-stack .account-sub-icons .icon {
+:global(.notification) :global(.avatars-stack) :global(.account-avatar-stack) :global(.account-sub-icons) :global(.icon) {
   transition: transform 0.2s ease-out;
 }
-.notification
-  .avatars-stack:hover
-  .account-avatar-stack
-  .account-sub-icons
-  .icon {
+:global(.notification)
+  :global(.avatars-stack):hover
+  :global(.account-avatar-stack)
+  :global(.account-sub-icons)
+  :global(.icon) {
   transform: rotate(-15deg);
 }
-.notification
-  .avatars-stack:hover
-  .account-avatar-stack
-  .account-sub-icons
-  .icon
-  + .icon {
+:global(.notification)
+  :global(.avatars-stack):hover
+  :global(.account-avatar-stack)
+  :global(.account-sub-icons)
+  :global(.icon)
+  + :global(.icon) {
   transform: rotate(15deg);
 }
 
-.notification .status-link {
+:global(.notification) :global(.status-link) {
   border-radius: 8px;
   border: 1px solid var(--outline-color);
   max-height: 160px;
   overflow: hidden;
   filter: saturate(0.25);
 }
-.notification
-  .status-link:not(
-    .status-type-mention,
-    .status-type-quote,
-    .status-type-mention\+quote
+:global(.notification)
+  :global(.status-link):not(
+    :global(.status-type-mention),
+    :global(.status-type-quote),
+    :global(.status-type-mention\+quote)
   )
-  > .status {
+  > :global(.status) {
   font-size: calc(var(--text-size) * 0.9);
 }
-.notification
-  .status-link.truncated:not(
-    .status-type-mention,
-    .status-type-quote,
-    .status-type-mention\+quote
+:global(.notification)
+  :global(.status-link) :global(.truncated):not(
+    :global(.status-type-mention),
+    :global(.status-type-quote),
+    :global(.status-type-mention\+quote)
   )
-  > .status {
+  > :global(.status) {
   /* fade out mask gradient bottom */
   mask-image: linear-gradient(
     rgba(0, 0, 0, 1) 130px,
@@ -174,10 +174,10 @@
     transparent 159px
   );
 }
-.notification .status-link.truncated {
+:global(.notification) :global(.status-link) :global(.truncated) {
   position: relative;
 }
-.notification .status-link.truncated:after {
+:global(.notification) :global(.status-link) :global(.truncated):after {
   content: attr(data-read-more);
   line-height: 1;
   display: inline-block;
@@ -200,25 +200,25 @@
   text-shadow: 0 -1px var(--bg-color);
   transition: transform 0.2s ease-out;
 }
-.notification .status-link:is(:hover, :focus).truncated:after {
+:global(.notification) :global(.status-link):is(:hover, :focus) :global(.truncated):after {
   color: var(--link-color);
   transform: translate(2px, 0);
 }
-.notification .status-link.status-type-mention {
+:global(.notification) :global(.status-link) :global(.status-type-mention) {
   max-height: 320px;
   filter: none;
   background-color: var(--bg-color);
   border-color: var(--reply-to-color);
   box-shadow: 0 0 0 3px var(--reply-to-faded-color);
 }
-.notification .status-link.status-type-quote {
+:global(.notification) :global(.status-link) :global(.status-type-quote) {
   max-height: 320px;
   filter: none;
   background-color: var(--bg-color);
   border-color: var(--quote-color);
   box-shadow: 0 0 0 3px var(--quote-faded-color);
 }
-.notification .status-link.status-type-mention\+quote {
+:global(.notification) :global(.status-link) :global(.status-type-mention\+quote) {
   max-height: 320px;
   filter: none;
   background-color: var(--bg-color);
@@ -232,56 +232,56 @@
     1.5px 1.5px 0 1.5px var(--quote-faded-color),
     -1.5px -1.5px 0 1.5px var(--reply-to-faded-color);
 }
-.notification:focus-visible .status-link,
-.notification .status-link:is(:hover, :focus) {
+:global(.notification):focus-visible :global(.status-link),
+:global(.notification) :global(.status-link):is(:hover, :focus) {
   background-color: var(--bg-blur-color);
   filter: saturate(1);
   border-color: var(--outline-hover-color);
 }
-.notification .status-link.status-type-mention:is(:hover, :focus) {
+:global(.notification) :global(.status-link) :global(.status-type-mention):is(:hover, :focus) {
   border-color: var(--reply-to-color);
   box-shadow: 0 0 5px var(--reply-to-color);
 }
-.notification .status-link.status-type-quote:is(:hover, :focus) {
+:global(.notification) :global(.status-link) :global(.status-type-quote):is(:hover, :focus) {
   border-color: var(--quote-color);
   box-shadow: 0 0 5px var(--quote-color);
 }
-.notification .status-link.status-type-mention\+quote:is(:hover, :focus) {
+:global(.notification) :global(.status-link) :global(.status-type-mention\+quote):is(:hover, :focus) {
   border-color: transparent;
   box-shadow:
     2.5px 2.5px 5px -2.5px var(--quote-color),
     -2.5px -2.5px 5px -2.5px var(--reply-to-color);
 }
-.notification .status-link:active {
+:global(.notification) :global(.status-link):active {
   filter: brightness(0.95);
 }
-.notification .status-link > * {
+:global(.notification) :global(.status-link) > * {
   pointer-events: none;
 }
 
-.notification-content {
+:global(.notification-content) {
   flex-grow: 1;
   min-width: 0;
 }
-.notification-content > p:first-child {
+:global(.notification-content) > p:first-child {
   margin-top: 0;
   margin-bottom: 8px;
   text-wrap: pretty;
 }
 
-.notification-group-statuses {
+:global(.notification-group-statuses) {
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.notification-group-statuses > li {
+:global(.notification-group-statuses) > li {
   margin: 0;
   padding: 0;
   list-style: none;
   position: relative;
   counter-increment: index;
 }
-.notification-group-statuses > li:before {
+:global(.notification-group-statuses) > li:before {
   content: counter(index);
   position: absolute;
   inset-inline-start: 0;
@@ -289,14 +289,14 @@
   padding: 8px;
   font-weight: bold;
 }
-.notification-group-statuses > li + li {
+:global(.notification-group-statuses) > li + li {
   margin-top: -1px;
 }
-.notification-group-statuses > li:not(:last-child) .status-link {
+:global(.notification-group-statuses) > li:not(:last-child) :global(.status-link) {
   border-end-start-radius: 0;
   border-end-end-radius: 0;
 }
-.notification-group-statuses > li:not(:first-child) .status-link {
+:global(.notification-group-statuses) > li:not(:first-child) :global(.status-link) {
   border-start-start-radius: 0;
   border-start-end-radius: 0;
 }
@@ -325,27 +325,27 @@
   color: var(--text-color);
   background-color: var(--bg-color);
 }
-#mentions-option .button {
+#mentions-option :global(.button) {
   background-color: var(--bg-blur-color);
 }
 
 /* FOLLOW REQUESTS */
 
-.follow-requests {
+:global(.follow-requests) {
   padding-block-end: 16px;
 }
-.follow-requests summary {
+:global(.follow-requests) summary {
   padding: 8px 16px;
   cursor: pointer;
 }
-.follow-requests summary::marker,
-.follow-requests summary::-webkit-details-marker {
+:global(.follow-requests) summary::marker,
+:global(.follow-requests) summary::-webkit-details-marker {
   color: var(--text-insignificant-color);
 }
-.follow-requests details[open] summary {
+:global(.follow-requests) details[open] summary {
   color: var(--text-insignificant-color);
 }
-.follow-requests ul {
+:global(.follow-requests) ul {
   list-style: none;
   padding: 0;
   margin: 0;
@@ -354,10 +354,10 @@
   overflow: auto;
   border-bottom: var(--hairline-width) solid var(--outline-color);
 }
-.follow-requests summary + ul {
+:global(.follow-requests) summary + ul {
   border-top: var(--hairline-width) solid var(--outline-color);
 }
-.follow-requests ul li {
+:global(.follow-requests) ul li {
   display: flex;
   align-items: center;
   padding: 16px;
@@ -367,10 +367,10 @@
   row-gap: 4px;
   flex-wrap: wrap;
 }
-.follow-requests ul li:last-child {
+:global(.follow-requests) ul li:last-child {
   border-bottom: none;
 }
-.follow-requests ul li .follow-request-buttons {
+:global(.follow-requests) ul li :global(.follow-request-buttons) {
   margin: 0;
   padding: 0;
   display: flex;
@@ -379,32 +379,32 @@
   justify-content: flex-end;
   align-items: center;
 }
-.follow-request-buttons .follow-request-states {
+:global(.follow-request-buttons) :global(.follow-request-states) {
   vertical-align: middle;
 }
-.follow-request-buttons .follow-request-states .icon {
+:global(.follow-request-buttons) :global(.follow-request-states) :global(.icon) {
   margin-inline: 8px;
 }
-.follow-request-buttons .follow-request-states .icon.follow-accepted {
+:global(.follow-request-buttons) :global(.follow-request-states) :global(.icon) :global(.follow-accepted) {
   color: var(--green-color);
 }
-.follow-request-buttons .follow-request-states .icon.follow-rejected {
+:global(.follow-request-buttons) :global(.follow-request-states) :global(.icon) :global(.follow-rejected) {
   color: var(--red-color);
 }
-.follow-requests ul li .follow-request-buttons .follow-request-states {
+:global(.follow-requests) ul li :global(.follow-request-buttons) :global(.follow-request-states) {
   order: -1;
 }
 
 /* ANNOUNCEMENTS */
 
-.announcements {
+:global(.announcements) {
   border: 1px solid var(--outline-color);
   background-color: var(--bg-blur-color);
   border-radius: 16px;
   margin: 8px;
   overflow: hidden;
 }
-.announcements summary {
+:global(.announcements) summary {
   list-style: none;
   padding: 8px 16px;
   cursor: pointer;
@@ -415,13 +415,13 @@
   user-select: none;
   flex-wrap: wrap;
 }
-.announcements summary .announcement-icon {
+:global(.announcements) summary :global(.announcement-icon) {
   color: var(--red-color);
 }
-.announcements[open] summary {
+:global(.announcements)[open] summary {
   background-color: var(--bg-faded-color);
 }
-.announcements summary > span {
+:global(.announcements) summary > span {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -443,30 +443,30 @@
     transform: rotate(0deg);
   }
 }
-.announcements summary .announcements-nav-buttons {
+:global(.announcements) summary :global(.announcements-nav-buttons) {
   transition: all 0.2s ease-in-out;
   opacity: 0;
   pointer-events: none;
   display: none;
 }
-.announcements[open] summary .announcements-nav-buttons {
+:global(.announcements)[open] summary :global(.announcements-nav-buttons) {
   display: flex;
   opacity: 1;
   pointer-events: auto;
 }
-.announcements summary:hover .announcement-icon {
+:global(.announcements) summary:hover :global(.announcement-icon) {
   animation: wiggle 0.5s 1;
 }
-.announcements:not([open]):hover {
+:global(.announcements):not([open]):hover {
   background-color: var(--bg-faded-color);
 }
-.announcements[open] summary {
+:global(.announcements)[open] summary {
   color: var(--text-color);
 }
-.announcements summary::-webkit-details-marker {
+:global(.announcements) summary::-webkit-details-marker {
   display: none;
 }
-.announcements > ul {
+:global(.announcements) > ul {
   display: flex;
   overflow-x: auto;
   overflow-y: hidden;
@@ -477,7 +477,7 @@
   gap: 8px;
   background-color: var(--bg-faded-color);
 }
-.announcements > ul > li {
+:global(.announcements) > ul > li {
   background-color: var(--bg-color);
   scroll-snap-align: center;
   scroll-snap-stop: always;
@@ -491,13 +491,13 @@
   border-radius: 8px;
   box-shadow: 0 8px 16px -4px var(--drop-shadow-color);
 }
-.announcements > ul.announcements-list-multiple > li {
+:global(.announcements) > ul :global(.announcements-list-multiple) > li {
   width: calc(100% - 16px);
 }
-.announcements > ul > li:last-child {
+:global(.announcements) > ul > li:last-child {
   border-inline-end: none;
 }
-.announcements .announcement-block {
+:global(.announcements) :global(.announcement-block) {
   padding: 16px;
   max-height: 50vh;
   max-height: 50dvh;
@@ -510,28 +510,28 @@
     transparent calc(100% - 1px)
   );
 }
-.announcements .announcement-content {
+:global(.announcements) :global(.announcement-content) {
   line-height: 1.4;
 }
-.announcements .announcement-content p {
+:global(.announcements) :global(.announcement-content) p {
   margin-block: min(0.75em, 12px);
   white-space: pre-wrap;
   tab-size: 2;
   text-wrap: pretty;
 }
-.announcements .announcement-reactions:not([hidden]) {
+:global(.announcements) :global(.announcement-reactions):not([hidden]) {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
-.announcements .announcement-reactions button.reacted {
+:global(.announcements) :global(.announcement-reactions) button :global(.reacted) {
   color: var(--text-color);
   background-color: var(--link-faded-color);
 }
 
 /* FILTERED NOTIFICATIONS */
 
-.filtered-notifications {
+:global(.filtered-notifications) {
   padding-block-end: 16px;
 
   summary {
@@ -581,7 +581,7 @@
       border-bottom: none;
     }
 
-    .request-notifcations {
+    :global(.request-notifcations) {
       min-width: 0;
       flex-grow: 1;
       display: flex;
@@ -589,10 +589,10 @@
       align-items: flex-start;
       gap: 8px;
 
-      .last-post {
+      :global(.last-post) {
         max-width: 100%;
 
-        > .status-link {
+        > :global(.status-link) {
           border-radius: 8px;
           overflow: hidden;
           --max-height: 160px;
@@ -603,7 +603,7 @@
             border-color: var(--outline-hover-color);
           }
 
-          .status {
+          :global(.status) {
             mask-image: linear-gradient(
               to bottom,
               black calc(var(--max-height) / 2),
@@ -611,7 +611,7 @@
             );
             font-size: calc(var(--text-size) * 0.9);
 
-            .content-container {
+            :global(.content-container) {
               pointer-events: none;
               filter: saturate(0.5);
             }
@@ -619,7 +619,7 @@
         }
       }
 
-      .request-notifications-account {
+      :global(.request-notifications-account) {
         display: flex;
         align-items: center;
         gap: 4px;
@@ -631,7 +631,7 @@
       }
     }
 
-    .notification-request-buttons {
+    :global(.notification-request-buttons) {
       grid-area: buttons;
       margin: 0;
       padding: 0;
@@ -643,19 +643,19 @@
         max-width: 30vw;
       }
 
-      .notification-request-states {
+      :global(.notification-request-states) {
         min-height: 32px;
         text-align: center;
         vertical-align: middle;
 
-        .icon {
+        :global(.icon) {
           margin-inline: 8px;
 
-          &.notification-accepted {
+          &:global(.notification-accepted) {
             color: var(--green-color);
           }
 
-          &.notification-dismissed {
+          &:global(.notification-dismissed) {
             color: var(--red-color);
           }
         }
@@ -676,7 +676,7 @@
     }
   }
 
-  .notification-policy-fields {
+  :global(.notification-policy-fields) {
     display: flex;
     flex-direction: column;
     gap: 8px;

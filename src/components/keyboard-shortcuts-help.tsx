@@ -1,4 +1,4 @@
-import './keyboard-shortcuts-help.css';
+import './keyboard-shortcuts-help.module.css';
 
 import { Trans, useLingui } from '@lingui/react/macro';
 import { memo } from 'preact/compat';

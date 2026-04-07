@@ -1,4 +1,4 @@
-import './qr-code-modal.css';
+import styles from './qr-code-modal.module.css';
 
 import { useLingui } from '@lingui/react/macro';
 
@@ -28,8 +28,8 @@ function QrCodeModal({
   console.log('onScannerClick', onScannerClick);
 
   return (
-    <div class="qr-code-modal-container">
-      <div class="qr-code-modal-controls">
+    <div class={styles['qr-code-modal-container']}>
+      <div class={styles['qr-code-modal-controls']}>
         {mediaDevicesSupported && typeof onScannerClick === 'function' ? (
           <button type="button" class="plain4" onClick={onScannerClick}>
             <Icon icon="scan" alt={t`Scan QR code`} />
@@ -49,7 +49,7 @@ function QrCodeModal({
         backgroundMask={backgroundMask}
         caption={caption}
       />
-      <div class="qr-code-text">{text}</div>
+      <div class={styles['qr-code-text']}>{text}</div>
     </div>
   );
 }

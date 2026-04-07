@@ -1,4 +1,4 @@
-import './search-command.css';
+import './search-command.module.css';
 
 import { memo } from 'preact/compat';
 import { useEffect, useRef, useState } from 'preact/hooks';

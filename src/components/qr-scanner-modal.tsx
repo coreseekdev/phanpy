@@ -1,4 +1,4 @@
-import './qr-scanner-modal.css';
+import styles from './qr-scanner-modal.module.css';
 
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -120,7 +120,7 @@ function QrScannerModal({ onClose, checkValidity, actionableText }: QrScannerMod
           ? 'landscape'
           : 'portrait';
         containerRef.current!.classList.toggle(
-          'landscape',
+          styles['landscape'],
           screenOrientation === 'landscape',
         );
       };
@@ -257,8 +257,8 @@ function QrScannerModal({ onClose, checkValidity, actionableText }: QrScannerMod
       : !!decodedText;
 
   return (
-    <div class="qr-scanner-modal">
-      <div class="qr-scanner-header">
+    <div class={styles['qr-scanner-modal']}>
+      <div class={styles['qr-scanner-header']}>
         <Loader abrupt hidden={uiState !== 'loading'} />
         <button type="button" class="plain4" onClick={() => onClose?.()}>
           <Icon icon="x" alt={t`Close`} />
@@ -272,13 +272,13 @@ function QrScannerModal({ onClose, checkValidity, actionableText }: QrScannerMod
         </div>
       ) : (
         <>
-          <div ref={containerRef} class="qr-scanner-video-container">
+          <div ref={containerRef} class={styles['qr-scanner-video-container']}>
             <video ref={videoRef} playsInline muted disablepictureinpicture />
             {!hasBarcodeDetector && (
-              <canvas ref={overlayRef} class="qr-scanner-canvas" />
+              <canvas ref={overlayRef} class={styles['qr-scanner-canvas']} />
             )}
             <svg
-              class="qr-scanner-corner-hint"
+              class={styles['qr-scanner-corner-hint']}
               viewBox="0 0 100 100"
               preserveAspectRatio="xMidYMid meet"
             >
@@ -312,10 +312,10 @@ function QrScannerModal({ onClose, checkValidity, actionableText }: QrScannerMod
               />
             </svg>
           </div>
-          <div class="qr-scanner-result">
+          <div class={styles['qr-scanner-result']}>
             {!!decodedText && (
               <>
-                <p class="qr-scanner-text">{decodedText}</p>
+                <p class={styles['qr-scanner-text']}>{decodedText}</p>
                 {showActionableButton && (
                   <button
                     type="button"

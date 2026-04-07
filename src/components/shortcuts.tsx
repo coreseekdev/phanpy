@@ -1,4 +1,4 @@
-import './shortcuts.css';
+import styles from './shortcuts.module.css';
 
 import { Trans, useLingui } from '@lingui/react/macro';
 import { ControlledMenu, MenuDivider } from '@szhsin/react-menu';
@@ -126,7 +126,7 @@ function Shortcuts() {
       tabBarRef.current
     ) {
       const timeoutId = setTimeout(() => {
-        const activeTab = tabBarRef.current?.querySelector('.is-active');
+        const activeTab = tabBarRef.current?.querySelector('.' + styles['is-active']);
         if (activeTab) {
           activeTab.scrollIntoView({
             behavior: 'smooth',
@@ -208,7 +208,7 @@ function Shortcuts() {
         <>
           <nav
             ref={tabBarRef}
-            class="tab-bar"
+            class={styles['tab-bar']}
             onContextMenu={(e) => {
               e.preventDefault();
               states.showShortcutsSettings = true;
@@ -242,10 +242,10 @@ function Shortcuts() {
                   return (
                     <li key={`${i}-${id}-${title}-${subtitle}-${path}`}>
                       <Link
-                        class={subtitle ? 'has-subtitle' : ''}
+                        class={subtitle ? styles['has-subtitle'] : ''}
                         to={path}
                         onClick={(e: any) => {
-                          if (e.target.classList.contains('is-active')) {
+                          if (e.target.classList.contains(styles['is-active'])) {
                             e.preventDefault();
                             const page = document.getElementById(`${id}-page`);
                             if (page) {
@@ -267,7 +267,7 @@ function Shortcuts() {
                             <img
                               src={altIcon.url}
                               alt=""
-                              class="shortcut-icon"
+                              class={styles['shortcut-icon']}
                               loading="lazy"
                               decoding="async"
                               fetchPriority="low"

@@ -1,5 +1,5 @@
-import '../components/links-bar.css';
-import './catchup.css';
+import linksBarStyles from '../components/links-bar.module.css';
+import styles from './catchup.module.css';
 
 import autoAnimate from '@formkit/auto-animate';
 import { msg, select } from '@lingui/core/macro';
@@ -632,7 +632,7 @@ function Catchup() {
       return (
         <span
           key={post.id}
-          class={`post-dot ${isFiltered ? 'post-dot-highlight' : ''}`}
+          class={`${styles['post-dot']} ${isFiltered ? styles['post-dot-highlight'] : ''}`}
         />
       );
     });
@@ -644,13 +644,13 @@ function Catchup() {
     const bins = binByTime(posts, 'createdAt', 320);
     return bins.map((posts, i) => {
       return (
-        <div class="posts-bin" key={i}>
+        <div class={styles['posts-bin']} key={i}>
           {posts.map((post) => {
             const isFiltered = filteredPostsMap[post.id];
             return (
               <span
                 key={post.id}
-                class={`post-dot ${isFiltered ? 'post-dot-highlight' : ''}`}
+                class={`${styles['post-dot']} ${isFiltered ? styles['post-dot-highlight'] : ''}`}
               />
             );
           })}
@@ -1052,7 +1052,7 @@ function Catchup() {
         </header>
         <main onKeyDown={handleArrowKeys}>
           {uiState === 'start' && (
-            <div class="catchup-start">
+            <div class={styles['catchup-start']}>
               <h1>
                 <Trans>
                   Catch-up <sup>beta</sup>
@@ -1095,7 +1095,7 @@ function Catchup() {
                   <Trans>Show me all posts from…</Trans>
                 </b>
               </p>
-              <div class="catchup-form">
+              <div class={styles['catchup-form']}>
                 <input
                   ref={catchupRangeRef}
                   type="range"
@@ -1152,13 +1152,13 @@ function Catchup() {
                 </button>
               </div>
               {lastCatchupRange && range > lastCatchupRange ? (
-                <p class="catchup-info">
+                <p class={styles['catchup-info']}>
                   <Icon icon="info" />{' '}
                   <Trans>Overlaps with your last catch-up</Trans>
                 </p>
               ) : range === RANGES[RANGES.length - 1].value &&
                 lastCatchupEndAt ? (
-                <p class="catchup-info">
+                <p class={styles['catchup-info']}>
                   <label>
                     <input
                       type="checkbox"
@@ -1183,7 +1183,7 @@ function Catchup() {
                 </small>
               </p>
               {!!prevCatchups?.length && (
-                <div class="catchup-prev">
+                <div class={styles['catchup-prev']}>
                   <p>
                     <Trans>Previously…</Trans>
                   </p>
@@ -1246,7 +1246,7 @@ function Catchup() {
             </div>
           )}
           {uiState === 'loading' && (
-            <div class="ui-state catchup-start">
+            <div class={`ui-state ${styles['catchup-start']}`}>
               <Loader abrupt />
               <p class="insignificant">
                 <Trans>Fetching posts…</Trans>
@@ -1258,7 +1258,7 @@ function Catchup() {
           )}
           {uiState === 'results' && (
             <>
-              <div class="catchup-header">
+              <div class={styles['catchup-header']}>
                 {posts.length > 0 && (
                   <p>
                     <b class="ib">
@@ -1310,7 +1310,7 @@ function Catchup() {
               </div>
               <div class="shazam-container no-animation" hidden={!showTopLinks}>
                 <div class="shazam-container-inner">
-                  <div class="catchup-top-links links-bar">
+                  <div class={`catchup-top-links ${linksBarStyles['links-bar']}`}>
                     {links.map((link) => {
                       const { card, shared, sharers, likes, boosts } = link;
                       const {
@@ -1343,7 +1343,7 @@ function Catchup() {
                           href={url}
                           target="_blank"
                           rel="noopener"
-                          class="link-block"
+                          class={linksBarStyles['link-block']}
                           style={
                             accentColor
                               ? {
@@ -1367,10 +1367,10 @@ function Catchup() {
                                 loading="lazy"
                               />
                             </figure>
-                            <div class="article-body">
+                            <div class={linksBarStyles['article-body']}>
                               <header>
-                                <div class="article-meta">
-                                  <span class="domain">{domain}</span>{' '}
+                                <div class={linksBarStyles['article-meta']}>
+                                  <span class={linksBarStyles.domain}>{domain}</span>{' '}
                                   {!!publishedAt && <>&middot; </>}
                                   {!!publishedAt && (
                                     <>
@@ -1383,7 +1383,7 @@ function Catchup() {
                                 </div>
                                 {!!title && (
                                   <h1
-                                    class="title"
+                                    class={linksBarStyles.title}
                                     lang={language}
                                     dir="auto"
                                     title={title}
@@ -1394,7 +1394,7 @@ function Catchup() {
                               </header>
                               {!!description && (
                                 <p
-                                  class="description"
+                                  class={linksBarStyles.description}
                                   lang={language}
                                   dir="auto"
                                   title={description}
@@ -1448,13 +1448,13 @@ function Catchup() {
               </div>
               {posts.length >= 5 &&
                 (postsBarType === '3d' ? (
-                  <div class="catchup-posts-viz-time-bar">{postsBins}</div>
+                  <div class={styles['catchup-posts-viz-time-bar']}>{postsBins}</div>
                 ) : (
-                  <div class="catchup-posts-viz-bar">{postsBar}</div>
+                  <div class={styles['catchup-posts-viz-bar']}>{postsBar}</div>
                 ))}
               {posts.length >= 2 && (
-                <div class="catchup-filters">
-                  <label class="filter-cat">
+                <div class={styles['catchup-filters']}>
+                  <label class={styles['filter-cat']}>
                     <input
                       type="radio"
                       name="filter-cat"
@@ -1463,13 +1463,13 @@ function Catchup() {
                         setSelectedFilterCategory('all');
                       }}
                     />
-                    <Trans>All</Trans> <span class="count">{posts.length}</span>
+                    <Trans>All</Trans> <span class={styles.count}>{posts.length}</span>
                   </label>
                   {Object.entries(FILTER_KEYS).map(
                     ([key, label]) =>
                       !!filterCounts[key] && (
                         <label
-                          class="filter-cat"
+                          class={styles['filter-cat']}
                           key={_(label)}
                           title={
                             ((filterCounts[key] / posts.length) * 100).toFixed(
@@ -1495,7 +1495,7 @@ function Catchup() {
                             }}
                           />
                           {_(label)}{' '}
-                          <span class="count">{filterCounts[key]}</span>
+                          <span class={styles.count}>{filterCounts[key]}</span>
                         </label>
                       ),
                   )}
@@ -1503,12 +1503,12 @@ function Catchup() {
               )}
               {posts.length >= 2 && !!authorCounts && (
                 <div
-                  class="catchup-filters authors-filters"
+                  class={`${styles['catchup-filters']} authors-filters`}
                   ref={authorsListParent}
                 >
                   {authorCountsList.map((author) => (
                     <label
-                      class="filter-author"
+                      class={styles['filter-author']}
                       data-author={author}
                       key={`${author}-${authorCounts[author]}`}
                       // Preact messed up the order sometimes, need additional key besides just `author`
@@ -1535,8 +1535,8 @@ function Catchup() {
                         size="xxl"
                         alt={`${authors[author].displayName} (@${authors[author].acct})`}
                       />{' '}
-                      <span class="count">{authorCounts[author]}</span>
-                      <span class="username">{authors[author].username}</span>
+                      <span class={styles.count}>{authorCounts[author]}</span>
+                      <span class={styles.username}>{authors[author].username}</span>
                     </label>
                   ))}
                   {authorCountsList.length > 5 && (
@@ -1558,11 +1558,11 @@ function Catchup() {
                 </div>
               )}
               {posts.length >= 2 && (
-                <div class="catchup-filters">
-                  <span class="filter-label">
+                <div class={styles['catchup-filters']}>
+                  <span class={styles['filter-label']}>
                     <Trans>Sort</Trans>
                   </span>{' '}
-                  <fieldset class="radio-field-group">
+                  <fieldset class={styles['radio-field-group']}>
                     {FILTER_SORTS.map((key) => (
                       <label
                         class="filter-sort"
@@ -1617,10 +1617,10 @@ function Catchup() {
                       </label>
                     ))}
                   </fieldset> */}
-                  <span class="filter-label">
+                  <span class={styles['filter-label']}>
                     <Trans id="group.filter">Group</Trans>
                   </span>{' '}
-                  <fieldset class="radio-field-group">
+                  <fieldset class={styles['radio-field-group']}>
                     {FILTER_GROUPS.map((key) => (
                       <label class="filter-group" key={key || 'none'}>
                         <input
@@ -1664,13 +1664,13 @@ function Catchup() {
                 </div>
               )}
               <ul
-                class={`catchup-list catchup-filter-${
+                class={`${styles['catchup-list']} ${styles[`catchup-filter-${
                   selectedFilterCategory || ''
-                } ${sortBy ? `catchup-sort-${sortBy}` : ''} ${
+                }`] || ''} ${sortBy ? styles[`catchup-sort-${sortBy}`] || '' : ''} ${
                   selectedAuthor && authors[selectedAuthor]
-                    ? `catchup-selected-author`
+                    ? styles['catchup-selected-author']
                     : ''
-                } ${groupBy ? `catchup-group-${groupBy}` : ''}`}
+                } ${groupBy ? styles[`catchup-group-${groupBy}`] || '' : ''}`}
               >
                 {sortedFilteredPosts.map((post, i) => {
                   const id = post.reblog?.id || post.id;
@@ -1687,7 +1687,7 @@ function Catchup() {
                   }
                   return (
                     <Fragment key={`${post.id}-${showSeparator}`}>
-                      {showSeparator && <li class="separator" />}
+                      {showSeparator && <li class={styles.separator} />}
                       <IntersectionPostLineItem
                         to={`/${instance}/s/${id}`}
                         post={post}
@@ -1877,24 +1877,24 @@ const PostLine = memo(
 
     return (
       <article
-        class={`post-line ${
+        class={`${styles['post-line']} ${
           group
-            ? 'group'
+            ? styles.group
             : reblog
-              ? 'reblog'
+              ? styles.reblog
               : supportsNativeQuote() && hasQuote(quote)
                 ? 'quote'
                 : isFollowedTags?.length
-                  ? 'followed-tags'
+                  ? styles['followed-tags']
                   : ''
-        } ${isReplyTo ? 'reply-to' : ''} ${
-          isFiltered ? 'filtered' : ''
-        } visibility-${visibility}`}
+        } ${isReplyTo ? styles['reply-to'] : ''} ${
+          isFiltered ? styles.filtered : ''
+        } ${styles[`visibility-${visibility}`] || `visibility-${visibility}`}`}
         onMouseEnter={debugHover}
       >
-        <span class="post-author">
+        <span class={styles['post-author']}>
           {reblog ? (
-            <span class="post-reblog-avatar">
+            <span class={styles['post-reblog-avatar']}>
               <Avatar
                 url={account.avatarStatic || account.avatar}
                 squircle={account.bot}
@@ -1912,7 +1912,7 @@ const PostLine = memo(
               <NameText account={reblog.account} showAvatar />
             </span>
           ) : hasQuote(quote) ? (
-            <span class="post-quote-avatar">
+            <span class={styles['post-quote-avatar']}>
               <Avatar
                 url={account.avatarStatic || account.avatar}
                 squircle={account.bot}
@@ -1928,7 +1928,7 @@ const PostLine = memo(
           )}
         </span>
         <PostPeek post={reblog || post} filterInfo={filterInfo} />
-        <span class="post-meta">
+        <span class={styles['post-meta']}>
           <PostStats post={reblog || post} />{' '}
           <RelativeTime
             datetime={new Date(reblog?.createdAt || post.createdAt)}
@@ -2037,15 +2037,15 @@ function PostPeek({ post, filterInfo }) {
   const showPostContent = !spoilerText || readingExpandSpoilers;
 
   return (
-    <div class="post-peek" title={!spoilerText ? postText : ''}>
-      <span class="post-peek-content">
+    <div class={styles['post-peek']} title={!spoilerText ? postText : ''}>
+      <span class={styles['post-peek-content']}>
         {isThread && !showPostContent && (
           <>
-            <span class="post-peek-tag post-peek-thread">Thread</span>{' '}
+            <span class={`${styles['post-peek-tag']} ${styles['post-peek-thread']}`}>Thread</span>{' '}
           </>
         )}
         {!!filterInfo && filterInfo?.action !== 'blur' ? (
-          <span class="post-peek-filtered">
+          <span class={styles['post-peek-filtered']}>
             {/* Filtered{filterInfo?.titlesStr ? `: ${filterInfo.titlesStr}` : ''} */}
             {filterInfo?.titlesStr
               ? t`Filtered: ${filterInfo.titlesStr}`
@@ -2054,7 +2054,7 @@ function PostPeek({ post, filterInfo }) {
         ) : (
           <>
             {!!spoilerText && (
-              <span class="post-peek-spoiler">
+              <span class={styles['post-peek-spoiler']}>
                 <Icon
                   icon={`${readingExpandSpoilers ? 'eye-open' : 'eye-close'}`}
                 />{' '}
@@ -2062,10 +2062,10 @@ function PostPeek({ post, filterInfo }) {
               </span>
             )}
             {showPostContent && (
-              <div class="post-peek-html">
+              <div class={styles['post-peek-html']}>
                 {isThread && (
                   <>
-                    <span class="post-peek-tag post-peek-thread">
+                    <span class={`${styles['post-peek-tag']} ${styles['post-peek-thread']}`}>
                       <Trans>Thread</Trans>
                     </span>{' '}
                   </>
@@ -2091,7 +2091,7 @@ function PostPeek({ post, filterInfo }) {
                   mediaAttachments?.length === 1 &&
                   mediaAttachments[0].description && (
                     <>
-                      <span class="post-peek-tag post-peek-alt">ALT</span>{' '}
+                      <span class={`${styles['post-peek-tag']} post-peek-alt`}>ALT</span>{' '}
                       <div>{mediaAttachments[0].description}</div>
                     </>
                   )}
@@ -2101,9 +2101,9 @@ function PostPeek({ post, filterInfo }) {
         )}
       </span>
       {(!filterInfo || filterInfo?.action === 'blur') && (
-        <span class="post-peek-post-content">
+        <span class={styles['post-peek-post-content']}>
           {!!poll && (
-            <span class="post-peek-tag post-peek-poll">
+            <span class={`${styles['post-peek-tag']} ${styles['post-peek-poll']}`}>
               <Icon icon="poll" size="s" />
               <Trans>Poll</Trans>
             </span>
@@ -2119,7 +2119,7 @@ function PostPeek({ post, filterInfo }) {
                   ? m.meta.original.height
                   : m.meta?.small?.height || m.meta?.original?.height;
                 return (
-                  <span key={m.id} class="post-peek-media">
+                  <span key={m.id} class={styles['post-peek-media']}>
                     {{
                       image:
                         (mediaURL || remoteMediaURL) && showMedia ? (
@@ -2147,7 +2147,7 @@ function PostPeek({ post, filterInfo }) {
                             }}
                           />
                         ) : (
-                          <span class="post-peek-faux-media">🖼</span>
+                          <span class={styles['post-peek-faux-media']}>🖼</span>
                         ),
                       gifv:
                         (mediaURL || remoteMediaURL) && showMedia ? (
@@ -2169,7 +2169,7 @@ function PostPeek({ post, filterInfo }) {
                             }}
                           />
                         ) : (
-                          <span class="post-peek-faux-media">🎞️</span>
+                          <span class={styles['post-peek-faux-media']}>🎞️</span>
                         ),
                       video:
                         (mediaURL || remoteMediaURL) && showMedia ? (
@@ -2191,9 +2191,9 @@ function PostPeek({ post, filterInfo }) {
                             }}
                           />
                         ) : (
-                          <span class="post-peek-faux-media">📹</span>
+                          <span class={styles['post-peek-faux-media']}>📹</span>
                         ),
-                      audio: <span class="post-peek-faux-media">🎵</span>,
+                      audio: <span class={styles['post-peek-faux-media']}>🎵</span>,
                     }[m.type] || null}
                   </span>
                 );
@@ -2202,7 +2202,7 @@ function PostPeek({ post, filterInfo }) {
               card.image &&
               showMedia && (
                 <span
-                  class={`post-peek-media post-peek-card card-${
+                  class={`${styles['post-peek-media']} ${styles['post-peek-card']} card-${
                     card.type || ''
                   }`}
                 >
@@ -2229,7 +2229,7 @@ function PostPeek({ post, filterInfo }) {
                       }}
                     />
                   ) : (
-                    <span class="post-peek-faux-media">🔗</span>
+                    <span class={styles['post-peek-faux-media']}>🔗</span>
                   )}
                 </span>
               )}
@@ -2243,21 +2243,21 @@ function PostStats({ post }) {
   const { t } = useLingui();
   const { reblogsCount, repliesCount, favouritesCount, quotesCount } = post;
   return (
-    <span class="post-stats">
+    <span class={styles['post-stats']}>
       {repliesCount > 0 && (
-        <span class="post-stat-replies">
+        <span class={styles['post-stat-replies']}>
           <Icon icon="comment2" size="s" alt={t`Replies`} />{' '}
           {shortenNumber(repliesCount)}
         </span>
       )}
       {favouritesCount > 0 && (
-        <span class="post-stat-likes">
+        <span class={styles['post-stat-likes']}>
           <Icon icon="heart" size="s" alt={t`Likes`} />{' '}
           {shortenNumber(favouritesCount)}
         </span>
       )}
       {reblogsCount > 0 || quotesCount > 0 ? (
-        <span class="post-stat-boosts">
+        <span class={styles['post-stat-boosts']}>
           <Icon icon="rocket" size="s" alt={t`Boosts`} />{' '}
           {reblogsCount > 0 || quotesCount > 0
             ? `${reblogsCount > 0 ? shortenNumber(reblogsCount) : ''}${

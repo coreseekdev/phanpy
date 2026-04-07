@@ -1,4 +1,4 @@
-import './notifications.css';
+import './notifications.module.css';
 
 import { msg } from '@lingui/core/macro';
 import { Plural, Trans, useLingui } from '@lingui/react/macro';

@@ -335,7 +335,7 @@
       width: 50px;
       /* transition: filter 0.15s ease; */
 
-      .avatar {
+      :global(.avatar) {
         margin-bottom: 2px;
         /* transition: box-shadow 0.15s ease; */
       }
@@ -343,7 +343,7 @@
       &:is(:hover, :focus) {
         filter: none;
 
-        .avatar {
+        :global(.avatar) {
           box-shadow:
             0 0 0 0.5px var(--bg-color),
             0 0 0 3px var(--link-faded-color) !important;
@@ -358,8 +358,8 @@
         }
       }
 
-      .avatar {
-        &.has-alpha {
+      :global(.avatar) {
+        &:global(.has-alpha) {
           border-radius: 2px;
         }
 
@@ -373,7 +373,7 @@
         box-shadow: none;
         filter: none;
 
-        .avatar {
+        :global(.avatar) {
           box-shadow:
             0 0 0 1px var(--bg-color),
             0 0 0 3px var(--link-color);
@@ -422,12 +422,12 @@
   }
 
   &:has(.filter-author :checked) .filter-author:not(:has(:checked)) {
-    .avatar img {
+    :global(.avatar) img {
       filter: grayscale(1) contrast(2) opacity(0.5);
     }
 
     &:is(:hover, :focus) {
-      .avatar img {
+      :global(.avatar) img {
         filter: none;
       }
     }
@@ -643,19 +643,19 @@
       flex-shrink: 0;
       min-height: 24px;
 
-      > .avatar {
+      > :global(.avatar) {
         outline: 1px solid var(--bg-blur-color);
       }
 
-      > .avatar ~ .avatar {
+      > :global(.avatar) ~ :global(.avatar) {
         margin-inline-start: -8px;
       }
 
-      > .icon {
+      > :global(.icon) {
         color: var(--reblog-color);
       }
 
-      > .name-text {
+      > :global(.name-text) {
         opacity: 0.75;
         filter: grayscale(0.75);
       }
@@ -668,19 +668,19 @@
       flex-shrink: 0;
       min-height: 24px;
 
-      > .avatar {
+      > :global(.avatar) {
         outline: 1px solid var(--bg-blur-color);
       }
 
-      > .avatar ~ .avatar {
+      > :global(.avatar) ~ :global(.avatar) {
         margin-inline-start: -8px;
       }
 
-      > .icon {
+      > :global(.icon) {
         color: var(--quote-color);
       }
 
-      > .name-text {
+      > :global(.name-text) {
         opacity: 0.75;
         filter: grayscale(0.75);
       }
@@ -867,7 +867,7 @@
         }
 
         /* Quotes */
-        &:has(.post-peek-quote) .quote-inline {
+        &:has(:global(.post-peek-quote)) :global(.quote-inline) {
           display: none;
 
           + *:before {
@@ -875,7 +875,7 @@
             display: none;
           }
         }
-        .post-peek-quote {
+        :global(.post-peek-quote) {
           display: block;
           font-style: italic;
 
@@ -894,7 +894,7 @@
         padding-inline: 0.5em;
         border: 1px dashed var(--button-bg-color);
 
-        .icon {
+        :global(.icon) {
           vertical-align: middle;
           color: var(--button-bg-color);
         }
@@ -905,7 +905,7 @@
         padding-inline: 0.5em;
         border: 1px dashed var(--outline-hover-color);
 
-        .icon {
+        :global(.icon) {
           vertical-align: middle;
           color: var(--outline-hover-color);
         }

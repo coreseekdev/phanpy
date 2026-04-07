@@ -1,4 +1,4 @@
-import './account-block.css';
+import styles from './account-block.module.css';
 
 import type { Account } from 'masto';
 import { Plural, Trans, useLingui } from '@lingui/react/macro';
@@ -51,12 +51,12 @@ function AccountBlock({
   const { t } = useLingui();
   if (skeleton) {
     return (
-      <div class="account-block skeleton">
+      <div class={`${styles['account-block']} ${styles.skeleton}`}>
         <Avatar size={avatarSize} />
         <span>
           <b>████████</b>
           <br />
-          <span class="account-block-acct">██████</span>
+          <span class={styles['account-block-acct']}>██████</span>
         </span>
       </div>
     );
@@ -108,7 +108,7 @@ function AccountBlock({
 
   return (
     <a
-      class="account-block"
+      class={styles['account-block']}
       href={url}
       target={external ? '_blank' : null}
       title={acct2 ? acct : `@${acct}`}
@@ -151,7 +151,7 @@ function AccountBlock({
             )}
           </>
         )}{' '}
-        <span class="account-block-acct bidi-isolate">
+        <span class={`${styles['account-block-acct']} bidi-isolate`}>
           {acct2 ? '' : '@'}
           {acct1}
           <wbr />
@@ -165,7 +165,7 @@ function AccountBlock({
         </span>
         <RolesTags roles={roles} accountUrl={url} />
         {showActivity && (
-          <div class="account-block-stats">
+          <div class={styles['account-block-stats']}>
             <Trans>Posts: {shortenNumber(statusesCount)}</Trans>
             {!!lastStatusAt && (
               <>
@@ -182,7 +182,7 @@ function AccountBlock({
           </div>
         )}
         {showStats && (
-          <div class="account-block-stats">
+          <div class={styles['account-block-stats']}>
             {bot && (
               <>
                 <span class="tag collapsed">
@@ -231,7 +231,7 @@ function AccountBlock({
               </span>
             )}
             {!!verifiedField && (
-              <span class="verified-field">
+              <span class={styles['verified-field']}>
                 <Icon icon="check-circle" size="s" alt={t`Verified`} />{' '}
                 <span
                   dangerouslySetInnerHTML={{

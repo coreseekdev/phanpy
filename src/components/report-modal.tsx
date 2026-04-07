@@ -1,4 +1,4 @@
-import './report-modal.css';
+import styles from './report-modal.module.css';
 
 import { msg } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
@@ -113,8 +113,8 @@ function ReportModal({ account, post, onClose }: ReportModalProps) {
   const [hasRules, setHasRules] = useState(false);
 
   return (
-    <div class="report-modal-container">
-      <div class="top-controls">
+    <div class={styles['report-modal-container']}>
+      <div class={styles['top-controls']}>
         <h1>{post ? t`Report Post` : t`Report @${username}`}</h1>
         <button
           type="button"
@@ -126,7 +126,7 @@ function ReportModal({ account, post, onClose }: ReportModalProps) {
         </button>
       </div>
       <main>
-        <div class="report-preview">
+        <div class={styles['report-preview']}>
           {post ? (
             <Status status={post} size="s" previewMode />
           ) : (
@@ -142,7 +142,7 @@ function ReportModal({ account, post, onClose }: ReportModalProps) {
         {!!selectedCategory &&
           !CATEGORIES_INFO[selectedCategory].excludeStamp && (
             <span
-              class="rubber-stamp"
+              class={styles['rubber-stamp']}
               key={selectedCategory}
               aria-hidden="true"
             >
@@ -213,11 +213,11 @@ function ReportModal({ account, post, onClose }: ReportModalProps) {
               ? t`What's the issue with this post?`
               : t`What's the issue with this profile?`}
           </p>
-          <section class="report-categories">
+          <section class={styles['report-categories']}>
             {CATEGORIES.map((category) =>
               category === 'violation' && !translatedRules?.length ? null : (
                 <Fragment key={category}>
-                  <label class="report-category">
+                  <label class={styles['report-category']}>
                     <input
                       type="radio"
                       name="category"
@@ -242,9 +242,9 @@ function ReportModal({ account, post, onClose }: ReportModalProps) {
                       hidden={!showRules}
                     >
                       <div class="shazam-container-inner">
-                        <div class="report-rules" ref={rulesRef}>
+                        <div class={styles['report-rules']} ref={rulesRef}>
                           {translatedRules.map((rule: any, i: number) => (
-                            <label class="report-rule" key={rule.id}>
+                            <label class={styles['report-rule']} key={rule.id}>
                               <input
                                 type="checkbox"
                                 name={`rule_ids[${i}]`}
@@ -277,7 +277,7 @@ function ReportModal({ account, post, onClose }: ReportModalProps) {
               ),
             )}
           </section>
-          <section class="report-comment">
+          <section class={styles['report-comment']}>
             <p>
               <label for="report-comment">
                 <Trans>Additional info</Trans>
