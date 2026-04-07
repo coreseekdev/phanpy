@@ -2,6 +2,8 @@ import { execSync } from 'child_process';
 import fs from 'fs';
 import { resolve } from 'path';
 
+import browserslist from 'browserslist';
+import { browserslistToTargets } from 'lightningcss';
 import { lingui } from '@lingui/vite-plugin';
 import preact from '@preact/preset-vite';
 import Sonda from 'sonda/vite';
@@ -93,7 +95,11 @@ export default defineConfig({
     },
   },
   css: {
+    transformer: 'lightningcss',
     preprocessorMaxWorkers: 1,
+    lightningcss: {
+      targets: browserslistToTargets(browserslist('defaults, android >= 4')),
+    },
   },
   plugins: [
     preact({

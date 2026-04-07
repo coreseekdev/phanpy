@@ -1251,7 +1251,7 @@ a[href^='http'][rel*='nofollow']:visited:not(:has(div)) {
     border-start-start-radius: 8px;
   }
 }
-.status-carousel-link::focus {
+.status-carousel-link:focus {
   background-color: var(--link-bg-hover-color);
 }
 @media (hover: hover) {

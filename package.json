@@ -80,6 +80,7 @@
     "@preact/preset-vite": "~2.10.4",
     "@types/js-cookie": "^3.0.6",
     "@types/node": "~25.5.0",
+    "lightningcss": "^1.32.0",
     "oxfmt": "~0.41.0",
     "postcss": "~8.5.8",
     "postcss-dark-theme-class": "~2.0.0",
@@ -107,12 +108,7 @@
   ],
   "postcss": {
     "plugins": {
-      "postcss-dark-theme-class": {},
-      "postcss-preset-env": {
-        "features": {
-          "logical-properties-and-values": false
-        }
-      }
+      "postcss-dark-theme-class": {}
     }
   },
   "browserslist": [
