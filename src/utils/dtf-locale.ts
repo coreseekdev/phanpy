@@ -3,7 +3,7 @@ import store from './store';
 
 const DTFLOCALE_CACHE_KEY = 'dtflocale';
 
-function _getDtfLocale() {
+function _getDtfLocale(): string | null {
   try {
     const cachedDtf = store.session.get(DTFLOCALE_CACHE_KEY);
     if (cachedDtf) return cachedDtf;
@@ -16,6 +16,6 @@ function _getDtfLocale() {
 }
 export const getDtfLocale = mem(_getDtfLocale);
 
-export function clearDtfLocaleCache() {
+export function clearDtfLocaleCache(): void {
   store.session.del(DTFLOCALE_CACHE_KEY);
 }

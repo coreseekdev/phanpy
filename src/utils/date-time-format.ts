@@ -2,7 +2,13 @@ import { clearDtfLocaleCache, getDtfLocale } from './dtf-locale';
 import localeMatch from './locale-match';
 import mem from './mem';
 
-function initLocales() {
+interface FallbackLocale {
+  language: string;
+  region: string | null;
+  toString: () => string;
+}
+
+function initLocales(): string[] {
   const newLocales = [...navigator.languages];
   const dtfLocale = getDtfLocale();
   if (dtfLocale && !newLocales.includes(dtfLocale)) {
@@ -14,14 +20,14 @@ function initLocales() {
 let locales = initLocales();
 
 // For testing: refresh locales from current navigator state
-export function refreshLocales() {
+export function refreshLocales(): void {
   clearDtfLocaleCache();
   locales = initLocales();
 }
 
-const createLocale = mem((language, options = {}) => {
+const createLocale = mem((language: string | undefined | null, options: Record<string, unknown> = {}): Intl.Locale | FallbackLocale | null => {
   try {
-    return new Intl.Locale(language, options);
+    return new Intl.Locale(language!, options);
   } catch (e) {
     // Fallback to simple string splitting
     // May not work properly due to how complicated this is
@@ -31,7 +37,7 @@ const createLocale = mem((language, options = {}) => {
     // Parts: language-extlang-script-region-variant-extension-privateuse
     const [langPart, ...parts] = language.split('-', 4);
     const regionPart = parts.pop() || null;
-    const fallbackLocale = {
+    const fallbackLocale: FallbackLocale = {
       language: langPart,
       region: regionPart,
       ...options,
@@ -46,15 +52,15 @@ const createLocale = mem((language, options = {}) => {
   }
 });
 
-const _DateTimeFormat = (locale, opts) => {
+const _DateTimeFormat = (locale: string | undefined, opts?: Intl.DateTimeFormatOptions): Intl.DateTimeFormat => {
   const options = opts;
 
   const appLocale = createLocale(locale);
 
   // Find first user locale with a region
-  let userRegion = null;
+  let userRegion: string | null = null;
   for (const loc of locales) {
-    const region = createLocale(loc)?.region;
+    const region = (createLocale(loc) as Intl.Locale | null)?.region;
     if (region) {
       userRegion = region;
       break;
@@ -62,9 +68,9 @@ const _DateTimeFormat = (locale, opts) => {
   }
 
   const userRegionLocale =
-    userRegion && appLocale && appLocale.region !== userRegion
-      ? createLocale(appLocale.language, {
-          ...appLocale,
+    userRegion && appLocale && (appLocale as Intl.Locale).region !== userRegion
+      ? createLocale((appLocale as Intl.Locale).language, {
+          ...(appLocale as Intl.Locale),
           region: userRegion,
         })?.toString()
       : null;

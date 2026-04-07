@@ -1,7 +1,27 @@
+import type { Status } from 'masto';
+
 import mem from './mem';
 import { getCurrentAccountID } from './store-utils';
 
-function _isFiltered(filtered, filterContext) {
+interface FilterResult {
+  filter: {
+    context: string[];
+    expiresAt?: string | null;
+    filterAction?: string;
+    title: string;
+  };
+}
+
+interface FilterState {
+  action: string;
+  titles?: string[];
+  titlesStr?: string;
+}
+
+function _isFiltered(
+  filtered: FilterResult[],
+  filterContext: string,
+): false | FilterState {
   if (!filtered?.length) return false;
   const appliedFilters = filtered.filter((f) => {
     const { filter } = f;
@@ -40,7 +60,17 @@ function _isFiltered(filtered, filterContext) {
 }
 export const isFiltered = mem(_isFiltered);
 
-export function filteredItem(item, filterContext, currentAccountID) {
+interface FilterableItem {
+  filtered?: FilterResult[];
+  account?: { id: string };
+  [key: string]: unknown;
+}
+
+export function filteredItem(
+  item: FilterableItem,
+  filterContext: string,
+  currentAccountID: string | null,
+): boolean {
   const { filtered } = item;
   if (!filtered?.length) return true;
   const isSelf = currentAccountID && item.account?.id === currentAccountID;
@@ -51,7 +81,11 @@ export function filteredItem(item, filterContext, currentAccountID) {
   // item._filtered = filterState;
   return true;
 }
-export function filteredItems(items, filterContext) {
+
+export function filteredItems<T extends FilterableItem>(
+  items: T[] | undefined,
+  filterContext: string | undefined,
+): T[] {
   if (!items?.length) return [];
   if (!filterContext) return items;
   const currentAccountID = getCurrentAccountID();

@@ -1,7 +1,7 @@
 // export const statusRegex = /\/@([^@\/]+)@?([^\/]+)?\/([^\/]+)\/?$/i;
 // export const statusNoteRegex = /\/notes\/([^\/]+)\/?$/i;
 
-const statusPostRegexes = [
+const statusPostRegexes: RegExp[] = [
   /^\/@[^@\/]+\/(?:statuses|posts)\/([^\/]+)/i, // GoToSocial, Takahe
   /\/notes\/([^\/]+)/i, // Misskey, Firefish
   /^\/(?:notice|objects)\/([a-z0-9-]+)/i, // Pleroma
@@ -10,7 +10,12 @@ const statusPostRegexes = [
   /^\/p\/[^\/]+\/([^\/]+)/i, // Pixelfed
 ];
 
-export function getInstanceStatusObject(url) {
+interface StatusObject {
+  instance?: string;
+  id?: string;
+}
+
+export function getInstanceStatusObject(url: string): StatusObject {
   // Regex /:username/:id, where username = @username or @username@domain, id = anything
   const theURL = URL.parse(url);
   if (!theURL) return {};
@@ -29,7 +34,7 @@ export function getInstanceStatusObject(url) {
   return {};
 }
 
-function getInstanceStatusURL(url) {
+function getInstanceStatusURL(url: string): string | null {
   const { instance, id } = getInstanceStatusObject(url);
   if (instance && id) {
     return `/${instance}/s/${id}`;

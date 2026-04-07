@@ -1,9 +1,11 @@
 import Fuse from 'fuse.js';
+import type { CustomEmoji } from 'masto';
 
 import pmem from './pmem';
 
-async function _getCustomEmojis(instance, masto) {
-  const emojis = await masto.v1.customEmojis.list();
+async function _getCustomEmojis(instance: string, masto: unknown): Promise<[CustomEmoji[], Fuse<CustomEmoji>]> {
+  const { v1 } = masto as { v1: { customEmojis: { list: () => Promise<CustomEmoji[]> } } };
+  const emojis = await v1.customEmojis.list();
   const visibleEmojis = emojis.filter((e) => e.visibleInPicker);
   const searcher = new Fuse(visibleEmojis, {
     keys: ['shortcode'],

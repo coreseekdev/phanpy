@@ -1,4 +1,4 @@
-export default function formatDuration(time) {
+export default function formatDuration(time: number): string | undefined {
   if (!time) return;
   let hours = Math.floor(time / 3600);
   let minutes = Math.floor((time % 3600) / 60);

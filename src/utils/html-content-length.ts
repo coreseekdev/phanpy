@@ -1,5 +1,5 @@
 const template = document.createElement('template');
-export default function htmlContentLength(html) {
+export default function htmlContentLength(html: string): number {
   if (!html) return 0;
   template.innerHTML = html;
   // .invisible spans for links
@@ -12,7 +12,7 @@ export default function htmlContentLength(html) {
   let textContent = '';
   for (let i = 0; i < template.content.childNodes.length; i++) {
     const n = template.content.childNodes[i];
-    textContent += n.innerText || n.textContent || '';
+    textContent += (n as HTMLElement).innerText || n.textContent || '';
   }
   return textContent.length;
 }

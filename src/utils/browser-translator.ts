@@ -1,9 +1,39 @@
+// Types for the browser's built-in Translation/Language Detection APIs
+// These are experimental APIs not yet in standard TypeScript lib
+interface LanguageDetectionResult {
+  detectedLanguage: string;
+  confidence: number;
+}
+
+interface LanguageDetectorInstance {
+  detect(text: string): Promise<LanguageDetectionResult[]>;
+  ready: Promise<void>;
+}
+
+interface TranslatorInstance {
+  translate(text: string): Promise<string>;
+  ready: Promise<void>;
+}
+
+interface LanguageDetectorConstructor {
+  availability(): Promise<string>;
+  create(options?: { monitor(m: EventTarget): void }): Promise<LanguageDetectorInstance>;
+}
+
+interface TranslatorConstructor {
+  availability(options: { sourceLanguage: string; targetLanguage: string }): Promise<string>;
+  create(options: { sourceLanguage: string; targetLanguage: string; monitor?(m: EventTarget): void }): Promise<TranslatorInstance>;
+}
+
+declare const LanguageDetector: LanguageDetectorConstructor;
+declare const Translator: TranslatorConstructor;
+
 const supportsLanguageDetector = 'LanguageDetector' in self;
-export const supportsBrowserTranslator =
+export const supportsBrowserTranslator: boolean =
   supportsLanguageDetector && 'Translator' in self;
 
 // https://developer.chrome.com/docs/ai/language-detection
-export let langDetector;
+export let langDetector: LanguageDetectorInstance | undefined;
 if (supportsLanguageDetector) {
   (async () => {
     try {
@@ -24,7 +54,7 @@ if (supportsLanguageDetector) {
           monitor(m) {
             m.addEventListener('downloadprogress', (e) => {
               console.log(
-                `🎺 Language detector: Downloaded ${e.loaded * 100}%`,
+                `🎺 Language detector: Downloaded ${(e as ProgressEvent).loaded * 100}%`,
               );
             });
           },
@@ -37,9 +67,16 @@ if (supportsLanguageDetector) {
   })();
 }
 
+interface TranslateResult {
+  content?: string;
+  detectedSourceLanguage?: string;
+  provider?: string;
+  error?: unknown;
+}
+
 // https://developer.chrome.com/docs/ai/translator-api
-export const translate = async (text, source, target) => {
-  let detectedSourceLanguage;
+export const translate = async (text: string, source: string, target: string): Promise<TranslateResult> => {
+  let detectedSourceLanguage: string | undefined;
   const originalSource = source;
   if (source === 'auto') {
     if (!langDetector?.detect) {
@@ -68,12 +105,12 @@ export const translate = async (text, source, target) => {
     });
     // Note: Translator.availability() returns 'unavailable', 'downloadable', 'downloading', or 'available'.
     if (translatorCapabilities === 'unavailable') {
-      console.groupEnd(groupLabel);
+      console.groupEnd();
       return {
         error: `Unsupported language pair: ${source} -> ${target}`,
       };
     }
-    let translator;
+    let translator: TranslatorInstance;
     if (translatorCapabilities === 'available') {
       translator = await Translator.create({
         sourceLanguage: source,
@@ -86,7 +123,7 @@ export const translate = async (text, source, target) => {
         monitor(m) {
           m.addEventListener('downloadprogress', (e) => {
             console.log(
-              `Translate ${source} -> ${target}: Downloaded ${e.loaded * 100}%`,
+              `Translate ${source} -> ${target}: Downloaded ${(e as ProgressEvent).loaded * 100}%`,
             );
           });
         },
@@ -96,7 +133,7 @@ export const translate = async (text, source, target) => {
 
     const content = await translator.translate(text);
     console.log(content);
-    console.groupEnd(groupLabel);
+    console.groupEnd();
 
     return {
       content,
@@ -104,7 +141,7 @@ export const translate = async (text, source, target) => {
       provider: 'browser',
     };
   } catch (e) {
-    console.groupEnd(groupLabel);
+    console.groupEnd();
     console.error(e);
     return {
       error: e,

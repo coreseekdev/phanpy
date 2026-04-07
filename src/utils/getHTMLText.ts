@@ -4,7 +4,13 @@ const template = document.createElement('template');
 const PARAGRAPH_END_RE = /<\/p>/g;
 const LIST_ITEM_END_RE = /<\/li>/g;
 const MULTIPLE_LINE_BREAKS_RE = /[\r\n]{3,}/g;
-function getHTMLText(html, opts) {
+
+interface GetHTMLTextOptions {
+  preProcess?: (content: DocumentFragment) => void;
+  truncateLinks?: boolean;
+}
+
+function getHTMLText(html: string, opts?: GetHTMLTextOptions): string {
   if (!html) return '';
   const { preProcess, truncateLinks = true } = opts || {};
 
@@ -38,7 +44,7 @@ function getHTMLText(html, opts) {
   let textContent = '';
   for (let i = 0; i < content.childNodes.length; i++) {
     const n = content.childNodes[i];
-    textContent += n.innerText || n.textContent || '';
+    textContent += (n as HTMLElement).innerText || n.textContent || '';
   }
 
   return textContent.replace(MULTIPLE_LINE_BREAKS_RE, '\n\n').trim();

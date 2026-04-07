@@ -1,6 +1,6 @@
 import { decompressFrames, parseGIF } from 'gifuct-js';
 
-export async function getGifFirstFrame(gifUrl) {
+export async function getGifFirstFrame(gifUrl: string): Promise<string | null> {
   try {
     const response = await fetch(gifUrl);
     const buffer = await response.arrayBuffer();
@@ -18,14 +18,18 @@ export async function getGifFirstFrame(gifUrl) {
     canvas.height = height;
     const ctx = canvas.getContext('2d');
 
-    const imageData = new ImageData(patch, width, height);
-    ctx.putImageData(imageData, 0, 0);
+    const imageData = new ImageData(
+      new Uint8ClampedArray(patch),
+      width,
+      height,
+    );
+    ctx!.putImageData(imageData, 0, 0);
 
-    const blob = await new Promise((resolve) => {
+    const blob = await new Promise<Blob | null>((resolve) => {
       canvas.toBlob(resolve, 'image/png');
     });
 
-    return URL.createObjectURL(blob);
+    return blob ? URL.createObjectURL(blob) : null;
   } catch (e) {
     return null;
   }

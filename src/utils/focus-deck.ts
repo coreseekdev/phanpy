@@ -1,4 +1,4 @@
-const focusDeck = () => {
+const focusDeck = (): () => void => {
   let timer = setTimeout(() => {
     const columns = document.getElementById('columns');
     if (columns) {

@@ -2,10 +2,10 @@ import punycode from 'punycode/';
 
 import mem from './mem';
 
-function getDomain(url) {
+function getDomain(url: string): string {
   try {
     return punycode.toUnicode(
-      URL.parse(url)
+      URL.parse(url)!
         .hostname.replace(/^www\./, '')
         .replace(/\/$/, ''),
     );
