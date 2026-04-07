@@ -13,7 +13,7 @@ interface SearchCommandProps {
   onClose?: () => void;
 }
 
-export default memo(function SearchCommand({ onClose = () {} }: SearchCommandProps) {
+export default memo(function SearchCommand({ onClose = () => {} }: SearchCommandProps) {
   const snapStates = useSnapshot(states);
   const [showSearch, setShowSearch] = useState(false);
   const searchFormRef = useRef<any>(null);

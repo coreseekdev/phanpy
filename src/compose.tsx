@@ -27,11 +27,11 @@ if (window.opener) {
 
 function App() {
   const { t } = useLingui();
-  const [uiState, setUIState] = useState('default');
-  const [isLoggedIn, setIsLoggedIn] = useState(null);
+  const [uiState, setUIState] = useState<string>('default');
+  const [isLoggedIn, setIsLoggedIn] = useState<boolean | null>(null);
 
   const { editStatus, replyToStatus, replyMode, draftStatus, quoteStatus } =
-    window.__COMPOSE__ || {};
+    (window as any).__COMPOSE__ || {};
 
   useTitle(
     editStatus
@@ -55,7 +55,7 @@ function App() {
     if (uiState === 'closed') {
       try {
         // Focus parent window
-        window.opener.focus();
+        window.opener!.focus();
       } catch (e) {}
       window.close();
     }
@@ -109,12 +109,12 @@ function App() {
         draftStatus={draftStatus}
         quoteStatus={quoteStatus}
         standalone
-        hasOpener={window.opener}
-        onClose={(results) => {
+        hasOpener={!!window.opener}
+        onClose={(results: any) => {
           const { newStatus, fn = () => {} } = results || {};
           try {
             if (newStatus) {
-              window.opener.__STATES__.reloadStatusPage++;
+              (window.opener as any).__STATES__.reloadStatusPage++;
             }
             fn();
             setUIState('closed');
@@ -137,5 +137,5 @@ render(
       <App />
     </IconSpriteProvider>
   </I18nProvider>,
-  document.getElementById('app-standalone'),
+  document.getElementById('app-standalone')!,
 );

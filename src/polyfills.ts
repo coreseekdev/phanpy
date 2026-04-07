@@ -4,7 +4,7 @@
 if ('AbortSignal' in window) {
   AbortSignal.timeout =
     AbortSignal.timeout ||
-    ((duration) => {
+    ((duration: number) => {
       const controller = new AbortController();
       setTimeout(() => controller.abort(), duration);
       return controller.signal;
@@ -14,7 +14,7 @@ if ('AbortSignal' in window) {
 // AbortSignal.any polyfill
 // Based on https://github.com/mozilla/pdf.js/pull/19681/files
 if ('AbortSignal' in window && !AbortSignal.any) {
-  AbortSignal.any = function (iterable) {
+  AbortSignal.any = function (iterable: Iterable<AbortSignal>) {
     const ac = new AbortController();
     const { signal } = ac;
 
@@ -43,7 +43,7 @@ if ('AbortSignal' in window && !AbortSignal.any) {
 
 // URL.parse() polyfill
 if ('URL' in window && typeof URL.parse !== 'function') {
-  URL.parse = function (url, base) {
+  URL.parse = function (url: string | undefined | null, base?: string) {
     if (!url) return null;
     try {
       return base ? new URL(url, base) : new URL(url);

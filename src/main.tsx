@@ -32,7 +32,7 @@ render(
       </IconSpriteProvider>
     </HashRouter>
   </I18nProvider>,
-  document.getElementById('app'),
+  document.getElementById('app')!,
 );
 
 // Storage cleanup
@@ -51,7 +51,7 @@ if ('serviceWorker' in navigator && typeof caches !== 'undefined') {
   const FAST_INTERVAL = 10_000; // 10 seconds
   const SLOW_INTERVAL = 60 * 60 * 1000; // 1 hour
   async function clearCaches() {
-    if (window.__IDLE__) {
+    if ((window as any).__IDLE__) {
       try {
         const keys = await caches.keys();
         for (const key of keys) {
@@ -76,10 +76,10 @@ if ('serviceWorker' in navigator && typeof caches !== 'undefined') {
 }
 
 if ('serviceWorker' in navigator) {
-  function processShareData(data) {
+  function processShareData(data: any) {
     if (!data) return null;
 
-    const textParts = [];
+    const textParts: string[] = [];
     if (data.title) textParts.push(data.title);
     if (data.text) textParts.push(data.text);
     if (data.url) textParts.push(data.url);
@@ -93,16 +93,16 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.addEventListener('message', (event) => {
     const { data, action } = event.data || {};
     if (action === 'compose-with-shared-data') {
-      console.log('💪 Received shared data from SW', data);
+      console.log('Received shared data from SW', data);
       const sharedData = processShareData(data);
       if (sharedData) {
-        window.__SHARED_DATA__ = sharedData;
+        (window as any).__SHARED_DATA__ = sharedData;
         states.showCompose = true; // It'll use __SHARED_DATA__
       }
     }
   });
 }
 
-window.__CLOAK__ = () => {
+(window as any).__CLOAK__ = () => {
   document.body.classList.toggle('cloak');
 };

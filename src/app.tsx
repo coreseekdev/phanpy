@@ -5,6 +5,7 @@ import 'swiped-events';
 import { useLingui } from '@lingui/react';
 import debounce from 'just-debounce-it';
 import { lazy, memo, Suspense } from 'preact/compat';
+import { ComponentChildren } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import {
   matchPath,
@@ -79,7 +80,7 @@ import {
 } from './utils/store-utils';
 
 // Lazy load Sandbox component only in development
-const Sandbox =
+const Sandbox: preact.FunctionComponent =
   import.meta.env.DEV || import.meta.env.PHANPY_DEV
     ? lazy(() => import('./pages/sandbox'))
     : () => null;
@@ -94,7 +95,7 @@ const YearInPosts = lazy(() => import('./pages/year-in-posts'));
 function QrScanTest() {
   useEffect(() => {
     states.showQrScannerModal = {
-      onClose: ({ text } = {}) => {
+      onClose: ({ text }: { text?: string } = {}) => {
         hideAllModals();
         location.hash = text ? `/${text}` : '/';
       },
@@ -104,23 +105,23 @@ function QrScanTest() {
   return null;
 }
 
-window.__STATES__ = states;
-window.__STATES_STATS__ = () => {
+(window as any).__STATES__ = states;
+(window as any).__STATES_STATS__ = () => {
   const keys = [
     'statuses',
     'accounts',
     'spoilers',
     'unfurledLinks',
     'statusQuotes',
-  ];
-  const counts = {};
+  ] as const;
+  const counts: Record<string, number> = {};
   keys.forEach((key) => {
-    counts[key] = Object.keys(states[key]).length;
+    counts[key] = Object.keys((states as any)[key]).length;
   });
   console.warn('STATE stats', counts);
 
-  const { statuses } = states;
-  const unmountedPosts = [];
+  const { statuses } = states as any;
+  const unmountedPosts: string[] = [];
   for (const key in statuses) {
     const $post = document.querySelector(
       `[data-state-post-id~="${key}"], [data-state-post-ids~="${key}"]`,
@@ -137,27 +138,27 @@ window.__STATES_STATS__ = () => {
 // Only posts for now
 setInterval(
   () => {
-    if (!window.__IDLE__) return;
-    const { statuses, unfurledLinks, notifications } = states;
+    if (!(window as any).__IDLE__) return;
+    const { statuses, unfurledLinks, notifications } = states as any;
     let keysCount = 0;
     const { instance } = api();
     for (const key in statuses) {
-      if (!window.__IDLE__) break;
+      if (!(window as any).__IDLE__) break;
       try {
         const $post = document.querySelector(
           `[data-state-post-id~="${key}"], [data-state-post-ids~="${key}"]`,
         );
-        const postInNotifications = notifications.some(
-          (n) => key === statusKey(n.status?.id, instance),
+        const postInNotifications = (notifications as any[]).some(
+          (n: any) => key === statusKey(n.status?.id, instance),
         );
         if (!$post && !postInNotifications) {
-          delete states.statuses[key];
-          delete states.statusQuotes[key];
+          delete (states as any).statuses[key];
+          delete (states as any).statusQuotes[key];
           for (const link in unfurledLinks) {
             const unfurled = unfurledLinks[link];
             const sKey = statusKey(unfurled.id, unfurled.instance);
             if (sKey === key) {
-              delete states.unfurledLinks[link];
+              delete (states as any).unfurledLinks[link];
               break;
             }
           }
@@ -178,19 +179,20 @@ setInterval(
 setTimeout(() => {
   for (const icon in ICONS) {
     setTimeout(() => {
-      if (Array.isArray(ICONS[icon])) {
-        ICONS[icon][0]?.();
-      } else if (typeof ICONS[icon] === 'object') {
-        ICONS[icon].module?.();
+      const ic = (ICONS as any)[icon];
+      if (Array.isArray(ic)) {
+        ic[0]?.();
+      } else if (typeof ic === 'object') {
+        ic.module?.();
       } else {
-        ICONS[icon]?.();
+        ic?.();
       }
     }, 1);
   }
 }, 5000);
 
 (() => {
-  window.__IDLE__ = true;
+  (window as any).__IDLE__ = true;
   const nonIdleEvents = [
     'mousemove',
     'mousedown',
@@ -202,12 +204,12 @@ setTimeout(() => {
     'wheel',
   ];
   const setIdle = () => {
-    window.__IDLE__ = true;
+    (window as any).__IDLE__ = true;
   };
   const IDLE_TIME = 3_000; // 3 seconds
   const debouncedSetIdle = debounce(setIdle, IDLE_TIME);
   const onNonIdle = () => {
-    window.__IDLE__ = false;
+    (window as any).__IDLE__ = false;
     debouncedSetIdle();
   };
   nonIdleEvents.forEach((event) => {
@@ -222,8 +224,8 @@ setTimeout(() => {
   // When cursor leaves the window, set idle
   document.documentElement.addEventListener(
     'mouseleave',
-    (e) => {
-      if (!e.relatedTarget && !e.toElement) {
+    (e: MouseEvent) => {
+      if (!(e as any).relatedTarget && !(e as any).toElement) {
         setIdle();
       }
     },
@@ -257,7 +259,7 @@ if (isIOS) {
       if (showingMediaModal) return;
 
       const theme = store.local.get('theme');
-      let $meta;
+      let $meta: HTMLMetaElement | null;
       if (theme) {
         // Get current meta
         $meta = document.querySelector(
@@ -267,11 +269,11 @@ if (isIOS) {
           const color = $meta.content;
           const tempColor =
             theme === 'light'
-              ? $meta.dataset.themeLightColorTemp
-              : $meta.dataset.themeDarkColorTemp;
+              ? ($meta as any).dataset.themeLightColorTemp
+              : ($meta as any).dataset.themeDarkColorTemp;
           $meta.content = tempColor || '';
           setTimeout(() => {
-            $meta.content = color;
+            $meta!.content = color;
           }, 10);
         }
       } else {
@@ -285,11 +287,11 @@ if (isIOS) {
           `meta[name="theme-color"][media*="${colorScheme}"]`,
         );
         if ($meta) {
-          const color = $meta.dataset.content;
-          const tempColor = $meta.dataset.contentTemp;
+          const color = ($meta as any).dataset.content;
+          const tempColor = ($meta as any).dataset.contentTemp;
           $meta.content = tempColor || '';
           setTimeout(() => {
-            $meta.content = color;
+            $meta!.content = color;
           }, 10);
         }
       }
@@ -304,26 +306,26 @@ if (isIOS) {
     // dark | light
     document.documentElement.classList.add(`is-${theme}`);
     document
-      .querySelector('meta[name="color-scheme"]')
+      .querySelector('meta[name="color-scheme"]')!
       .setAttribute('content', theme || 'light dark');
 
     // Enable manual theme <meta>
     const $manualMeta = document.querySelector(
       'meta[data-theme-setting="manual"]',
-    );
+    ) as HTMLMetaElement | null;
     if ($manualMeta) {
       $manualMeta.name = 'theme-color';
       $manualMeta.content =
         theme === 'light'
-          ? $manualMeta.dataset.themeLightColor
-          : $manualMeta.dataset.themeDarkColor;
+          ? ($manualMeta as any).dataset.themeLightColor
+          : ($manualMeta as any).dataset.themeDarkColor;
     }
     // Disable auto theme <meta>s
     const $autoMetas = document.querySelectorAll(
       'meta[data-theme-setting="auto"]',
     );
     $autoMetas.forEach((m) => {
-      m.name = '';
+      (m as HTMLMetaElement).name = '';
     });
   }
   const textSize = store.local.get('textSize');
@@ -332,41 +334,41 @@ if (isIOS) {
   }
 }
 
-subscribe(states, (changes) => {
+subscribe(states, (changes: any) => {
   for (const [action, path, value, prevValue] of changes) {
     // Change #app dataset based on settings.shortcutsViewMode
-    if (path.join('.') === 'settings.shortcutsViewMode') {
+    if ((path as any[]).join('.') === 'settings.shortcutsViewMode') {
       const $app = document.getElementById('app');
       if ($app) {
-        $app.dataset.shortcutsViewMode = states.shortcuts?.length ? value : '';
+        ($app as any).dataset.shortcutsViewMode = (states as any).shortcuts?.length ? value : '';
       }
     }
 
     // Add/Remove cloak class to body
-    if (path.join('.') === 'settings.cloakMode') {
+    if ((path as any[]).join('.') === 'settings.cloakMode') {
       const $body = document.body;
       $body.classList.toggle('cloak', value);
     }
   }
 });
 
-const BENCHES = new Map();
-window.__BENCH_RESULTS = new Map();
-window.__BENCHMARK = {
-  start(name) {
+const BENCHES = new Map<string, number>();
+(window as any).__BENCH_RESULTS = new Map<string, number>();
+(window as any).__BENCHMARK = {
+  start(name: string) {
     if (!import.meta.env.DEV && !import.meta.env.PHANPY_DEV) return;
     // If already started, ignore
     if (BENCHES.has(name)) return;
     const start = performance.now();
     BENCHES.set(name, start);
   },
-  end(name) {
+  end(name: string) {
     if (!import.meta.env.DEV && !import.meta.env.PHANPY_DEV) return;
     const start = BENCHES.get(name);
     if (start) {
       const end = performance.now();
       const duration = end - start;
-      __BENCH_RESULTS.set(name, duration);
+      (window as any).__BENCH_RESULTS.set(name, duration);
       BENCHES.delete(name);
     }
   },
@@ -398,7 +400,7 @@ if (import.meta.env.DEV) {
 // const isPWA = true; // testing
 const isPWA =
   window.matchMedia('(display-mode: standalone)').matches ||
-  window.navigator.standalone === true;
+  (window.navigator as any).standalone === true;
 const PATH_RESTORE_TIME_LIMIT = 1 * 60 * 60 * 1000; // 1 hour, should be good enough
 
 function App() {
@@ -406,17 +408,17 @@ function App() {
     const account = getCurrentAccount();
     return !!account;
   });
-  const [uiState, setUIState] = useState('loading');
-  __BENCHMARK.start('app-init');
-  __BENCHMARK.start('time-to-following');
-  __BENCHMARK.start('time-to-home');
-  __BENCHMARK.start('time-to-isLoggedIn');
+  const [uiState, setUIState] = useState<string>('loading');
+  (window as any).__BENCHMARK.start('app-init');
+  (window as any).__BENCHMARK.start('time-to-following');
+  (window as any).__BENCHMARK.start('time-to-home');
+  (window as any).__BENCHMARK.start('time-to-isLoggedIn');
   useLingui();
 
   useEffect(() => {
     const instanceURL = store.local.get('instanceURL');
     const code = decodeURIComponent(
-      (window.location.search.match(/code=([^&]+)/) || [, ''])[1],
+      (window.location.search.match(/code=([^&]+)/) || [, ''] as any)[1],
     );
 
     if (code) {
@@ -454,7 +456,7 @@ function App() {
         client_id: clientID,
         client_secret: clientSecret,
         vapid_key,
-      } = getCredentialApplication(instanceURL) || {};
+      } = getCredentialApplication(instanceURL) || ({} as any);
       const vapidKey = getVapidKey(instanceURL) || vapid_key;
       const verifier = store.sessionCookie.get('codeVerifier');
 
@@ -476,7 +478,7 @@ function App() {
             initAccount(client, instanceURL, accessToken, vapidKey),
           ]);
           initStates();
-          window.__IGNORE_GET_ACCOUNT_ERROR__ = true;
+          (window as any).__IGNORE_GET_ACCOUNT_ERROR__ = true;
 
           setIsLoggedIn(true);
           setUIState('default');
@@ -490,19 +492,19 @@ function App() {
         } else {
           setUIState('error');
         }
-        __BENCHMARK.end('app-init');
+        (window as any).__BENCHMARK.end('app-init');
       })();
     } else {
-      window.__IGNORE_GET_ACCOUNT_ERROR__ = true;
+      (window as any).__IGNORE_GET_ACCOUNT_ERROR__ = true;
       const searchAccount = decodeURIComponent(
-        (window.location.search.match(/account=([^&]+)/) || [, ''])[1],
+        (window.location.search.match(/account=([^&]+)/) || [, ''] as any)[1],
       );
       let account;
       if (searchAccount) {
         account = getAccount(searchAccount);
         console.log('searchAccount', searchAccount, account);
         if (account) {
-          setCurrentAccountID(account.info.id);
+          setCurrentAccountID((account as any).info.id);
           window.history.replaceState(
             {},
             document.title,
@@ -514,7 +516,7 @@ function App() {
         account = getCurrentAccount();
       }
       if (account) {
-        setCurrentAccountID(account.info.id);
+        setCurrentAccountID((account as any).info.id);
         const { client } = api({ account });
         const { instance } = client;
         // console.log('masto', masto);
@@ -536,12 +538,12 @@ function App() {
           } finally {
             setIsLoggedIn(true);
             setUIState('default');
-            __BENCHMARK.end('app-init');
+            (window as any).__BENCHMARK.end('app-init');
           }
         })();
       } else {
         setUIState('default');
-        __BENCHMARK.end('app-init');
+        (window as any).__BENCHMARK.end('app-init');
       }
     }
 
@@ -552,7 +554,7 @@ function App() {
   }, []);
 
   let location = useLocation();
-  states.currentLocation = location.pathname;
+  (states as any).currentLocation = location.pathname;
   // useLayoutEffect(() => {
   //   states.currentLocation = location.pathname;
   // }, [location.pathname]);
@@ -580,10 +582,10 @@ function App() {
   // Restore last page on PWA reopen
   useEffect(() => {
     if (restoredRef.current) return;
-    const isRootPath = !location.pathname || location.pathname === '/';
-    if (!isRootPath) return;
+    const isRoot = !location.pathname || location.pathname === '/';
+    if (!isRoot) return;
     if (isPWA && isLoggedIn && uiState === 'default') {
-      const lastPath = store.local.getJSON(lastPathKey);
+      const lastPath = store.local.getJSON(lastPathKey) as any;
       if (lastPath) {
         setTimeout(() => {
           if (lastPath?.path) {
@@ -610,9 +612,9 @@ function App() {
       navigator.serviceWorker
         .getRegistration()
         .then(function (registration) {
-          console.log('💪 Got SW registration', registration);
+          console.log('Got SW registration', registration);
           if (registration && registration.active) {
-            console.log('💪 Sending client-ready message to SW');
+            console.log('Sending client-ready message to SW');
             registration.active.postMessage({ type: 'client-ready' });
           }
         })
@@ -652,12 +654,12 @@ function App() {
 function Root() {
   const isLoggedIn = useAuth();
   if (isLoggedIn) {
-    __BENCHMARK.end('time-to-isLoggedIn');
+    (window as any).__BENCHMARK.end('time-to-isLoggedIn');
   }
   return isLoggedIn ? <Home /> : <Welcome />;
 }
 
-function isRootPath(pathname) {
+function isRootPath(pathname: string) {
   return /^\/(login|welcome|_sandbox|_qr-scan|_mock)/i.test(pathname);
 }
 
@@ -699,7 +701,7 @@ const PrimaryRoutes = memo(() => {
 });
 
 // Auth route wrapper that redirects to login if not authenticated
-function AuthRoute({ children }) {
+function AuthRoute({ children }: { children: ComponentChildren }) {
   const isLoggedIn = useAuth();
   const location = useLocation();
 
@@ -708,11 +710,11 @@ function AuthRoute({ children }) {
     store.session.set('loginRedirect', redirectPath);
     return <Navigate to="/login" replace />;
   }
-  return children;
+  return <>{children}</>;
 }
 
 function getPrevLocation() {
-  return states.prevLocation || null;
+  return (states as any).prevLocation || null;
 }
 function SecondaryRoutes() {
   // const snapStates = useSnapshot(states);
@@ -731,15 +733,15 @@ function SecondaryRoutes() {
   // survives a page reload. Clear it when navigating away.
   useEffect(() => {
     if (isModalPage) {
-      if (states.prevLocation) {
+      if ((states as any).prevLocation) {
         store.session.setJSON('prevLocation', {
-          pathname: states.prevLocation.pathname,
-          search: states.prevLocation.search,
+          pathname: (states as any).prevLocation.pathname,
+          search: (states as any).prevLocation.search,
         });
       }
     } else {
-      if (states.prevLocation) {
-        states.prevLocation = null;
+      if ((states as any).prevLocation) {
+        (states as any).prevLocation = null;
       }
       store.session.del('prevLocation');
     }

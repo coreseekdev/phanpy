@@ -1,23 +1,39 @@
 import { createContext } from 'preact';
 import { useContext, useRef, useState } from 'preact/hooks';
+import { ComponentChildren } from 'preact';
 
 import { api } from '../utils/api';
 
-const EditHistoryContext = createContext({});
+interface EditHistoryValue {
+  editHistoryRef: preact.RefObject<any[]>;
+  initEditHistory: () => Promise<void>;
+  exitEditHistory: () => void;
+  editHistoryMode: boolean;
+  editedAtIndex: number;
+  prevEditedAt: () => void;
+  nextEditedAt: () => void;
+}
 
-const supportsViewTransition = !!document.startViewTransition;
+interface EditHistoryProviderProps {
+  children: ComponentChildren;
+  statusID: string;
+}
 
-export function EditHistoryProvider({ children, statusID }) {
-  const editHistoryRef = useRef([]);
+const EditHistoryContext = createContext<EditHistoryValue>({} as EditHistoryValue);
+
+const supportsViewTransition = !!(document as any).startViewTransition;
+
+export function EditHistoryProvider({ children, statusID }: EditHistoryProviderProps) {
+  const editHistoryRef = useRef<any[]>([]);
   const [editHistoryMode, setEditHistoryMode] = useState(false);
   // 0 is latest
   const [editedAtIndex, _setEditedAtIndex] = useState(0);
 
   // setEditedAtIndex, with View Transitions API
-  function setEditedAtIndex(i) {
+  function setEditedAtIndex(i: number) {
     if (i === editedAtIndex) return;
     if (supportsViewTransition) {
-      document.startViewTransition(() => {
+      (document as any).startViewTransition(() => {
         _setEditedAtIndex(i);
       });
     } else {
@@ -29,7 +45,7 @@ export function EditHistoryProvider({ children, statusID }) {
     const { masto } = api();
     const history = await masto.v1.statuses.$select(statusID).history.list();
     // sort latest first
-    history.sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
+    history.sort((a: any, b: any) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
     editHistoryRef.current = history;
   }
 
@@ -76,6 +92,6 @@ export function EditHistoryProvider({ children, statusID }) {
   );
 }
 
-export function useEditHistory() {
+export function useEditHistory(): EditHistoryValue {
   return useContext(EditHistoryContext);
 }
