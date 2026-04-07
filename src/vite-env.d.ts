@@ -8,3 +8,8 @@ declare const __BENCHMARK__: {
   start: (label: string) => void;
   end: (label: string) => void;
 };
+
+interface Window {
+  _memoize?: unknown;
+  __IGNORE_GET_ACCOUNT_ERROR__?: boolean;
+}

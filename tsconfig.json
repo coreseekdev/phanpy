@@ -14,11 +14,12 @@
     "isolatedModules": true,
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
+    "ignoreDeprecations": "6.0",
     "baseUrl": ".",
     "paths": {
       "~/*": ["src/*"]
     }
   },
-  "include": ["src/**/*.{js,jsx,ts,tsx}", "vite-env.d.ts"],
+  "include": ["src/**/*.{js,jsx,ts,tsx}", "src/vite-env.d.ts"],
   "exclude": ["node_modules", "dist"]
 }

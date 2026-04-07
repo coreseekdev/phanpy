@@ -4,7 +4,7 @@ import { getCurrentAccountNS } from './store-utils';
 
 const cookies = Cookies.withAttributes({ sameSite: 'strict', secure: true });
 
-const canSetSecureCookie =
+const canSetSecureCookie: boolean =
   navigator.cookieEnabled &&
   (() => {
     try {
@@ -19,7 +19,27 @@ const canSetSecureCookie =
     }
   })();
 
-const local = {
+interface StorageOperations {
+  get: (key: string) => string | null;
+  getJSON: <T = unknown>(key: string) => T | null;
+  set: (key: string, value: string) => void | null;
+  setJSON: (key: string, value: unknown) => void | null;
+  del: (key: string) => void | null;
+}
+
+interface CookieOperations {
+  get: (key: string) => string | undefined;
+  set: (key: string, value: string) => string | undefined;
+  del: (key: string) => void;
+}
+
+interface AccountStorageOperations {
+  get: <T = unknown>(key: string) => T | null;
+  set: (key: string, value: unknown) => void | null;
+  del: (key: string) => void | null;
+}
+
+const local: StorageOperations = {
   get: (key) => {
     try {
       return localStorage.getItem(key);
@@ -28,9 +48,9 @@ const local = {
       return null;
     }
   },
-  getJSON: (key) => {
+  getJSON: <T = unknown>(key) => {
     try {
-      return JSON.parse(local.get(key));
+      return JSON.parse(local.get(key) as string) as T;
     } catch (e) {
       console.warn(e);
       return null;
@@ -62,7 +82,7 @@ const local = {
   },
 };
 
-const session = {
+const session: StorageOperations = {
   get: (key) => {
     try {
       return sessionStorage.getItem(key);
@@ -71,9 +91,9 @@ const session = {
       return null;
     }
   },
-  getJSON: (key) => {
+  getJSON: <T = unknown>(key) => {
     try {
-      return JSON.parse(session.get(key));
+      return JSON.parse(session.get(key) as string) as T;
     } catch (e) {
       console.warn(e);
       return null;
@@ -106,14 +126,14 @@ const session = {
 };
 
 // Session secure cookie
-const cookie = {
+const cookie: CookieOperations = {
   get: (key) => cookies.get(key),
   set: (key, value) => cookies.set(key, value),
   del: (key) => cookies.remove(key),
 };
 
 // Cookie with sessionStorage fallback
-const sessionCookie = {
+const sessionCookie: CookieOperations = {
   get: (key) => {
     if (canSetSecureCookie) {
       return cookie.get(key);
@@ -138,10 +158,10 @@ const sessionCookie = {
 };
 
 // Store with account namespace (id@domain.tld) <- uses id, not username
-const account = {
-  get: (key) => {
+const account: AccountStorageOperations = {
+  get: <T = unknown>(key) => {
     try {
-      return local.getJSON(key)[getCurrentAccountNS()];
+      return (local.getJSON(key) as Record<string, T>)[getCurrentAccountNS()];
     } catch (e) {
       console.warn(e);
       return null;
@@ -149,7 +169,7 @@ const account = {
   },
   set: (key, value) => {
     try {
-      const data = local.getJSON(key) || {};
+      const data = (local.getJSON(key) as Record<string, unknown>) || {};
       data[getCurrentAccountNS()] = value;
       return local.setJSON(key, data);
     } catch (e) {
@@ -159,7 +179,7 @@ const account = {
   },
   del: (key) => {
     try {
-      const data = local.getJSON(key) || {};
+      const data = (local.getJSON(key) as Record<string, unknown>) || {};
       delete data[getCurrentAccountNS()];
       return local.setJSON(key, data);
     } catch (e) {
