@@ -19,7 +19,6 @@ import {
   filterHiddenStatuses,
   groupContext,
   getScrollAnchor,
-  getLastItem,
 } from '../utils/timeline-utils';
 import useInterval from '../utils/useInterval';
 import usePageVisibility from '../utils/usePageVisibility';
@@ -38,6 +37,7 @@ import {
 } from './timeline-hooks';
 import { useTimelineCache } from './use-timeline-cache';
 import { useTimelineHydration } from './use-timeline-hydration';
+import { useTimelineScrollAnchor } from './use-timeline-scroll-anchor';
 
 // Batch size (Mastodon API limit is around 20-40)
 const BATCH_SIZE = 20;
@@ -132,6 +132,11 @@ function Timeline2({
     cacheAgeThreshold: CACHE_AGE,
   });
 
+  const { saveScrollAnchor } = useTimelineScrollAnchor({
+    instance,
+    scrollableRef,
+  });
+
   useEffect(() => {
     hydrateCache();
   }, []);
@@ -143,44 +148,7 @@ function Timeline2({
     [hydrateCache],
   );
 
-  const scrollAnchorRef = useRef(cachedData.current?.scrollAnchor || null);
-
-  const saveScrollAnchor = useCallback(({ items, direction }) => {
-    console.log('🔍 saveScrollAnchor', {
-      direction,
-      items,
-    });
-    if (!items?.length) return;
-    if (!scrollableRef.current) return;
-    const getItem = direction === 'next' ? getLastItem : getFirstItem;
-    const item = getItem(items);
-    const postID = statusKey(item?.id, instance);
-    const targetElement = scrollableRef.current.querySelector(
-      `[data-state-post-id~="${postID}"]`,
-    );
-    console.log('🔍 saveScrollAnchor 2', {
-      postID,
-      targetElement,
-      direction,
-      items,
-    });
-    if (targetElement) {
-      const containerRect = scrollableRef.current.getBoundingClientRect();
-      const targetRect = targetElement.getBoundingClientRect();
-      scrollAnchorRef.current = {
-        itemId: postID,
-        offset: targetRect.top - containerRect.top,
-        direction,
-      };
-    } else {
-      console.warn('🔍 Target element not found', {
-        postID,
-        targetElement,
-        direction,
-        items,
-      });
-    }
-  }, []);
+  const scrollAnchorRef = useRef(cachedData?.scrollAnchor || null);
 
   console.debug('RENDER Timeline2', id, refresh);
   __BENCHMARK.start(`timeline-${id}-load`);
@@ -224,7 +192,8 @@ function Timeline2({
               maxID.current = maxIDValue;
               scrollableRef.current.classList.add(styles['scrolling-next']);
               setItems((prevItems) => {
-                saveScrollAnchor({ items: prevItems, direction: 'next' });
+                const anchor = saveScrollAnchor({ items: prevItems, direction: 'next' });
+                if (anchor) scrollAnchorRef.current = anchor;
                 const newItems = [...prevItems, ...value].slice(
                   -TIMELINE_LIMIT,
                 );
@@ -237,7 +206,8 @@ function Timeline2({
               minID.current = minIDValue;
               scrollableRef.current.classList.add(styles['scrolling-prev']);
               setItems((prevItems) => {
-                saveScrollAnchor({ items: prevItems, direction: 'prev' });
+                const anchor = saveScrollAnchor({ items: prevItems, direction: 'prev' });
+                if (anchor) scrollAnchorRef.current = anchor;
                 const newItems = [...value, ...prevItems].slice(
                   0,
                   TIMELINE_LIMIT,
