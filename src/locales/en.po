@@ -61,9 +61,9 @@ msgstr ""
 #: src/components/media-alt-modal.tsx:62
 #: src/components/media-attachment/media-modal.tsx:136
 #: src/components/related-actions.tsx:224
+#: src/components/status-actionsbar.tsx:60
+#: src/components/status-actionsbar.tsx:77
 #: src/components/status-header.tsx:179
-#: src/components/status.tsx:1250
-#: src/components/status.tsx:1267
 #: src/pages/account-statuses.tsx:641
 #: src/pages/accounts.tsx:149
 #: src/pages/hashtag.tsx:232
@@ -168,7 +168,6 @@ msgstr ""
 
 #: src/components/account-block.tsx:196
 #: src/components/account-info.tsx:403
-#: src/components/status.tsx:458
 msgid "Group"
 msgstr ""
 
@@ -337,7 +336,7 @@ msgid "Original"
 msgstr ""
 
 #: src/components/account-stats.tsx:395
-#: src/components/status.tsx:1316
+#: src/components/status.tsx:913
 #: src/pages/catchup.tsx:74
 #: src/pages/catchup.tsx:1594
 #: src/pages/catchup.tsx:2249
@@ -349,7 +348,7 @@ msgstr ""
 
 #: src/components/account-stats.tsx:400
 #: src/components/quotes-modal.tsx:88
-#: src/components/status.tsx:1321
+#: src/components/status.tsx:918
 #: src/pages/catchup.tsx:75
 #: src/pages/catchup.tsx:1597
 #: src/pages/year-in-posts.tsx:1400
@@ -551,21 +550,18 @@ msgstr "Schedule post"
 
 #: src/components/compose-toolbar.tsx:380
 #: src/components/quote-settings-sheet.tsx:89
-#: src/components/status.tsx:121
 #: src/pages/settings.tsx:347
 msgid "Anyone can quote"
 msgstr "Anyone can quote"
 
 #: src/components/compose-toolbar.tsx:383
 #: src/components/quote-settings-sheet.tsx:92
-#: src/components/status.tsx:122
 #: src/pages/settings.tsx:350
 msgid "Your followers can quote"
 msgstr "Your followers can quote"
 
 #: src/components/compose-toolbar.tsx:386
 #: src/components/quote-settings-sheet.tsx:95
-#: src/components/status.tsx:123
 #: src/pages/settings.tsx:353
 msgid "Only you can quote"
 msgstr "Only you can quote"
@@ -605,9 +601,9 @@ msgstr "Schedule"
 
 #: src/components/compose-toolbar.tsx:521
 #: src/components/keyboard-shortcuts-help.tsx:169
+#: src/components/status-actionsbar.tsx:37
+#: src/components/status-actionsbar.tsx:38
 #: src/components/status-menu/status-reply-menu.tsx:92
-#: src/components/status.tsx:1225
-#: src/components/status.tsx:1226
 msgid "Reply"
 msgstr ""
 
@@ -760,7 +756,8 @@ msgstr ""
 
 #: src/components/drafts.tsx:306
 #: src/components/keyboard-shortcuts-help.tsx:198
-#: src/components/status.tsx:614
+#: src/hooks/useVisibilityPermissions.ts:85
+#: src/hooks/useVisibilityPermissions.ts:95
 msgid "Quote"
 msgstr ""
 
@@ -1864,7 +1861,7 @@ msgstr "Post pending"
 #: src/components/quote-status.tsx:40
 #: src/components/quote-status.tsx:41
 #: src/components/quote-status.tsx:42
-#: src/components/status.tsx:221
+#: src/components/status.tsx:155
 msgid "Post unavailable"
 msgstr "Post unavailable"
 
@@ -2485,6 +2482,34 @@ msgstr ""
 msgid "Quote with link"
 msgstr "Quote with link"
 
+#: src/components/status-actionsbar.tsx:50
+#: src/components/status-actionsbar.tsx:51
+#: src/components/status-menu.tsx:248
+msgid "Like"
+msgstr ""
+
+#: src/components/status-actionsbar.tsx:50
+#: src/components/status-menu.tsx:247
+msgid "Unlike"
+msgstr ""
+
+#: src/components/status-actionsbar.tsx:51
+#: src/components/status-badge.tsx:27
+msgid "Liked"
+msgstr ""
+
+#: src/components/status-badge.tsx:24
+msgid "Boosted"
+msgstr ""
+
+#: src/components/status-badge.tsx:30
+msgid "Bookmarked"
+msgstr ""
+
+#: src/components/status-badge.tsx:32
+msgid "Pinned"
+msgstr ""
+
 #: src/components/status-content.tsx:193
 #: src/components/status-content.tsx:248
 #: src/components/status-content.tsx:350
@@ -2507,8 +2532,8 @@ msgstr "Filtered: {0}"
 msgid "Show media"
 msgstr ""
 
+#: src/components/status-extrameta.tsx:40
 #: src/components/status-header.tsx:125
-#: src/components/status.tsx:1331
 msgid "Deleted"
 msgstr ""
 
@@ -2519,19 +2544,7 @@ msgstr ""
 
 #: src/components/status-header.tsx:175
 #: src/components/status-header.tsx:200
-#: src/components/status.tsx:1363
 msgid "Edited"
-msgstr ""
-
-#: src/components/status-menu.tsx:247
-#: src/components/status.tsx:1240
-msgid "Unlike"
-msgstr ""
-
-#: src/components/status-menu.tsx:248
-#: src/components/status.tsx:1240
-#: src/components/status.tsx:1241
-msgid "Like"
 msgstr ""
 
 #: src/components/status-menu.tsx:257
@@ -2671,54 +2684,17 @@ msgstr "Remove quote…"
 msgid "Report post…"
 msgstr ""
 
-#: src/components/status.tsx:113
-msgid "Private posts cannot be quoted"
-msgstr "Private posts cannot be quoted"
-
-#: src/components/status.tsx:114
-msgid "Request to quote"
-msgstr "Request to quote"
-
-#: src/components/status.tsx:115
-msgid "Author will manually review"
-msgstr "Author will manually review"
-
-#: src/components/status.tsx:116
-msgid "Only followers can quote this post"
-msgstr "Only followers can quote this post"
-
-#: src/components/status.tsx:117
-msgid "You are not allowed to quote this post"
-msgstr "You are not allowed to quote this post"
-
-#: src/components/status.tsx:482
+#: src/components/status-premeta.tsx:29
 msgid "<0/> <1>boosted</1>"
 msgstr "<0/> <1>boosted</1>"
 
-#: src/components/status.tsx:782
+#: src/components/status.tsx:551
 msgid "Some media have no descriptions."
 msgstr ""
 
 #. placeholder {0}: rtf.format(-statusMonthsAgo, 'month')
-#: src/components/status.tsx:789
+#: src/components/status.tsx:558
 msgid "Old post (<0>{0}</0>)"
-msgstr ""
-
-#: src/components/status.tsx:1241
-#: src/components/status.tsx:1277
-msgid "Liked"
-msgstr ""
-
-#: src/components/status.tsx:1274
-msgid "Boosted"
-msgstr ""
-
-#: src/components/status.tsx:1284
-msgid "Bookmarked"
-msgstr ""
-
-#: src/components/status.tsx:1288
-msgid "Pinned"
 msgstr ""
 
 #: src/components/thread-badge.tsx:28
@@ -2878,6 +2854,26 @@ msgstr ""
 #: src/hooks/use-shortcut-cloud-sync.ts:92
 msgid "Unable to save shortcuts"
 msgstr ""
+
+#: src/hooks/useVisibilityPermissions.ts:12
+msgid "Private posts cannot be quoted"
+msgstr "Private posts cannot be quoted"
+
+#: src/hooks/useVisibilityPermissions.ts:13
+msgid "Request to quote"
+msgstr "Request to quote"
+
+#: src/hooks/useVisibilityPermissions.ts:14
+msgid "Author will manually review"
+msgstr "Author will manually review"
+
+#: src/hooks/useVisibilityPermissions.ts:15
+msgid "Only followers can quote this post"
+msgstr "Only followers can quote this post"
+
+#: src/hooks/useVisibilityPermissions.ts:16
+msgid "You are not allowed to quote this post"
+msgstr "You are not allowed to quote this post"
 
 #: src/pages/account-statuses.tsx:272
 msgid "Account posts"

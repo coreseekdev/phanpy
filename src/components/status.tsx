@@ -1,76 +1,33 @@
 import styles from './status.module.css';
 
-import { msg, plural } from '@lingui/core/macro';
-import { Plural, Trans, useLingui } from '@lingui/react/macro';
-import { ControlledMenu, MenuDivider, MenuItem } from '@szhsin/react-menu';
+import { Trans, useLingui } from '@lingui/react/macro';
+import { ControlledMenu } from '@szhsin/react-menu';
 import { shallowEqual } from 'fast-equals';
 import { Fragment } from 'preact';
 import { memo } from 'preact/compat';
 import {
   useCallback,
-  useContext,
-  useEffect,
-  useMemo,
   useReducer,
   useRef,
-  useState,
 } from 'preact/hooks';
-import punycode from 'punycode/';
 import { useLongPress } from 'use-long-press';
 import { useSnapshot } from 'valtio';
 
-import { api, getPreferences } from '../utils/api';
+import { api } from '../utils/api';
 import { useEditHistory } from '../utils/edit-history-context';
-import FilterContext from '../utils/filter-context';
-import { isFiltered } from '../utils/filters';
 import htmlContentLength from '../utils/html-content-length';
 import niceDateTime from '../utils/nice-date-time';
-import {
-  getPostQuoteApprovalPolicy,
-  supportsNativeQuote,
-} from '../utils/quote-utils';
 import RTF from '../utils/relative-time-format';
 import safeBoundingBoxPadding from '../utils/safe-bounding-box-padding';
-import shortenNumber from '../utils/shorten-number';
-import { speak, supportsTTS } from '../utils/speech';
-import states, { getStatus, saveStatus, statusKey } from '../utils/states';
-import { getAPIVersions, getCurrentAccID } from '../utils/store-utils';
-import supports from '../utils/supports';
+import states, { statusKey } from '../utils/states';
+import { getCurrentAccID } from '../utils/store-utils';
 import useTruncated from '../utils/useTruncated';
-import visibilityIconsMap from '../utils/visibility-icons-map';
-import visibilityText from '../utils/visibility-text';
 
-import Avatar from './avatar';
-import CustomEmoji from './custom-emoji';
-import EmojiText from './emoji-text';
 import Icon from './icon';
 import LazyRender from './lazy-render';
-import LazyShazam from './lazy-shazam';
-import Link from './link';
-import Loader from './loader';
-import MathBlock from './math-block';
-import Media, { isMediaCaptionLong } from './media';
-import MediaFirstContainer from './media-first-container';
-import MenuConfirm from './menu-confirm';
-import MenuLink from './menu-link';
-import Menu2 from './menu2';
-import Modal from './modal';
-import MultipleMediaFigure from './multiple-media-figure';
 import NameText from './name-text';
-import Poll from './poll';
-import PostContent from './post-content';
-import PostEmbedModal from './post-embed-modal';
-import QuoteChainModal from './quote-chain-modal';
-import QuoteSettingsSheet from './quote-settings-sheet';
-import QuotesModal from './quotes-modal';
 import RelativeTime from './relative-time';
-import StatusButton from './status-button';
-import StatusCard from './status-card';
 import StatusCompact from './status-compact';
-import StatusTags from './status-tags';
-import SubMenu2 from './submenu2';
-import ThreadBadge from './thread-badge';
-import TranslationBlock from './translation-block';
 
 import EditedAtModal from './edited-at-modal';
 import FilteredStatus from './filtered-status';
@@ -79,51 +36,28 @@ import StatusContent from './status-content';
 import { StatusActions } from './status-actions';
 import { StatusHeader } from './status-header';
 import { useStatusMenu } from './status-menu';
-import {
-  memFetchAccount,
-  getPostText,
-  getHTMLTextForDetectLang,
-  isTranslateble,
-  detectLang,
-  readMoreText,
-  DIFFERENT_LANG_CHECK,
-  diffLangCheckCacheKey,
-  checkDifferentLanguage,
-} from './status-utils';
 import { useStatusHotkeys } from '../hooks/useStatusHotkeys';
 import { useStatusModals, StatusModals } from '../hooks/useStatusModals';
 import { useStatusActions } from '../hooks/useStatusActions';
-
-const SHOW_COMMENT_COUNT_LIMIT = 280;
-const INLINE_TRANSLATE_LIMIT = 140;
+import { useVisibilityPermissions } from '../hooks/useVisibilityPermissions';
+import { useTranslation } from '../hooks/useTranslation';
+import { useSpoilerAndFilter } from '../hooks/useSpoilerAndFilter';
+import { useStatusMetadata } from '../hooks/useStatusMetadata';
+import { useReactions } from '../hooks/useReactions';
+import StatusBadge from './status-badge';
+import StatusPreMeta from './status-premeta';
+import StatusExtraMeta from './status-extrameta';
+import StatusActionsBar from './status-actionsbar';
 
 const isIOS =
   window.ontouchstart !== undefined &&
   /iPad|iPhone|iPod/.test(navigator.userAgent);
-
-const REACTIONS_LIMIT = 80;
 
 const SIZE_CLASS = {
   s: 'small',
   m: 'medium',
   l: 'large',
 };
-
-const quoteMessages = {
-  quotePrivate: msg`Private posts cannot be quoted`,
-  requestQuote: msg`Request to quote`,
-  quoteManualReview: msg`Author will manually review`,
-  quoteFollowersOnly: msg`Only followers can quote this post`,
-  quoteCannot: msg`You are not allowed to quote this post`,
-};
-
-const quoteApprovalPolicyMessages = {
-  public: msg`Anyone can quote`,
-  followers: msg`Your followers can quote`,
-  nobody: msg`Only you can quote`,
-};
-
-const QUESTION_REGEX = /[??？︖❓❔⁇⁈⁉¿‽؟]/;
 
 const { DEV } = import.meta.env;
 
@@ -330,34 +264,23 @@ function Status({
     emojiReactions,
   } = status;
 
-  const [languageAutoDetected, setLanguageAutoDetected] = useState(null);
-  useEffect(() => {
-    if (!content) return;
-    if (_language) return;
-    if (languageAutoDetected) return;
-    let timer;
-    timer = setTimeout(async () => {
-      let detected = await detectLang(
-        getHTMLTextForDetectLang(content, emojis),
-      );
-      setLanguageAutoDetected(detected);
-    }, 1000);
-    return () => clearTimeout(timer);
-  }, [content, _language]);
-  const language = _language || languageAutoDetected;
-
-  // if (!mediaAttachments?.length) mediaFirst = false;
   const hasMediaAttachments = !!mediaAttachments?.length;
   if (mediaFirst && hasMediaAttachments) size = 's';
 
   const currentAccount = getCurrentAccID();
   const isSelf = currentAccount && currentAccount == accountId;
 
-  const filterContext = useContext(FilterContext);
-  const filterInfo =
-    !isSelf &&
-    ((!readOnly && !previewMode) || allowFilters) &&
-    isFiltered(filtered, filterContext);
+  // Spoiler and filter handling
+  const { showSpoiler, showSpoilerMedia, filterInfo } = useSpoilerAndFilter({
+    isSelf,
+    readOnly,
+    previewMode,
+    allowFilters,
+    filtered,
+    statusID: id,
+    spoilerText,
+    sensitive,
+  });
 
   if (filterInfo?.action === 'hide') {
     return null;
@@ -395,69 +318,79 @@ function Status({
   const createdAtDate = new Date(createdAt);
   const editedAtDate = new Date(editedAt);
 
-  let inReplyToAccountRef = mentions?.find(
-    (mention) => mention.id === inReplyToAccountId,
-  );
-  if (!inReplyToAccountRef && inReplyToAccountId === id) {
-    inReplyToAccountRef = { url: accountURL, username, displayName };
-  }
-  const [inReplyToAccount, setInReplyToAccount] = useState(inReplyToAccountRef);
-  useEffect(() => {
-    if (!withinContext && !inReplyToAccount && inReplyToAccountId) {
-      const account = states.accounts[inReplyToAccountId];
-      if (account) {
-        setInReplyToAccount(account);
-        return;
-      }
+  // Translation handling
+  const {
+    language,
+    languageAutoDetected,
+    forceTranslate,
+    setForceTranslate,
+    inlineTranslate,
+    differentLanguage,
+  } = useTranslation({
+    content,
+    emojis,
+    language: _language,
+    enableTranslate,
+    readOnly,
+    withinContext,
+    isSizeLarge: size === 'l',
+    previewMode,
+    spoilerText,
+    sensitive,
+    poll,
+    card,
+    mediaAttachments,
+    contentLength: htmlContentLength(content),
+    forceTranslate: _forceTranslate,
+  });
 
-      const abortController = new AbortController();
-      memFetchAccount(inReplyToAccountId, masto, abortController.signal)
-        .then((account) => {
-          setInReplyToAccount(account);
-          states.accounts[account.id] = account;
-        })
-        .catch((e) => {});
-
-      return () => {
-        abortController.abort();
-      };
-    }
-  }, [withinContext, inReplyToAccount, inReplyToAccountId]);
-  const mentionSelf =
-    (inReplyToAccountId && inReplyToAccountId === currentAccount) ||
-    mentions?.find((mention) => mention.id === currentAccount);
-
-  const prefs = getPreferences();
-  const readingExpandSpoilers = !!prefs['reading:expand:spoilers'];
-
-  // default | show_all | hide_all
-  const readingExpandMedia =
-    prefs['reading:expand:media']?.toLowerCase() || 'default';
-
-  // FOR TESTING:
-  // const readingExpandSpoilers = true;
-  // const readingExpandMedia = 'show_all';
-  const showSpoiler =
-    previewMode || readingExpandSpoilers || !!snapStates.spoilers[id];
-  const showSpoilerMedia =
-    previewMode ||
-    (readingExpandMedia === 'show_all' && filterInfo?.action !== 'blur') ||
-    !!snapStates.spoilersMedia[id];
+  // Status metadata
+  const {
+    inReplyToAccount,
+    isThread,
+    showCommentHint,
+    showCommentCount,
+    showQuoteCount,
+  } = useStatusMetadata({
+    withinContext,
+    inReplyToAccountId,
+    accountId,
+    inReplyToId,
+    accountURL,
+    username,
+    displayName,
+    mentions,
+    statusID: id,
+    sKey,
+    statusAccount: status.account,
+    enableCommentHint,
+    visibility,
+    repliesCount,
+    card,
+    poll,
+    sensitive,
+    spoilerText,
+    mediaAttachments,
+    reblog,
+    content,
+    contentLength: htmlContentLength(content),
+    forceShowCommentCount,
+    forceShowQuoteCount,
+    quotesCount,
+  });
 
   if (reblog) {
     // If has statusID, means useItemID (cached in states)
 
     if (group) {
       return (
-        <div
-          data-state-post-id={sKey}
-          class="status-group"
+        <StatusPreMeta
+          type="group"
+          sKey={sKey}
+          account={status.account}
+          instance={instance}
           onMouseEnter={debugHover}
         >
-          <div class="status-pre-meta">
-            <Icon icon="group" size="l" alt={t`Group`} />{' '}
-            <NameText account={status.account} instance={instance} showAvatar />
-          </div>
           <Status
             status={statusID ? null : reblog}
             statusID={statusID ? reblog.id : null}
@@ -467,23 +400,18 @@ function Status({
             readOnly={readOnly}
             mediaFirst={mediaFirst}
           />
-        </div>
+        </StatusPreMeta>
       );
     }
 
     return (
-      <div
-        data-state-post-id={sKey}
-        class="status-reblog"
+      <StatusPreMeta
+        type="reblog"
+        sKey={sKey}
+        account={status.account}
+        instance={instance}
         onMouseEnter={debugHover}
       >
-        <div class="status-pre-meta">
-          <Icon icon="rocket" size="l" />{' '}
-          <Trans>
-            <NameText account={status.account} instance={instance} showAvatar />{' '}
-            <span>boosted</span>
-          </Trans>
-        </div>
         <Status
           status={statusID ? null : reblog}
           statusID={statusID ? reblog.id : null}
@@ -494,81 +422,43 @@ function Status({
           enableCommentHint
           mediaFirst={mediaFirst}
         />
-      </div>
+      </StatusPreMeta>
     );
   }
 
   // Check followedTags
-  const FollowedTagsParent = useCallback(
-    ({ children }) => (
-      <div
-        data-state-post-id={sKey}
-        class="status-followed-tags"
-        onMouseEnter={debugHover}
-      >
-        <div class="status-pre-meta">
-          <Icon icon="hashtag" size="l" />{' '}
-          {snapStates.statusFollowedTags[sKey].slice(0, 3).map((tag) => (
-            <Link
-              key={tag}
-              to={instance ? `/${instance}/t/${tag}` : `/t/${tag}`}
-              class="status-followed-tag-item"
-            >
-              {tag}
-            </Link>
-          ))}
-        </div>
-        {children}
-      </div>
-    ),
-    [sKey, instance, snapStates.statusFollowedTags[sKey]],
-  );
   const StatusParent =
     showFollowedTags && !!snapStates.statusFollowedTags[sKey]?.length
-      ? FollowedTagsParent
+      ? (props) => (
+          <StatusPreMeta
+            type="followed-tags"
+            sKey={sKey}
+            instance={instance}
+            tags={snapStates.statusFollowedTags[sKey]}
+            onMouseEnter={debugHover}
+          >
+            {props.children}
+          </StatusPreMeta>
+        )
       : Fragment;
 
   const isSizeLarge = size === 'l';
 
-  const contentLength = useMemo(() => htmlContentLength(content), [content]);
-
-  const [forceTranslate, setForceTranslate] = useState(_forceTranslate);
-  // const targetLanguage = getTranslateTargetLanguage(true);
-  // const contentTranslationHideLanguages =
-  //   snapStates.settings.contentTranslationHideLanguages || [];
-  const { contentTranslation, contentTranslationAutoInline } =
-    snapStates.settings;
-  if (!contentTranslation) enableTranslate = false;
-  const inlineTranslate = useMemo(() => {
-    if (
-      !contentTranslation ||
-      !contentTranslationAutoInline ||
-      readOnly ||
-      (withinContext && !isSizeLarge) ||
-      previewMode ||
-      spoilerText ||
-      sensitive ||
-      poll ||
-      card /*||
-      mediaAttachments?.length*/
-    ) {
-      return false;
-    }
-    return contentLength > 0 && contentLength <= INLINE_TRANSLATE_LIMIT;
-  }, [
-    contentTranslation,
-    contentTranslationAutoInline,
-    readOnly,
-    withinContext,
-    isSizeLarge,
-    previewMode,
-    spoilerText,
-    sensitive,
-    poll,
-    card,
+  // Reactions handling
+  const {
+    mediaNoDesc,
+    statusMonthsAgo,
+    fetchBoostedLikedByAccounts,
+    displayedMediaAttachments,
+    showMultipleMediaCaptions,
+    captionChildren,
+  } = useReactions({
+    statusID: id,
     mediaAttachments,
-    contentLength,
-  ]);
+    createdAt,
+  });
+
+  const contentLength = useMemo(() => htmlContentLength(content), [content]);
 
   const [modalState, modalHandlers] = useStatusModals({
     status,
@@ -599,50 +489,23 @@ function Status({
   const createdDateText = createdAt && niceDateTime(createdAtDate);
   const editedDateText = editedAt && niceDateTime(editedAtDate);
 
-  // Can boost if:
-  // - authenticated AND
-  // - visibility != direct OR
-  // - visibility = private AND isSelf
-  const isPublic = ['public', 'unlisted'].includes(visibility);
-  let canBoost = authenticated && isPublic;
-  if (visibility === 'private' && isSelf) {
-    canBoost = true;
-  }
-
-  // Quote logic blatantly copied from https://github.com/mastodon/mastodon/blob/854aaec6fe69df02e6d850cb90eef37032b4d72f/app/javascript/mastodon/components/status/boost_button_utils.ts#L131-L163
-  let quoteDisabled = false;
-  let quoteText = t`Quote`;
-  let quoteMetaText;
-
-  if (supportsNativeQuote()) {
-    const isMine = isSelf;
-    const isMineAndPrivate = isMine && visibility === 'private';
-    const isQuoteAutomaticallyAccepted =
-      quoteApproval?.currentUser === 'automatic' &&
-      (isPublic || isMineAndPrivate);
-    const isQuoteManuallyAccepted =
-      quoteApproval?.currentUser === 'manual' && (isPublic || isMineAndPrivate);
-    const isQuoteFollowersOnly =
-      quoteApproval?.automatic?.[0] === 'followers' ||
-      quoteApproval?.manual?.[0] === 'followers';
-    if (!isPublic && !isMine) {
-      quoteDisabled = true;
-      quoteMetaText = _(quoteMessages.quotePrivate);
-    } else if (isQuoteAutomaticallyAccepted) {
-      // No need to do anything
-    } else if (isQuoteManuallyAccepted) {
-      quoteText = _(quoteMessages.requestQuote);
-      quoteMetaText = _(quoteMessages.quoteManualReview);
-    } else {
-      quoteDisabled = true;
-      quoteMetaText = isQuoteFollowersOnly
-        ? _(quoteMessages.quoteFollowersOnly)
-        : _(quoteMessages.quoteCannot);
-    }
-  }
-  const canQuote = supportsNativeQuote() && !quoteDisabled;
-
-  const postQuoteApprovalPolicy = getPostQuoteApprovalPolicy(quoteApproval);
+  // Visibility and permissions
+  const {
+    isPublic,
+    canBoost,
+    canQuote,
+    quoteDisabled,
+    quoteText,
+    quoteMetaText,
+    postQuoteApprovalPolicy,
+  } = useVisibilityPermissions({
+    authenticated,
+    isSelf,
+    visibility,
+    quoteApproval,
+    currentAccount,
+    accountId,
+  });
 
   // Extract action handlers to custom hook
   const {
@@ -674,100 +537,6 @@ function Status({
     isSizeLarge,
     t,
   });
-
-  // Check if media has no descriptions
-  const mediaNoDesc = useMemo(() => {
-    return mediaAttachments.some(
-      (attachment) => !attachment.description?.trim?.(),
-    );
-  }, [mediaAttachments]);
-
-  const statusMonthsAgo = useMemo(() => {
-    return Math.floor(
-      (new Date() - createdAtDate) / (1000 * 60 * 60 * 24 * 30),
-    );
-  }, [createdAtDate]);
-
-  const contentTranslationHideLanguages =
-    snapStates.settings.contentTranslationHideLanguages || [];
-  const [differentLanguage, setDifferentLanguage] = useState(
-    DIFFERENT_LANG_CHECK[
-      diffLangCheckCacheKey(language, contentTranslationHideLanguages)
-    ],
-  );
-  useEffect(() => {
-    if (!language || differentLanguage) {
-      return;
-    }
-    if (
-      !differentLanguage &&
-      DIFFERENT_LANG_CHECK[
-        diffLangCheckCacheKey(language, contentTranslationHideLanguages)
-      ]
-    ) {
-      setDifferentLanguage(true);
-      return;
-    }
-    let timeout = setTimeout(() => {
-      const different = checkDifferentLanguage(
-        language,
-        contentTranslationHideLanguages,
-      );
-      if (different) setDifferentLanguage(different);
-    }, 100);
-    return () => clearTimeout(timeout);
-  }, [language, differentLanguage]);
-
-  const reblogIterator = useRef();
-  const favouriteIterator = useRef();
-  async function fetchBoostedLikedByAccounts(firstLoad) {
-    if (firstLoad) {
-      reblogIterator.current = masto.v1.statuses
-        .$select(statusID)
-        .rebloggedBy.list({
-          limit: REACTIONS_LIMIT,
-        })
-        .values();
-      favouriteIterator.current = masto.v1.statuses
-        .$select(statusID)
-        .favouritedBy.list({
-          limit: REACTIONS_LIMIT,
-        })
-        .values();
-    }
-    const [{ value: reblogResults }, { value: favouriteResults }] =
-      await Promise.allSettled([
-        reblogIterator.current.next(),
-        favouriteIterator.current.next(),
-      ]);
-    if (reblogResults.value?.length || favouriteResults.value?.length) {
-      const accounts = [];
-      if (reblogResults.value?.length) {
-        accounts.push(
-          ...reblogResults.value.map((a) => {
-            a._types = ['reblog'];
-            return a;
-          }),
-        );
-      }
-      if (favouriteResults.value?.length) {
-        accounts.push(
-          ...favouriteResults.value.map((a) => {
-            a._types = ['favourite'];
-            return a;
-          }),
-        );
-      }
-      return {
-        value: accounts,
-        done: reblogResults.done && favouriteResults.done,
-      };
-    }
-    return {
-      value: [],
-      done: true,
-    };
-  }
 
   const isQuotingMyPost =
     quote?.state === 'accepted' &&
@@ -994,122 +763,6 @@ function Status({
     bookmarkStatusNotify,
   });
 
-  const displayedMediaAttachments = mediaAttachments.slice(
-    0,
-    isSizeLarge ? undefined : 4,
-  );
-  const showMultipleMediaCaptions =
-    mediaAttachments.length > 1 &&
-    displayedMediaAttachments.some(
-      (media) => !!media.description && !isMediaCaptionLong(media.description),
-    );
-  const captionChildren = useMemo(() => {
-    if (!showMultipleMediaCaptions) return null;
-    const attachments = [];
-    displayedMediaAttachments.forEach((media, i) => {
-      if (!media.description) return;
-      const index = attachments.findIndex(
-        (attachment) => attachment.media.description === media.description,
-      );
-      if (index === -1) {
-        attachments.push({
-          media,
-          indices: [i],
-        });
-      } else {
-        attachments[index].indices.push(i);
-      }
-    });
-    return attachments.map(({ media, indices }) => (
-      <div
-        key={media.id}
-        data-caption-index={indices.map((i) => i + 1).join(' ')}
-        onClick={(e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          states.showMediaAlt = {
-            alt: media.description,
-            lang: language,
-          };
-        }}
-        title={media.description}
-      >
-        <sup>{indices.map((i) => i + 1).join(' ')}</sup> {media.description}
-      </div>
-    ));
-  }, [showMultipleMediaCaptions, displayedMediaAttachments, language]);
-
-  const isThread = useMemo(() => {
-    return (
-      (!!inReplyToId && inReplyToAccountId === status.account?.id) ||
-      !!snapStates.statusThreadNumber[sKey]
-    );
-  }, [
-    inReplyToId,
-    inReplyToAccountId,
-    status.account?.id,
-    snapStates.statusThreadNumber[sKey],
-  ]);
-
-  const showCommentHint = useMemo(() => {
-    return (
-      enableCommentHint &&
-      !isThread &&
-      !withinContext &&
-      !inReplyToId &&
-      visibility === 'public' &&
-      repliesCount > 0
-    );
-  }, [
-    enableCommentHint,
-    isThread,
-    withinContext,
-    inReplyToId,
-    repliesCount,
-    visibility,
-  ]);
-  const showCommentCount = useMemo(() => {
-    if (forceShowCommentCount && repliesCount > 0) return true;
-    if (
-      card ||
-      poll ||
-      sensitive ||
-      spoilerText ||
-      mediaAttachments?.length ||
-      isThread ||
-      withinContext ||
-      inReplyToId ||
-      repliesCount <= 0
-    ) {
-      return false;
-    }
-    const containsQuestion = QUESTION_REGEX.test(content);
-    if (!containsQuestion) return false;
-    if (contentLength > 0 && contentLength <= SHOW_COMMENT_COUNT_LIMIT) {
-      return true;
-    }
-  }, [
-    forceShowCommentCount,
-    card,
-    poll,
-    sensitive,
-    spoilerText,
-    mediaAttachments,
-    reblog,
-    isThread,
-    withinContext,
-    inReplyToId,
-    repliesCount,
-    content,
-    contentLength,
-  ]);
-
-  // Keep this simple for now, unlike showCommentCount
-  const showQuoteCount =
-    typeof forceShowQuoteCount === 'function'
-      ? forceShowQuoteCount(quotesCount)
-      : forceShowQuoteCount && quotesCount > 0;
-
   return (
     <StatusParent>
       {showReplyParent && !!(inReplyToId && inReplyToAccountId) && (
@@ -1214,80 +867,24 @@ function Status({
           !readOnly &&
           !_deleted &&
           !quoted && (
-            <div
-              class={`status-actions ${
-                isContextMenuOpen === 'actions-bar' ? 'open' : ''
-              }`}
-              ref={actionsRef}
-            >
-              <StatusButton
-                size="s"
-                title={t`Reply`}
-                alt={t`Reply`}
-                class="reply-button"
-                icon="comment"
-                iconSize="m"
-                // Menu doesn't work here
-                // Temporary solution: reply author-first if too many mentions
-                onClick={(e) => {
-                  haptics.trigger('light');
-                  replyStatus(e, tooManyMentions ? 'author-first' : 'all');
-                }}
-              />
-              <StatusButton
-                size="s"
-                checked={favourited}
-                title={[t`Like`, t`Unlike`]}
-                alt={[t`Like`, t`Liked`]}
-                class="favourite-button"
-                icon="heart"
-                iconSize="m"
-                count={favouritesCount}
-                onClick={favouriteStatusNotify}
-              />
-              <button
-                type="button"
-                title={t`More`}
-                class="plain more-button"
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  setContextMenuProps({
-                    anchorRef: {
-                      current: e.currentTarget,
-                    },
-                    align: 'start',
-                    direction: 'left',
-                    gap: 0,
-                    shift: -8,
-                  });
-                  setIsContextMenuOpen('actions-bar');
-                }}
-              >
-                <Icon icon="more2" size="m" alt={t`More`} />
-              </button>
-            </div>
+            <StatusActionsBar
+              isContextMenuOpen={isContextMenuOpen}
+              replyStatus={replyStatus}
+              favouriteStatusNotify={favouriteStatusNotify}
+              favourited={favourited}
+              favouritesCount={favouritesCount}
+              tooManyMentions={tooManyMentions}
+              setContextMenuProps={setContextMenuProps}
+              setIsContextMenuOpen={setIsContextMenuOpen}
+            />
           )}
         {size !== 'l' && (
-          <div class="status-badge">
-            {reblogged && (
-              <Icon class="reblog" icon="rocket" size="s" alt={t`Boosted`} />
-            )}
-            {favourited && (
-              <Icon class="favourite" icon="heart" size="s" alt={t`Liked`} />
-            )}
-            {bookmarked && (
-              <Icon
-                class="bookmark"
-                icon="bookmark"
-                size="s"
-                alt={t`Bookmarked`}
-              />
-            )}
-            {_pinned && (
-              <Icon class="pin" icon="pin" size="s" alt={t`Pinned`} />
-            )}
-          </div>
+          <StatusBadge
+            reblogged={reblogged}
+            favourited={favourited}
+            bookmarked={bookmarked}
+            pinned={_pinned}
+          />
         )}
         {size !== 's' && (
           <a
@@ -1325,57 +922,15 @@ function Status({
           )}
           {isSizeLarge && (
             <>
-              <div class="extra-meta">
-                {_deleted ? (
-                  <span class="status-deleted-tag">
-                    <Trans>Deleted</Trans>
-                  </span>
-                ) : (
-                  <>
-                    <Icon icon={visibilityIconsMap[visibility]} alt="" />{' '}
-                    <span>{_(visibilityText[visibility])}</span> &bull;{' '}
-                    <a href={url} target="_blank" rel="noopener">
-                      {
-                        // within a day
-                        Date.now() - createdAtDate.getTime() < 86400000 && (
-                          <>
-                            <RelativeTime
-                              datetime={createdAtDate}
-                              format="micro"
-                            />{' '}
-                            ‒{' '}
-                          </>
-                        )
-                      }
-                      {!!createdAt && (
-                        <time
-                          class="created"
-                          datetime={createdAtDate.toISOString()}
-                          title={createdAtDate.toLocaleString()}
-                        >
-                          {createdDateText}
-                        </time>
-                      )}
-                    </a>
-                    {editedAt && (
-                      <span class="edited-container">
-                        {' '}
-                        &bull; <Icon icon="pencil" alt={t`Edited`} />{' '}
-                        <time
-                          tabIndex="0"
-                          class="edited"
-                          datetime={editedAtDate.toISOString()}
-                          onClick={() => {
-                            modalHandlers.setShowEdited(id);
-                          }}
-                        >
-                          {editedDateText}
-                        </time>
-                      </span>
-                    )}
-                  </>
-                )}
-              </div>
+              <StatusExtraMeta
+                status={status}
+                visibility={visibility}
+                createdAt={createdAt}
+                editedAt={editedAt}
+                url={url}
+                _deleted={_deleted}
+                onEditedClick={modalHandlers.setShowEdited}
+              />
               <StatusActions {...actionProps} />
             </>
           )}
