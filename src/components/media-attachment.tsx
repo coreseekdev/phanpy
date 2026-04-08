@@ -4,8 +4,6 @@ import type { JSX } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 
 import localeCode2Text from '../utils/localeCode2Text';
-import prettyBytes from '../utils/pretty-bytes';
-import { scaleDimension } from '../utils/media-utils';
 import showToast from '../utils/show-toast';
 import states from '../utils/states';
 import { getCurrentInstanceConfiguration } from '../utils/store-utils';
@@ -20,6 +18,7 @@ import type {
   MaxError,
   MediaAttachmentProps,
 } from './media-attachment/types';
+import { getMaxErrorText } from './media-attachment/error-messages';
 import { MediaPreview } from './media-attachment/media-preview';
 import { useDescription } from './media-attachment/use-description';
 import { useMediaValidation } from './media-attachment/use-media-validation';
@@ -167,58 +166,6 @@ function MediaAttachment({
 
   const maxErrorToast = useRef<ReturnType<typeof showToast> | null>(null);
 
-  const maxErrorText = (err: MaxError): string => {
-    const { type, details } = err;
-    switch (type) {
-      case 'imageSizeLimit': {
-        const { imageSize, imageSizeLimit } = details;
-        return t`File size too large. Uploading might encounter issues. Try reduce the file size from ${prettyBytes(
-          imageSize!,
-        )} to ${prettyBytes(imageSizeLimit!)} or lower.`;
-      }
-      case 'imageMatrixLimit': {
-        const { imageMatrix, imageMatrixLimit, width, height } = details;
-        const { newWidth, newHeight } = scaleDimension(
-          imageMatrix!,
-          imageMatrixLimit!,
-          width!,
-          height!,
-        );
-        return t`Dimension too large. Uploading might encounter issues. Try reduce dimension from ${i18n.number(
-          width!,
-        )}×${i18n.number(height!)}px to ${i18n.number(newWidth)}×${i18n.number(
-          newHeight,
-        )}px.`;
-      }
-      case 'videoSizeLimit': {
-        const { videoSize, videoSizeLimit } = details;
-        return t`File size too large. Uploading might encounter issues. Try reduce the file size from ${prettyBytes(
-          videoSize!,
-        )} to ${prettyBytes(videoSizeLimit!)} or lower.`;
-      }
-      case 'videoMatrixLimit': {
-        const { videoMatrix, videoMatrixLimit, width, height } = details;
-        const { newWidth, newHeight } = scaleDimension(
-          videoMatrix!,
-          videoMatrixLimit!,
-          width!,
-          height!,
-        );
-        return t`Dimension too large. Uploading might encounter issues. Try reduce dimension from ${i18n.number(
-          width!,
-        )}×${i18n.number(height!)}px to ${i18n.number(newWidth)}×${i18n.number(
-          newHeight,
-        )}px.`;
-      }
-      case 'videoFrameRateLimit': {
-        // Not possible to detect this on client-side for now
-        return t`Frame rate too high. Uploading might encounter issues.`;
-      }
-      default:
-        return '';
-    }
-  };
-
   return (
     <>
       <div class="media-attachment">
@@ -262,13 +209,13 @@ function MediaAttachment({
             <button
               type="button"
               class="media-error"
-              title={maxErrorText(maxError)}
+              title={getMaxErrorText({ error: maxError, t, i18n })}
               onClick={() => {
                 if (maxErrorToast.current) {
                   maxErrorToast.current.hideToast?.();
                 }
                 maxErrorToast.current = showToast({
-                  text: maxErrorText(maxError),
+                  text: getMaxErrorText({ error: maxError, t, i18n }),
                   duration: 10_000,
                 });
               }}
