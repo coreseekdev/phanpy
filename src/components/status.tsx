@@ -80,6 +80,7 @@ import TranslationBlock from './translation-block';
 import EditedAtModal from './edited-at-modal';
 import FilteredStatus from './filtered-status';
 import { QuoteStatus, QuoteStatuses } from './quote-status';
+import StatusContent from './status-content';
 import { useStatusMenu } from './status-menu';
 import {
   memFetchAccount,
@@ -1674,332 +1675,34 @@ function Status({
                 ))}
             </LazyRender>
           )}
-          <div
-            class={`content-container ${
-              spoilerText ||
-              sensitive ||
-              filterInfo?.action === 'blur' ||
-              readingExpandMedia === 'hide_all'
-                ? 'has-spoiler'
-                : ''
-            } ${showSpoiler ? 'show-spoiler' : ''} ${
-              showSpoilerMedia ? 'show-media' : ''
-            }`}
-            data-content-text-weight={contentTextWeight ? textWeight() : null}
-            style={
-              (isSizeLarge || contentTextWeight) && {
-                '--content-text-weight': textWeight(),
-              }
-            }
-          >
-            {mediaFirst && hasMediaAttachments ? (
-              <>
-                {(!!spoilerText || !!sensitive) && !readingExpandSpoilers && (
-                  <>
-                    {!!spoilerText && (
-                      <span
-                        class="spoiler-content media-first-spoiler-content"
-                        lang={language}
-                        dir="auto"
-                        ref={spoilerContentRef}
-                        data-read-more={_(readMoreText)}
-                      >
-                        <EmojiText text={spoilerText} emojis={emojis} />{' '}
-                      </span>
-                    )}
-                    <button
-                      class={`light spoiler-button media-first-spoiler-button ${
-                        showSpoiler ? 'spoiling' : ''
-                      }`}
-                      type="button"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        if (showSpoiler) {
-                          delete states.spoilers[id];
-                          if (!readingExpandSpoilers) {
-                            delete states.spoilersMedia[id];
-                          }
-                        } else {
-                          states.spoilers[id] = true;
-                          if (!readingExpandSpoilers) {
-                            states.spoilersMedia[id] = true;
-                          }
-                        }
-                      }}
-                    >
-                      <Icon icon={showSpoiler ? 'eye-open' : 'eye-close'} />{' '}
-                      {showSpoiler ? t`Show less` : t`Show content`}
-                    </button>
-                  </>
-                )}
-                <MediaFirstContainer
-                  mediaAttachments={mediaAttachments}
-                  language={language}
-                  postID={id}
-                  instance={instance}
-                />
-                {!!content && (
-                  <div class="media-first-content content" ref={contentRef}>
-                    <PostContent
-                      post={status}
-                      instance={instance}
-                      previewMode={previewMode}
-                    />
-                  </div>
-                )}
-              </>
-            ) : (
-              <>
-                {!!spoilerText && (
-                  <>
-                    <div
-                      class="content spoiler-content"
-                      lang={language}
-                      dir="auto"
-                      ref={spoilerContentRef}
-                      data-read-more={_(readMoreText)}
-                    >
-                      <p>
-                        <EmojiText text={spoilerText} emojis={emojis} />
-                      </p>
-                    </div>
-                    {readingExpandSpoilers || previewMode ? (
-                      <div class="spoiler-divider">
-                        <Icon icon="eye-open" /> <Trans>Content warning</Trans>
-                      </div>
-                    ) : (
-                      <button
-                        class={`light spoiler-button ${
-                          showSpoiler ? 'spoiling' : ''
-                        }`}
-                        type="button"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          e.stopPropagation();
-                          if (showSpoiler) {
-                            delete states.spoilers[id];
-                            if (!readingExpandSpoilers) {
-                              delete states.spoilersMedia[id];
-                            }
-                          } else {
-                            states.spoilers[id] = true;
-                            if (!readingExpandSpoilers) {
-                              states.spoilersMedia[id] = true;
-                            }
-                          }
-                        }}
-                      >
-                        <Icon icon={showSpoiler ? 'eye-open' : 'eye-close'} />{' '}
-                        {showSpoiler ? t`Show less` : t`Show content`}
-                      </button>
-                    )}
-                  </>
-                )}
-                {!!content && (
-                  <div
-                    class="content"
-                    ref={contentRef}
-                    data-read-more={_(readMoreText)}
-                    inert={!!spoilerText && !showSpoiler ? true : undefined}
-                  >
-                    <PostContent
-                      key={reloadPostContentCount}
-                      post={status}
-                      instance={instance}
-                      previewMode={previewMode}
-                    />
-                  </div>
-                )}
-                {!!content && (
-                  <MathBlock
-                    content={content}
-                    contentRef={contentRef}
-                    onRevert={reloadPostContent}
-                  />
-                )}
-                {!!poll && (
-                  <Poll
-                    lang={language}
-                    poll={poll}
-                    readOnly={readOnly || !sameInstance || !authenticated}
-                    onUpdate={(newPoll) => {
-                      states.statuses[sKey].poll = newPoll;
-                    }}
-                    refresh={() => {
-                      return masto.v1.polls
-                        .$select(poll.id)
-                        .fetch()
-                        .then((pollResponse) => {
-                          states.statuses[sKey].poll = pollResponse;
-                        })
-                        .catch((e) => {}); // Silently fail
-                    }}
-                    votePoll={(choices) => {
-                      return masto.v1.polls
-                        .$select(poll.id)
-                        .votes.create({
-                          choices,
-                        })
-                        .then((pollResponse) => {
-                          states.statuses[sKey].poll = pollResponse;
-                        });
-                    }}
-                  />
-                )}
-                {(((enableTranslate || inlineTranslate) &&
-                  isTranslateble(content, emojis) &&
-                  differentLanguage) ||
-                  forceTranslate) && (
-                  <TranslationBlock
-                    forceTranslate={forceTranslate || inlineTranslate}
-                    mini={!isSizeLarge && !withinContext}
-                    sourceLanguage={language}
-                    autoDetected={languageAutoDetected}
-                    text={getPostText(status, {
-                      maskCustomEmojis: true,
-                      maskURLs: true,
-                      // Hide regardless of native quote support
-                      // They are not useful in translation context
-                      hideInlineQuote: true,
-                    })}
-                  />
-                )}
-                {!previewMode &&
-                  (sensitive ||
-                    filterInfo?.action === 'blur' ||
-                    readingExpandMedia === 'hide_all') &&
-                  !!mediaAttachments.length &&
-                  (readingExpandMedia !== 'show_all' ||
-                    filterInfo?.action === 'blur') && (
-                    <button
-                      class={`plain spoiler-media-button ${
-                        showSpoilerMedia ? 'spoiling' : ''
-                      }`}
-                      type="button"
-                      hidden={!readingExpandSpoilers && !!spoilerText}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        if (showSpoilerMedia) {
-                          delete states.spoilersMedia[id];
-                        } else {
-                          states.spoilersMedia[id] = true;
-                        }
-                      }}
-                    >
-                      <Icon
-                        icon={showSpoilerMedia ? 'eye-open' : 'eye-close'}
-                      />{' '}
-                      <span>
-                        {filterInfo?.action === 'blur' && (
-                          <small>
-                            <Trans>Filtered: {filterInfo?.titlesStr}</Trans>
-                            <br />
-                          </small>
-                        )}
-                        {showSpoilerMedia ? t`Show less` : t`Show media`}
-                      </span>
-                    </button>
-                  )}
-                {!!mediaAttachments.length &&
-                  (mediaAttachments.length > 1 &&
-                  (isSizeLarge || (withinContext && size === 'm')) ? (
-                    <div class="media-large-container">
-                      {mediaAttachments.map((media, i) => (
-                        <div key={media.id} class={`media-container media-eq1`}>
-                          <Media
-                            media={media}
-                            autoAnimate
-                            showCaption
-                            allowLongerCaption={!content || isSizeLarge}
-                            lang={language}
-                            to={`/${instance}/s/${id}?${
-                              withinContext ? 'media' : 'media-only'
-                            }=${i + 1}`}
-                            onClick={
-                              onMediaClick
-                                ? (e) => onMediaClick(e, i, media, status)
-                                : undefined
-                            }
-                          />
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <MultipleMediaFigure
-                      lang={language}
-                      enabled={showMultipleMediaCaptions}
-                      captionChildren={captionChildren}
-                    >
-                      <div
-                        ref={mediaContainerRef}
-                        class={`media-container media-eq${
-                          mediaAttachments.length
-                        } ${mediaAttachments.length > 2 ? 'media-gt2' : ''} ${
-                          mediaAttachments.length > 4 ? 'media-gt4' : ''
-                        }`}
-                      >
-                        {displayedMediaAttachments.map((media, i) => (
-                          <Media
-                            key={media.id}
-                            media={media}
-                            autoAnimate={isSizeLarge}
-                            showCaption={mediaAttachments.length === 1}
-                            allowLongerCaption={
-                              !content && mediaAttachments.length === 1
-                            }
-                            lang={language}
-                            altIndex={
-                              showMultipleMediaCaptions &&
-                              !!media.description &&
-                              i + 1
-                            }
-                            to={`/${instance}/s/${id}?${
-                              withinContext ? 'media' : 'media-only'
-                            }=${i + 1}`}
-                            onClick={
-                              onMediaClick
-                                ? (e) => {
-                                    onMediaClick(e, i, media, status);
-                                  }
-                                : undefined
-                            }
-                            checkAspectRatio={mediaAttachments.length === 1}
-                          />
-                        ))}
-                      </div>
-                    </MultipleMediaFigure>
-                  ))}
-                <QuoteStatuses
-                  id={id}
-                  instance={instance}
-                  level={quoted}
-                  collapsed={!isSizeLarge && !withinContext}
-                  fallbackQuote={quote}
-                />
-                {!!card &&
-                  /^https/i.test(card?.url) &&
-                  !sensitive &&
-                  !spoilerText &&
-                  !poll &&
-                  !mediaAttachments.length &&
-                  !snapStates.statusQuotes[sKey] && (
-                    <StatusCard
-                      card={card}
-                      selfReferential={
-                        card?.url === status.url || card?.url === status.uri
-                      }
-                      selfAuthor={card?.authors?.some(
-                        (a) => a.account?.url === accountURL,
-                      )}
-                      instance={currentInstance}
-                    />
-                  )}
-                {size !== 's' && <StatusTags tags={tags} content={content} />}
-              </>
-            )}
-          </div>
+          <StatusContent
+            status={status}
+            instance={instance}
+            size={size}
+            readOnly={readOnly}
+            enableTranslate={enableTranslate}
+            forceTranslate={forceTranslate || inlineTranslate}
+            languageAutoDetected={languageAutoDetected}
+            language={language}
+            mediaFirst={mediaFirst}
+            previewMode={previewMode}
+            withinContext={withinContext}
+            spoilerText={spoilerText}
+            sensitive={sensitive}
+            content={content}
+            poll={poll}
+            mediaAttachments={mediaAttachments}
+            emojis={emojis}
+            card={card}
+            quote={quote}
+            tags={tags}
+            filterInfo={filterInfo}
+            authenticated={authenticated}
+            sameInstance={sameInstance}
+            onMediaClick={onMediaClick}
+            quoted={quoted}
+            id={id}
+          />
           {!isSizeLarge && (showCommentCount || showQuoteCount) && (
             <div class="content-comment-hint insignificant">
               {showCommentCount && (
