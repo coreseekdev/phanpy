@@ -1,26 +1,18 @@
-import { t } from '@lingui/core/macro';
-import { Trans, useLingui } from '@lingui/react/macro';
-import { Fragment } from 'preact';
+import { useLingui } from '@lingui/react/macro';
 import { memo } from 'preact/compat';
-import type { ComponentChildren, JSX } from 'preact';
 
 import { getInstanceURL } from '../utils/protocol';
-import shortenNumber from '../utils/shorten-number';
-import states from '../utils/states';
 import { getCurrentAccountID } from '../utils/store-utils';
 
 import FollowRequestButtons from './follow-request-buttons';
 import Icon from './icon';
 import Link from './link';
-import NOTIFICATION_ICONS from './notification/notification-icons';
 import { SEVERED_RELATIONSHIPS_TEXT, MODERATION_WARNING_TEXT } from './notification/notification-text-constants';
-import { analyzeNotificationTypes, determinePollType, calculateNotificationCount, checkIsFiltered } from './notification/notification-utils';
+import { analyzeNotificationTypes, calculateNotificationCount, checkIsFiltered } from './notification/notification-utils';
 import { NotificationAvatars, SampleNotificationAvatars } from './notification/notification-avatars';
 import { NotificationStatuses, NotificationStatus } from './notification/notification-statuses';
 import { NotificationIcon } from './notification/notification-icon';
 import { NotificationTextRenderer } from './notification/notification-text-renderer';
-
-const AVATARS_LIMIT = 30;
 
 interface NotificationProps {
   notification: any;
@@ -36,7 +28,6 @@ function Notification({
   disableContextMenu,
 }: NotificationProps) {
   const { _ } = useLingui();
-  const { masto } = api();
   const {
     id,
     status,
@@ -116,7 +107,7 @@ function Notification({
       >
         <NotificationIcon type={type} />
       </div>
-      <div class="notification-content">
+      <div className="notification-content">
         {type !== 'mention' && type !== 'quote' && type !== 'mention+quote' && (
           <>
             <NotificationTextRenderer
