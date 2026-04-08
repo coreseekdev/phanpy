@@ -37,6 +37,7 @@ import TimelineHeader from './timeline/timeline-header';
 import TimelineLoading from './timeline/timeline-loading';
 import TimelineEmpty from './timeline/timeline-empty';
 import TimelineError from './timeline/timeline-error';
+import TimelineShowMoreButton from './timeline/timeline-show-more-button';
 import { useJHotkeys, useKHotkeys, useOHotkeys } from './timeline-hooks';
 
 interface TimelineProps {
@@ -417,24 +418,10 @@ function Timeline({
               </ul>
               {uiState === 'default' &&
                 (showMore ? (
-                  <InView
-                    root={scrollableRef.current}
-                    rootMargin={`0px 0px ${screen.height * 1.5}px 0px`}
-                    onChange={(inView) => {
-                      if (inView) {
-                        loadItems();
-                      }
-                    }}
-                  >
-                    <button
-                      type="button"
-                      class="plain block"
-                      onClick={() => loadItems()}
-                      style={{ marginBlockEnd: '6em' }}
-                    >
-                      <Trans>Show more…</Trans>
-                    </button>
-                  </InView>
+                  <TimelineShowMoreButton
+                    scrollableRef={scrollableRef}
+                    onClick={() => loadItems()}
+                  />
                 ) : (
                   <p class="ui-state insignificant">
                     <Trans>The end.</Trans>
