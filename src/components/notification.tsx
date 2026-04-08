@@ -6,20 +6,19 @@ import type { ComponentChildren, JSX } from 'preact';
 
 import { getInstanceURL } from '../utils/protocol';
 import shortenNumber from '../utils/shorten-number';
-import states, { statusKey } from '../utils/states';
+import states from '../utils/states';
 import { getCurrentAccountID } from '../utils/store-utils';
-import useTruncated from '../utils/useTruncated';
 
 import FollowRequestButtons from './follow-request-buttons';
 import Icon from './icon';
 import Link from './link';
 import NameText from './name-text';
-import Status from './status';
 import NOTIFICATION_ICONS from './notification/notification-icons';
 import notificationTextContent from './notification/notification-text-content';
 import { SEVERED_RELATIONSHIPS_TEXT, MODERATION_WARNING_TEXT } from './notification/notification-text-constants';
 import { analyzeNotificationTypes, determinePollType, calculateNotificationCount, checkIsFiltered } from './notification/notification-utils';
 import { NotificationAvatars, SampleNotificationAvatars } from './notification/notification-avatars';
+import { NotificationStatuses, NotificationStatus } from './notification/notification-statuses';
 
 const AVATARS_LIMIT = 30;
 
@@ -267,81 +266,26 @@ function Notification({
           />
         )}
         {_statuses?.length > 1 && (
-          <ul class="notification-group-statuses">
-            {_statuses.map((status: any) => (
-              <li key={status.id}>
-                <TruncatedLink
-                  class={`status-link status-type-${type}`}
-                  to={
-                    instance ? `/${instance}/s/${status.id}` : `/s/${status.id}`
-                  }
-                >
-                  <Status
-                    status={status}
-                    size="s"
-                    previewMode
-                    allowContextMenu
-                    allowFilters
-                  />
-                </TruncatedLink>
-              </li>
-            ))}
-          </ul>
+          <NotificationStatuses
+            _statuses={_statuses}
+            type={type}
+            instance={instance}
+          />
         )}
         {status && (!_statuses?.length || _statuses?.length <= 1) && (
-          <TruncatedLink
-            class={`status-link status-type-${type}`}
-            to={
-              instance
-                ? `/${instance}/s/${actualStatusID}`
-                : `/s/${actualStatusID}`
-            }
-            onContextMenu={
-              !disableContextMenu
-                ? (e: MouseEvent) => {
-                    const post = (e.target as HTMLElement).querySelector('.status');
-                    if (post) {
-                      if (e.metaKey) return;
-                      e.preventDefault();
-                      post.dispatchEvent(
-                        new MouseEvent('contextmenu', {
-                          clientX: e.clientX,
-                          clientY: e.clientY,
-                        }),
-                      );
-                    }
-                  }
-                : undefined
-            }
-          >
-            {isStatic ? (
-              <Status
-                status={actualStatus}
-                size="s"
-                readOnly
-                allowContextMenu
-                allowFilters
-              />
-            ) : (
-              <Status
-                statusID={actualStatusID}
-                size="s"
-                readOnly
-                allowContextMenu
-                allowFilters
-              />
-            )}
-          </TruncatedLink>
+          <NotificationStatus
+            status={status}
+            actualStatus={actualStatus}
+            actualStatusID={actualStatusID}
+            type={type}
+            instance={instance}
+            isStatic={isStatic}
+            disableContextMenu={disableContextMenu}
+          />
         )}
       </div>
     </div>
   );
-}
-
-function TruncatedLink(props: Record<string, unknown>) {
-  const { t } = useLingui();
-  const ref = useTruncated();
-  return <Link {...props} data-read-more={t`Read more →`} ref={ref} />;
 }
 
 export default memo(Notification, (oldProps, newProps) => {
