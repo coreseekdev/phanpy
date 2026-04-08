@@ -15,6 +15,7 @@ import {
 
 // Re-export for backward compatibility
 export const isMediaCaptionLong = isMediaCaptionLongUtil;
+export { getSafeViewTransitionName, getURLObj };
 
 import Icon from './icon';
 import Link from './link';
