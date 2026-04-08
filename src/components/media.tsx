@@ -1,5 +1,4 @@
 import { Trans, useLingui } from '@lingui/react/macro';
-import { getBlurHashAverageColor } from 'fast-blurhash';
 import { memo } from 'preact/compat';
 import type { ComponentChildren, JSX } from 'preact';
 import {
@@ -9,7 +8,6 @@ import {
   useRef,
   useState,
 } from 'preact/hooks';
-import QuickPinchZoom, { make3dTransformValue } from 'react-quick-pinch-zoom';
 
 import formatDuration from '../utils/format-duration';
 import states from '../utils/states';
@@ -29,6 +27,7 @@ import Link from './link';
 
 import AltBadge from './alt-badge';
 import MediaFigure from './media-figure';
+import MediaImage from './media-image';
 
 const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
 
@@ -117,42 +116,6 @@ function Media({
     focalPosition = `${x.toFixed(0)}% ${y.toFixed(0)}%`;
   }
 
-  const mediaRef = useRef<HTMLDivElement>(null);
-  const onUpdate = useCallback(({ x, y, scale }: { x: number; y: number; scale: number }) => {
-    const { current: media } = mediaRef;
-
-    if (media) {
-      const value = make3dTransformValue({ x, y, scale });
-
-      if (scale === 1) {
-        media.style.removeProperty('transform');
-      } else {
-        media.style.setProperty('transform', value);
-      }
-
-      (media.closest('.media-zoom') as HTMLElement)!.style.touchAction =
-        scale <= 1.01 ? 'pan-x' : '';
-    }
-  }, []);
-
-  const [pinchZoomEnabled, setPinchZoomEnabled] = useState(false);
-  const quickPinchZoomProps: any = {
-    enabled: pinchZoomEnabled,
-    draggableUnZoomed: false,
-    inertiaFriction: 0.9,
-    tapZoomFactor: 2,
-    doubleTapToggleZoom: true,
-    containerProps: {
-      className: 'media-zoom',
-      style: {
-        overflow: 'visible',
-      },
-    },
-    onUpdate,
-  };
-
-  const [mediaLoadError, setMediaLoadError] = useState(false);
-
   const Parent = useMemo(
     () =>
       to && !mediaLoadError ? (props: any) => <Link to={to} {...props} /> : 'div',
@@ -183,17 +146,6 @@ function Media({
     (previewUrl &&
       /\.(mp4|m4r|m4v|mov|webm)$/i.test(getURLObj(previewUrl)!.pathname)) ||
     isStreamingVideoMaybe;
-
-  const parentRef = useRef<HTMLElement>(null);
-  const [imageSmallerThanParent, setImageSmallerThanParent] = useState(false);
-  useLayoutEffect(() => {
-    if (!isImage) return;
-    if (!showOriginal) return;
-    if (!parentRef.current) return;
-    const { offsetWidth, offsetHeight } = parentRef.current;
-    const smaller = width < offsetWidth && height < offsetHeight;
-    if (smaller) setImageSmallerThanParent(smaller);
-  }, [width, height]);
 
   const maxAspectHeight =
     window.innerHeight * (orientation === 'portrait' ? 0.45 : 0.33);
@@ -274,174 +226,28 @@ function Media({
   );
 
   if (isImage) {
-    quickPinchZoomProps.containerProps.style.display = 'inherit';
-
-    useLayoutEffect(() => {
-      if (!isSafari) return;
-      if (!showOriginal) return;
-      (async () => {
-        try {
-          await fetch(mediaURL, { mode: 'no-cors' });
-          if (mediaRef.current) (mediaRef.current as any).src = mediaURL;
-        } catch (e) {
-          // Ignore
-        }
-      })();
-    }, [mediaURL]);
-
     return (
       <MediaFigure caption={showInlineDesc ? description : null} lang={lang}>
-        <Parent
-          ref={parentRef}
-          class={`media media-image ${className}`}
-          onClick={interceptOnClick}
-          data-orientation={orientation}
-          data-has-alt={!showInlineDesc || undefined}
-          style={
-            showOriginal
-              ? {
-                  backgroundImage: `url(${previewUrl})`,
-                  '--bg-image': `url(${previewUrl})`,
-                  backgroundSize: imageSmallerThanParent
-                    ? `${width}px ${height}px`
-                    : undefined,
-                  ...averageColorStyle,
-                }
-              : mediaStyles
-          }
-        >
-          {showOriginal ? (
-            <QuickPinchZoom {...quickPinchZoomProps}>
-              <img
-                ref={mediaRef as any}
-                src={mediaURL}
-                alt={description}
-                width={width}
-                height={height}
-                data-orientation={orientation}
-                loading="eager"
-                decoding="sync"
-                style={{
-                  'view-transition-name': mediaVTN,
-                }}
-                onLoad={(e: Event) => {
-                  const el = e.target as HTMLImageElement;
-                  const mediaImage = el.closest('.media-image');
-                  if (mediaImage) {
-                    mediaImage.style.backgroundImage = `url(${el.src})`;
-                    mediaImage.style.removeProperty('--bg-image');
-                  }
-                  (el.closest('.media-zoom') as HTMLElement)!.style.display = '';
-                  setPinchZoomEnabled(true);
-                }}
-                onError={(e: Event) => {
-                  const { src } = e.target as HTMLImageElement;
-                  if (
-                    src === mediaURL &&
-                    remoteMediaURL &&
-                    mediaURL !== remoteMediaURL
-                  ) {
-                    (e.target as HTMLImageElement).src = remoteMediaURL;
-                  }
-                }}
-              />
-            </QuickPinchZoom>
-          ) : (
-            <>
-              <img
-                src={mediaURL}
-                alt={showInlineDesc ? '' : description}
-                width={width}
-                height={height}
-                data-orientation={orientation}
-                loading="lazy"
-                data-view-transition-name={mediaVTN}
-                style={{
-                  objectPosition: focalPosition || 'center',
-                  '--anim-duration': `${Math.min(
-                    Math.max(Math.max(width, height) / 100, 5),
-                    120,
-                  )}s`,
-                }}
-                onLoad={(e: Event) => {
-                  const target = e.target as HTMLImageElement;
-                  target.dataset.loaded = true;
-                  const $media = target.closest('.media');
-                  if (!hasPreviewDimensions && $media) {
-                    const { naturalWidth, naturalHeight } = target;
-                    $media.dataset.orientation =
-                      naturalWidth > naturalHeight ? 'landscape' : 'portrait';
-                    $media.style.setProperty('--width', `${naturalWidth}px`);
-                    $media.style.setProperty('--height', `${naturalHeight}px`);
-                    $media.style.aspectRatio = `${naturalWidth}/${naturalHeight}`;
-                  }
-
-                  if (checkAspectRatio && $media) {
-                    setTimeout(() => {
-                      const {
-                        clientWidth,
-                        clientHeight,
-                        naturalWidth,
-                        naturalHeight,
-                      } = target;
-                      if (
-                        clientWidth &&
-                        clientHeight &&
-                        naturalWidth &&
-                        naturalHeight
-                      ) {
-                        const minDimension = 88;
-                        if (
-                          naturalWidth < minDimension ||
-                          naturalHeight < minDimension
-                        ) {
-                          $media.dataset.hasSmallDimension = 'true';
-                        } else {
-                          const displayNaturalHeight =
-                            (naturalHeight * clientWidth) / naturalWidth;
-                          const almostSimilarHeight =
-                            Math.abs(displayNaturalHeight - clientHeight) < 5;
-
-                          if (almostSimilarHeight) {
-                            const $mediaParent = $media.closest('.media');
-                            if ($mediaParent) {
-                              $mediaParent.dataset.hasNaturalAspectRatio = 'true';
-                            }
-                          }
-                        }
-                      }
-                    }, 300);
-                  }
-                }}
-                onError={(e: Event) => {
-                  const { src } = e.target as HTMLImageElement;
-                  if (
-                    src === mediaURL &&
-                    remoteMediaURL &&
-                    mediaURL !== remoteMediaURL
-                  ) {
-                    (e.target as HTMLImageElement).src = remoteMediaURL;
-                  } else {
-                    setMediaLoadError(true);
-                  }
-                }}
-              />
-              {!showInlineDesc && (
-                <AltBadge alt={description} lang={lang} index={altIndex} />
-              )}
-            </>
-          )}
-        </Parent>
-        {mediaLoadError && (
-          <div>
-            <a href={remoteUrl} class="button plain6 small" target="_blank">
-              <Icon icon="external" />{' '}
-              <span>
-                <Trans>Open file</Trans>
-              </span>
-            </a>
-          </div>
-        )}
+        <MediaImage
+          class={className}
+          media={media}
+          to={to}
+          lang={lang}
+          showOriginal={showOriginal}
+          altIndex={altIndex}
+          checkAspectRatio={checkAspectRatio}
+          onClick={onClick}
+          Parent={Parent}
+          orientation={orientation}
+          mediaStyles={mediaStyles}
+          averageColorStyle={averageColorStyle}
+          mediaVTN={mediaVTN}
+          width={width}
+          height={height}
+          focalPosition={focalPosition}
+          showInlineDesc={showInlineDesc}
+          description={description}
+        />
       </MediaFigure>
     );
   } else if (
