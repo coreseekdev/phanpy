@@ -20,6 +20,7 @@ import Link from './link';
 import NameText from './name-text';
 import Status from './status';
 import NOTIFICATION_ICONS from './notification/notification-icons';
+import { useNotificationType } from './notification/use-notification-type';
 
 function emojiText({ account, emoji, emojiURL }: { account: ComponentChildren; emoji: string; emojiURL: any }) {
   let url: string | undefined;
@@ -341,7 +342,7 @@ function Notification({
   } = notification;
   let { type } = notification;
 
-  if ((type === 'mention' || type === 'quote') && !status) {
+  if ((notificationType === 'mention' || notificationType === 'quote') && !status) {
     return null;
   }
 
@@ -356,30 +357,18 @@ function Notification({
     status?.inReplyToAccountId !== currentAccount &&
     status?.account?.id === currentAccount;
 
-  let favsCount = 0;
-  let reblogsCount = 0;
-  if (type === 'favourite+reblog') {
-    if (_accounts) {
-      for (const acc of _accounts) {
-        if (acc._types?.includes('favourite')) {
-          favsCount++;
-        }
-        if (acc._types?.includes('reblog')) {
-          reblogsCount++;
-        }
-      }
-    }
-    if (!reblogsCount && favsCount) type = 'favourite';
-    if (!favsCount && reblogsCount) type = 'reblog';
-  }
+  const { type: notificationType } = useNotificationType({
+    notification,
+    status,
+  });
 
   let text: any;
-  if (type === 'poll') {
+  if (notificationType === 'poll') {
     text = contentText[isSelf ? 'poll-self' : isVoted ? 'poll-voted' : 'poll'];
-  } else if (contentText[type]) {
-    text = contentText[type];
+  } else if (contentText[notificationType]) {
+    text = contentText[notificationType];
   } else {
-    text = t`[Unknown notification type: ${type}]`;
+    text = t`[Unknown notification type: ${notificationType}]`;
   }
 
   const Subject = ({ clickable, ...props }: { clickable?: boolean; [key: string]: unknown }) =>
@@ -395,14 +384,14 @@ function Notification({
 
   if (typeof text === 'function') {
     const count =
-      (type === 'favourite' || type === 'reblog' || type === 'admin.sign_up') &&
+      (notificationType === 'favourite' || notificationType === 'reblog' || notificationType === 'admin.sign_up') &&
       notificationsCount
         ? diffCount
           ? notificationsCount
           : sampleAccounts?.length
         : _accounts?.length || sampleAccounts?.length || (account ? 1 : 0);
     const postsCount = _statuses?.length || (status ? 1 : 0);
-    if (type === 'admin.report') {
+    if (notificationType === 'admin.report') {
       const targetAccount = report?.targetAccount;
       if (targetAccount) {
         text = text({
@@ -410,13 +399,13 @@ function Notification({
           targetAccount: <NameText account={targetAccount} showAvatar />,
         });
       }
-    } else if (type === 'severed_relationships') {
+    } else if (notificationType === 'severed_relationships') {
       const targetName = event?.targetName;
       if (targetName) {
         text = text({ name: targetName });
       }
     } else if (
-      (type === 'emoji_reaction' || type === 'pleroma:emoji_reaction') &&
+      (notificationType === 'emoji_reaction' || notificationType === 'pleroma:emoji_reaction') &&
       notification.emoji
     ) {
       const emojiURL =
@@ -431,7 +420,7 @@ function Notification({
         emoji: notification.emoji,
         emojiURL,
       });
-    } else if (type === 'annual_report') {
+    } else if (notificationType === 'annual_report') {
       text = text({
         ...notification.annualReport,
       });
@@ -461,12 +450,12 @@ function Notification({
       favourite: t`Liked by…`,
       reblog: t`Boosted by…`,
       follow: t`Followed by…`,
-    }[type] || t`Accounts`;
+    }[notificationType] || t`Accounts`;
   const showRemoteAccounts =
-    (type === 'favourite+reblog' ||
-      type === 'favourite' ||
-      type === 'reblog' ||
-      type === 'admin.sign_up') &&
+    (notificationType === 'favourite+reblog' ||
+      notificationType === 'favourite' ||
+      notificationType === 'reblog' ||
+      notificationType === 'admin.sign_up') &&
     expandAccounts === 'remote';
   const handleOpenGenericAccounts = () => {
     if (showRemoteAccounts) {
@@ -506,15 +495,15 @@ function Notification({
             value: accs,
           };
         },
-        showReactions: type === 'favourite+reblog',
+        showReactions: notificationType === 'favourite+reblog',
         postID: statusKey(actualStatusID, instance),
       };
     } else {
       states.showGenericAccounts = {
         heading: genericAccountsHeading,
         accounts: _accounts,
-        showReactions: type === 'favourite+reblog',
-        excludeRelationshipAttrs: type === 'follow' ? ['followedBy'] : [],
+        showReactions: notificationType === 'favourite+reblog',
+        excludeRelationshipAttrs: notificationType === 'follow' ? ['followedBy'] : [],
         postID: statusKey(actualStatusID, instance),
       };
     }
@@ -540,42 +529,42 @@ function Notification({
 
   return (
     <div
-      class={`notification notification-${type}`}
+      class={`notification notification-${notificationType}`}
       data-notification-id={_ids || id}
       data-group-key={_groupKeys?.join(' ') || groupKey}
       tabIndex="0"
       onMouseEnter={debugHover}
     >
       <div
-        class={`notification-type notification-${type}`}
+        class={`notification-type notification-${notificationType}`}
         title={formattedCreatedAt}
       >
-        {type === 'favourite+reblog' ? (
+        {notificationType === 'favourite+reblog' ? (
           <>
-            <Icon icon="rocket" size="xl" alt={type} class="reblog-icon" />
-            <Icon icon="heart" size="xl" alt={type} class="favourite-icon" />
+            <Icon icon="rocket" size="xl" alt={notificationType} class="reblog-icon" />
+            <Icon icon="heart" size="xl" alt={notificationType} class="favourite-icon" />
           </>
-        ) : type === 'mention+quote' ? (
+        ) : notificationType === 'mention+quote' ? (
           <>
-            <Icon icon="comment" size="xl" alt={type} class="mention-icon" />
-            <Icon icon="quote" size="xl" alt={type} class="quote-icon" />
+            <Icon icon="comment" size="xl" alt={notificationType} class="mention-icon" />
+            <Icon icon="quote" size="xl" alt={notificationType} class="quote-icon" />
           </>
         ) : (
           <Icon
-            icon={NOTIFICATION_ICONS[type] || 'notification'}
+            icon={NOTIFICATION_ICONS[notificationType] || 'notification'}
             size="xl"
-            alt={type}
+            alt={notificationType}
           />
         )}
       </div>
       <div class="notification-content">
-        {type !== 'mention' && type !== 'quote' && type !== 'mention+quote' && (
+        {notificationType !== 'mention' && notificationType !== 'quote' && notificationType !== 'mention+quote' && (
           <>
             <p>{text}</p>
-            {type === 'follow_request' && (
+            {notificationType === 'follow_request' && (
               <FollowRequestButtons accountID={account.id} />
             )}
-            {type === 'severed_relationships' && (
+            {notificationType === 'severed_relationships' && (
               <div>
                 {SEVERED_RELATIONSHIPS_TEXT[event.type]({
                   from: instance,
@@ -594,7 +583,7 @@ function Notification({
                 .
               </div>
             )}
-            {type === 'moderation_warning' && !!moderation_warning && (
+            {notificationType === 'moderation_warning' && !!moderation_warning && (
               <div>
                 {_(MODERATION_WARNING_TEXT[moderation_warning.action]())}
                 <br />
@@ -609,7 +598,7 @@ function Notification({
                 </a>
               </div>
             )}
-            {type === 'annual_report' && (
+            {notificationType === 'annual_report' && (
               <div>
                 <Link to={`/annual_report/${annualReport?.year}`}>
                   <Trans>View #Wrapstodon</Trans>
@@ -645,7 +634,7 @@ function Notification({
                     alt={`${account.displayName} @${account.acct}`}
                     squircle={account?.bot}
                   />
-                  {type === 'favourite+reblog' && (
+                  {notificationType === 'favourite+reblog' && (
                     <div class="account-sub-icons">
                       {account._types.map((theType: string) => (
                         <Icon
@@ -667,9 +656,9 @@ function Notification({
                 onClick={handleOpenGenericAccounts}
               >
                 +
-                {(type === 'favourite' ||
-                  type === 'reblog' ||
-                  type === 'admin.sign_up') &&
+                {(notificationType === 'favourite' ||
+                  notificationType === 'reblog' ||
+                  notificationType === 'admin.sign_up') &&
                   notificationsCount - _accounts.length}
                 <Icon icon="chevron-down" />
               </button>
@@ -728,7 +717,7 @@ function Notification({
             {_statuses.map((status: any) => (
               <li key={status.id}>
                 <TruncatedLink
-                  class={`status-link status-type-${type}`}
+                  class={`status-link status-type-${notificationType}`}
                   to={
                     instance ? `/${instance}/s/${status.id}` : `/s/${status.id}`
                   }
