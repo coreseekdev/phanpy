@@ -20,6 +20,7 @@ import type {
   MaxError,
   MediaAttachmentProps,
 } from './media-attachment/types';
+import { MediaPreview } from './media-attachment/media-preview';
 import { useDescription } from './media-attachment/use-description';
 import { useMediaValidation } from './media-attachment/use-media-validation';
 
@@ -222,48 +223,30 @@ function MediaAttachment({
     <>
       <div class="media-attachment">
         <div
-          class="media-preview"
           tabIndex="0"
           onClick={() => {
             setShowModal(true);
           }}
         >
-          {suffixType === 'image' ? (
-            <img
-              src={url || undefined}
-              alt=""
-              onLoad={(e) => {
-                if (!checkMaxError) return;
-                const { naturalWidth, naturalHeight } = e.currentTarget;
-                setImageMatrix({
-                  matrix: naturalWidth * naturalHeight,
-                  width: naturalWidth,
-                  height: naturalHeight,
-                });
-              }}
-            />
-          ) : suffixType === 'video' || suffixType === 'gifv' ? (
-            <video
-              src={url ? url + '#t=0.1' : undefined}
-              playsinline
-              muted
-              disablePictureInPicture
-              preload="metadata"
-              onLoadedMetadata={(e) => {
-                if (!checkMaxError) return;
-                const { videoWidth, videoHeight } = e.currentTarget;
-                if (videoWidth && videoHeight) {
-                  setVideoMatrix({
-                    matrix: videoWidth * videoHeight,
-                    width: videoWidth,
-                    height: videoHeight,
-                  });
-                }
-              }}
-            />
-          ) : suffixType === 'audio' ? (
-            <audio src={url || undefined} controls />
-          ) : null}
+          <MediaPreview
+            url={url}
+            suffixType={suffixType}
+            checkMaxError={checkMaxError}
+            onImageLoad={(width, height) => {
+              setImageMatrix({
+                matrix: width * height,
+                width,
+                height,
+              });
+            }}
+            onVideoLoad={(width, height) => {
+              setVideoMatrix({
+                matrix: width * height,
+                width,
+                height,
+              });
+            }}
+          />
         </div>
         {descTextarea}
         <div class="media-aside">
