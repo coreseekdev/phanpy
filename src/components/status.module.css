@@ -2572,54 +2572,6 @@ a.card:is(:hover, :focus):visited {
   animation: bookmarked 1s ease-in-out;
 }
 
-/* STATUS MENU */
-
-.status-menu {
-  .szh-menu__item,
-  .szh-menu__submenu {
-    .icon + span {
-      transition: opacity 1s ease;
-    }
-    &.szh-menu__item--hover .icon + span {
-      opacity: 1;
-    }
-
-    &.checked {
-      &:not(.szh-menu__item--hover) {
-        color: var(--checked-color) !important;
-      }
-
-      .szh-menu__item:not(.szh-menu__item--hover) {
-        color: inherit;
-      }
-
-      .icon + span {
-        opacity: 1;
-      }
-
-      &,
-      & .szh-menu__item {
-        box-shadow:
-          inset 0 -2px 0 var(--checked-color),
-          inset 0 -16px 8px -16px var(--checked-color);
-      }
-      &:has(.szh-menu__item) {
-        box-shadow: unset;
-      }
-    }
-  }
-
-  .menu-reblog.checked {
-    --checked-color: var(--reblog-color);
-  }
-  .menu-favourite.checked {
-    --checked-color: var(--favourite-color);
-  }
-  .menu-bookmark.checked {
-    --checked-color: var(--link-color);
-  }
-}
-
 /* ENHANCED CONTENT */
 
 .status .content pre {
@@ -2640,131 +2592,6 @@ a.card:is(:hover, :focus):visited {
 
 .status .content p code {
   color: var(--green-color);
-}
-
-/* ACTIONS */
-
-.status-actions {
-  display: flex;
-  position: absolute;
-  top: -6px;
-  inset-inline-end: 8px;
-  background-color: var(--bg-color);
-  border-radius: 8px;
-  z-index: 1;
-  border: 1px solid var(--outline-color);
-  box-shadow: 0 2px 6px -3px var(--drop-shadow-color);
-  overflow: clip;
-  opacity: 0;
-  pointer-events: none;
-  transform: translate3d(0, 6px, 0);
-  transform-origin: var(--forward) center;
-  transition:
-    all 0.15s ease-out 0.3s,
-    border-color 0.3s ease-out;
-
-  .timeline.contextual .replies[data-comments-level='4'] & {
-    top: 0;
-  }
-
-  @media (hover: hover) {
-    transition: border-color 0.3s ease-out;
-  }
-
-  button.plain {
-    color: var(--text-insignificant-color);
-    backdrop-filter: none;
-    padding: 10px;
-    border-radius: 8px;
-    outline-offset: -5px;
-    outline: 1px solid transparent;
-
-    &:is(:hover, :focus) {
-      color: var(--text-color);
-      background-color: var(--bg-faded-color);
-      filter: none !important;
-      box-shadow: inset 0 0 0 2px var(--bg-color);
-    }
-
-    &.reblog-button.checked {
-      color: var(--reblog-color);
-      outline-color: var(--reblog-color);
-    }
-
-    &.favourite-button.checked {
-      color: var(--favourite-color);
-      outline-color: var(--favourite-color);
-    }
-
-    &.bookmark-button.checked {
-      color: var(--link-color);
-      outline-color: var(--link-color);
-    }
-  }
-
-  &:hover {
-    border-color: var(--outline-hover-color);
-  }
-
-  .status:focus &,
-  .status:focus-within &,
-  &.open {
-    opacity: 1;
-    pointer-events: auto;
-    transform: translateX(0);
-  }
-  @media (pointer: coarse) {
-    & {
-      border-color: var(--outline-hover-color);
-    }
-  }
-  @media (pointer: fine), (hover: hover) {
-    .status:hover & {
-      opacity: 1;
-      pointer-events: auto;
-      transform: translateX(0);
-    }
-  }
-
-  &.open {
-    button.more-button {
-      color: var(--text-color);
-      background-color: var(--outline-color);
-      box-shadow: inset 0 0 0 2px var(--bg-color);
-    }
-
-    button:not(.more-button) {
-      opacity: 0.3;
-    }
-  }
-}
-.timeline.contextual .descendant .status {
-  --bg-gradient-rotation: -140deg;
-  :dir(rtl) & {
-    --bg-gradient-rotation: 140deg;
-  }
-
-  --bg-gradient: linear-gradient(
-    var(--bg-gradient-rotation),
-    var(--bg-faded-color),
-    transparent 75%
-  );
-
-  &:focus {
-    background-image: var(--bg-gradient);
-  }
-  &.visibility-direct:focus {
-    background-image: var(--bg-gradient), var(--yellow-stripes);
-  }
-
-  @media (pointer: fine), (hover: hover) {
-    &:hover {
-      background-image: var(--bg-gradient);
-    }
-    &.visibility-direct:hover {
-      background-image: var(--bg-gradient), var(--yellow-stripes);
-    }
-  }
 }
 
 /* BADGE */
@@ -3002,12 +2829,6 @@ a.card:is(:hover, :focus):visited {
   text-transform: uppercase;
   font-size: 80%;
   font-weight: 600;
-}
-
-/* MENU OPEN */
-
-.status-menu-open {
-  background-color: var(--link-bg-hover-color) !important;
 }
 
 /* FILTERED */
