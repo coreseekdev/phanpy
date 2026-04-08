@@ -1,29 +1,15 @@
 import { Trans, useLingui } from '@lingui/react/macro';
-import { MenuDivider, MenuItem } from '@szhsin/react-menu';
-import { getBlurHashAverageColor } from 'fast-blurhash';
 import type { MediaAttachment } from 'masto';
-import {
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'preact/hooks';
-import { useHotkeys } from 'react-hotkeys-hook';
+import { useState } from 'preact/hooks';
 
-import { oklch2rgb, rgb2oklch } from '../utils/color-utils';
 import isRTL from '../utils/is-rtl';
-import showToast from '../utils/show-toast';
 import states from '../utils/states';
-import store from '../utils/store';
 
-import Icon from './icon';
-import Link from './link';
 import Media from './media';
-import MenuLink from './menu-link';
-import Menu2 from './menu2';
-
-const { PHANPY_IMG_ALT_API_URL: IMG_ALT_API_URL } = import.meta.env;
+import { MediaModalControls } from './MediaModalControls';
+import { useCarouselNavigation } from './useCarouselNavigation';
+import { useMediaColors } from './useMediaColors';
+import { useMediaGestureHandlers } from './useMediaGestureHandlers';
 
 interface MediaModalProps {
   mediaAttachments: MediaAttachment[];
@@ -43,197 +29,30 @@ function MediaModal({
   onClose = () => {},
 }: MediaModalProps) {
   const { t } = useLingui();
-  const [uiState, setUIState] = useState<string>('default');
-  const carouselRef = useRef<HTMLDivElement>(null);
-
-  const [currentIndex, setCurrentIndex] = useState(index);
-  const carouselFocusItem = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    carouselFocusItem.current?.scrollIntoView();
-  }, []);
-  const prevStatusID = useRef(statusID);
-  useEffect(() => {
-    const scrollLeft = index * carouselRef.current!.clientWidth;
-    const differentStatusID = prevStatusID.current !== statusID;
-    if (differentStatusID) prevStatusID.current = statusID;
-    carouselRef.current!.focus();
-    carouselRef.current!.scrollTo({
-      left: scrollLeft * (isRTL() ? -1 : 1),
-      behavior: differentStatusID ? 'auto' : 'smooth',
-    });
-  }, [index, statusID]);
-
   const [showControls, setShowControls] = useState(true);
 
-  useEffect(() => {
-    const handleSwipe = (e: Event) => {
-      onClose(e, currentIndex, mediaAttachments, carouselRef);
-    };
-    if (carouselRef.current) {
-      carouselRef.current.addEventListener('swiped-down', handleSwipe);
-    }
-    return () => {
-      if (carouselRef.current) {
-        carouselRef.current.removeEventListener('swiped-down', handleSwipe);
-      }
-    };
-  }, [currentIndex, mediaAttachments]);
+  // Carousel navigation logic
+  const {
+    carouselRef,
+    carouselFocusItem,
+    currentIndex,
+    setCurrentIndex,
+    scrollToIndex,
+  } = useCarouselNavigation({ index, statusID });
 
-  useHotkeys(
-    'esc',
-    (e) => {
-      onClose(e, currentIndex, mediaAttachments, carouselRef);
-    },
-    {
-      ignoreEventWhen: (e: KeyboardEvent) => {
-        const hasModal = !!document.querySelector('#modal-container > *');
-        return hasModal || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey;
-      },
-      useKey: true,
-    },
-    [onClose, currentIndex, mediaAttachments],
+  // Color calculation and theme management
+  const { mediaAccentColors, mediaAccentGradients } = useMediaColors(
+    mediaAttachments,
+    currentIndex,
   );
 
-  useEffect(() => {
-    const handleScroll = () => {
-      const { clientWidth, scrollLeft } = carouselRef.current!;
-      const idx = Math.round(Math.abs(scrollLeft) / clientWidth);
-      setCurrentIndex(idx);
-    };
-    if (carouselRef.current) {
-      carouselRef.current.addEventListener('scroll', handleScroll, {
-        passive: true,
-      });
-    }
-    return () => {
-      if (carouselRef.current) {
-        carouselRef.current.removeEventListener('scroll', handleScroll);
-      }
-    };
-  }, []);
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      carouselRef.current?.focus?.();
-    }, 100);
-    return () => clearTimeout(timer);
-  }, []);
-
-  const mediaOkColors = useMemo(() => {
-    return mediaAttachments?.map((media) => {
-      const { blurhash } = media;
-      if (blurhash) {
-        const averageColor = getBlurHashAverageColor(blurhash);
-        return rgb2oklch(averageColor);
-      }
-      return null;
-    });
-  }, [mediaAttachments]);
-  const mediaAccentColors = useMemo(() => {
-    return mediaOkColors?.map((okColor) => {
-      if (okColor) {
-        return {
-          light: oklch2rgb([0.95, 0.01, okColor[2]]),
-          dark: oklch2rgb([0.35, 0.01, okColor[2]]),
-          default: oklch2rgb([0.6, okColor[1], okColor[2]]),
-        };
-      }
-      return null;
-    });
+  // Gesture and event handling
+  useMediaGestureHandlers({
+    carouselRef,
+    currentIndex,
+    mediaAttachments,
+    onClose,
   });
-  const mediaAccentGradients = useMemo(() => {
-    const gap = 5;
-    const range = 100 / mediaAccentColors.length;
-    const colors = mediaAccentColors.map((color, i) => {
-      const start = i * range + gap;
-      const end = (i + 1) * range - gap;
-      if (color?.light && color?.dark) {
-        return {
-          light: `
-                rgb(${color.light?.join(',')}) ${start}%,
-                rgb(${color.light?.join(',')}) ${end}%
-              `,
-          dark: `
-                rgb(${color.dark?.join(',')}) ${start}%,
-                rgb(${color.dark?.join(',')}) ${end}%
-              `,
-        };
-      }
-
-      return {
-        light: `
-              transparent ${start}%,
-              transparent ${end}%
-            `,
-        dark: `
-              transparent ${start}%,
-              transparent ${end}%
-            `,
-      };
-    });
-    const lightGradient = colors.map((color) => color.light).join(', ');
-    const darkGradient = colors.map((color) => color.dark).join(', ');
-    return {
-      light: lightGradient,
-      dark: darkGradient,
-    };
-  }, [mediaAccentColors]);
-
-  const toastRef = useRef<any>(null);
-  useEffect(() => {
-    return () => {
-      toastRef.current?.hideToast?.();
-    };
-  }, []);
-
-  useLayoutEffect(() => {
-    const currentColor = mediaAccentColors[currentIndex];
-    let $meta: HTMLMetaElement | null;
-    let metaColor: string | undefined;
-    if (currentColor) {
-      const theme = store.local.get('theme');
-      if (theme) {
-        const mediaColor = `rgb(${currentColor[theme as 'light' | 'dark' | 'default'].join(',')})`;
-        console.log({ mediaColor });
-        $meta = document.querySelector(
-          `meta[name="theme-color"][data-theme-setting="manual"]`,
-        );
-        if ($meta) {
-          metaColor = $meta.content;
-          $meta.content = mediaColor;
-        }
-        document.documentElement.style.setProperty(
-          '--meta-theme-color',
-          mediaColor,
-        );
-      } else {
-        const colorScheme = window.matchMedia('(prefers-color-scheme: dark)')
-          .matches
-          ? 'dark'
-          : 'light';
-        const mediaColor = `rgb(${currentColor[colorScheme].join(',')})`;
-        console.log({ mediaColor });
-        $meta = document.querySelector(
-          `meta[name="theme-color"][media*="${colorScheme}"]`,
-        );
-        if ($meta) {
-          metaColor = $meta.content;
-          $meta.content = mediaColor;
-        }
-        document.documentElement.style.setProperty(
-          '--meta-theme-color',
-          mediaColor,
-        );
-      }
-    }
-    return () => {
-      // Reset meta color
-      if ($meta && metaColor) {
-        $meta.content = metaColor;
-      }
-      document.documentElement.style.removeProperty('--meta-theme-color');
-    };
-  }, [currentIndex, mediaAccentColors]);
 
   return (
     <div
@@ -294,195 +113,32 @@ function MediaModal({
                 }
               }}
             >
-              {!!media.description && (
-                <button
-                  type="button"
-                  class="media-alt"
-                  hidden={!showControls}
-                  onClick={() => {
-                    states.showMediaAlt = {
-                      alt: media.description!,
-                      lang,
-                    };
-                  }}
-                >
-                  <span class="alt-badge">ALT</span>
-                  <span class="media-alt-desc" lang={lang} dir="auto">
-                    {media.description}
-                  </span>
-                </button>
-              )}
               <Media media={media} showOriginal lang={lang} />
             </div>
           );
         })}
       </div>
-      <div class="carousel-top-controls" hidden={!showControls}>
-        <span>
-          <button
-            type="button"
-            class="carousel-button"
-            onClick={(e) =>
-              onClose(e, currentIndex, mediaAttachments, carouselRef)
-            }
-          >
-            <Icon icon="x" alt={t`Close`} />
-          </button>
-        </span>
-        {mediaAttachments?.length > 1 ? (
-          <span class="carousel-dots">
-            {mediaAttachments?.map((media, i) => (
-              <button
-                key={media.id}
-                type="button"
-                disabled={i === currentIndex}
-                class={`carousel-dot ${i === currentIndex ? 'active' : ''}`}
-                onClick={(e: MouseEvent) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  const left =
-                    carouselRef.current!.clientWidth * i * (isRTL() ? -1 : 1);
-                  carouselRef.current!.focus();
-                  carouselRef.current!.scrollTo({ left, behavior: 'smooth' });
-                }}
-              >
-                <Icon icon="round" size="s" alt="⸱" />
-              </button>
-            ))}
-          </span>
-        ) : (
-          <span />
-        )}
-        <span>
-          <Menu2
-            overflow="auto"
-            align="end"
-            position="anchor"
-            gap={4}
-            menuClassName="glass-menu"
-            menuButton={
-              <button type="button" class="carousel-button">
-                <Icon icon="more2" alt={t`More`} />
-              </button>
-            }
-          >
-            <MenuLink
-              href={
-                mediaAttachments[currentIndex]?.remoteUrl ||
-                mediaAttachments[currentIndex]?.url
-              }
-              class="carousel-button"
-              target="_blank"
-              title={t`Open original media in new window`}
-            >
-              <Icon icon="popout" />
-              <span>
-                <Trans>Open original media</Trans>
-              </span>
-            </MenuLink>
-            {import.meta.env.DEV && // Only dev for now
-              !!states.settings.mediaAltGenerator &&
-              !!IMG_ALT_API_URL &&
-              !!mediaAttachments[currentIndex]?.url &&
-              !mediaAttachments[currentIndex]?.description &&
-              mediaAttachments[currentIndex]?.type === 'image' && (
-                <>
-                  <MenuDivider />
-                  <MenuItem
-                    disabled={uiState === 'loading'}
-                    onClick={() => {
-                      setUIState('loading');
-                      toastRef.current = showToast({
-                        text: t`Attempting to describe image. Please wait…`,
-                        duration: -1,
-                      });
-                      (async function () {
-                        try {
-                          const response = await fetch(
-                            `${IMG_ALT_API_URL}?image=${encodeURIComponent(
-                              mediaAttachments[currentIndex]?.url!,
-                            )}`,
-                          ).then((r) => r.json());
-                          states.showMediaAlt = {
-                            alt: response.description,
-                          };
-                        } catch (e) {
-                          console.error(e);
-                          showToast(t`Failed to describe image`);
-                        } finally {
-                          setUIState('default');
-                          toastRef.current?.hideToast?.();
-                        }
-                      })();
-                    }}
-                  >
-                    <Icon icon="sparkles2" />
-                    <span>
-                      <Trans>Describe image…</Trans>
-                    </span>
-                  </MenuItem>
-                </>
-              )}
-          </Menu2>{' '}
-          {!!statusID && (
-            <Link
-              to={`${instance ? `/${instance}` : ''}/s/${statusID}${
-                window.matchMedia('(min-width: calc(40em + 350px))').matches
-                  ? `?media=${currentIndex + 1}`
-                  : ''
-              }`}
-              class="button carousel-button media-post-link"
-            >
-              <span class="button-label">
-                <Trans>View post</Trans>{' '}
-              </span>
-              &raquo;
-            </Link>
-          )}
-        </span>
-      </div>
-      {mediaAttachments?.length > 1 && (
-        <div class="carousel-controls" hidden={!showControls}>
-          <button
-            type="button"
-            class="carousel-button"
-            hidden={currentIndex === 0}
-            onClick={(e: MouseEvent) => {
-              e.preventDefault();
-              e.stopPropagation();
-              carouselRef.current!.focus();
-              carouselRef.current!.scrollTo({
-                left:
-                  carouselRef.current!.clientWidth *
-                  (currentIndex - 1) *
-                  (isRTL() ? -1 : 1),
-                behavior: 'smooth',
-              });
-            }}
-          >
-            <Icon icon="arrow-left" alt={t`Previous`} />
-          </button>
-          <button
-            type="button"
-            class="carousel-button"
-            hidden={currentIndex === mediaAttachments.length - 1}
-            onClick={(e: MouseEvent) => {
-              e.preventDefault();
-              e.stopPropagation();
-              carouselRef.current!.focus();
-              carouselRef.current!.scrollTo({
-                left:
-                  carouselRef.current!.clientWidth *
-                  (currentIndex + 1) *
-                  (isRTL() ? -1 : 1),
-                behavior: 'smooth',
-              });
-            }}
-          >
-            <Icon icon="arrow-right" alt={t`Next`} />
-          </button>
-        </div>
-      )}
+      <MediaModalControls
+        showControls={showControls}
+        currentIndex={currentIndex}
+        mediaAttachments={mediaAttachments}
+        carouselRef={carouselRef}
+        statusID={statusID}
+        instance={instance}
+        lang={lang}
+        onClose={onClose}
+        onDotClick={scrollToIndex}
+        onPrevClick={(e: MouseEvent) => {
+          e.preventDefault();
+          e.stopPropagation();
+          scrollToIndex(currentIndex - 1);
+        }}
+        onNextClick={(e: MouseEvent) => {
+          e.preventDefault();
+          e.stopPropagation();
+          scrollToIndex(currentIndex + 1);
+        }}
+      />
     </div>
   );
 }
