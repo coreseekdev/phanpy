@@ -2,9 +2,7 @@ import { Trans, useLingui } from '@lingui/react/macro';
 import { MenuItem } from '@szhsin/react-menu';
 import type { JSX } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { useDebouncedCallback } from 'use-debounce';
 
-import extractImageDescription from '../utils/extract-image-desc';
 import localeCode2Text from '../utils/localeCode2Text';
 import prettyBytes from '../utils/pretty-bytes';
 import { scaleDimension } from '../utils/media-utils';
@@ -22,6 +20,7 @@ import type {
   MaxError,
   MediaAttachmentProps,
 } from './media-attachment/types';
+import { useDescription } from './media-attachment/use-description';
 import { useMediaValidation } from './media-attachment/use-media-validation';
 
 const { PHANPY_IMG_ALT_API_URL: IMG_ALT_API_URL } = import.meta.env;
@@ -81,46 +80,11 @@ function MediaAttachment({
     videoMatrixLimit,
   } = useMediaValidation(attachment, configuration);
 
-  const [description, setDescription] = useState(attachment.description);
-
-  // Extract description from images that's not uploaded yet
-  useEffect(() => {
-    const hasFileData = fileData || file;
-    if (
-      !hasFileData ||
-      !type.startsWith('image/') ||
-      id ||
-      attachment.description
-    ) {
-      return;
-    }
-
-    let cancelled = false;
-
-    (async () => {
-      setUIState('loading');
-      try {
-        // Reconstruct File from fileData, or fall back to legacy file object
-        const fileObj = fileData
-          ? new File([fileData], fileName || 'upload', { type })
-          : file!;
-        const extractedDescription = await extractImageDescription(fileObj);
-        if (!cancelled && extractedDescription) {
-          setDescription(extractedDescription);
-        }
-      } catch (error) {
-        console.debug('Failed to extract image metadata:', error);
-      } finally {
-        if (!cancelled) {
-          setUIState('default');
-        }
-      }
-    })();
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const { description, setDescription } = useDescription({
+    attachment,
+    onDescriptionChange,
+    setUIState,
+  });
 
   let [suffixType, subtype] = type.split('/');
   // If type is not supported, try to find a supported type with the same subtype
@@ -137,14 +101,6 @@ function MediaAttachment({
   if (subtype && !suffixTypes.has(suffixType) && subTypeMap[subtype]) {
     suffixType = subTypeMap[subtype];
   }
-
-  const debouncedOnDescriptionChange = useDebouncedCallback(
-    onDescriptionChange,
-    250,
-  );
-  useEffect(() => {
-    debouncedOnDescriptionChange(description);
-  }, [description, debouncedOnDescriptionChange]);
 
   const [showModal, setShowModal] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
