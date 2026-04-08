@@ -15,6 +15,7 @@ import store from '../utils/store';
 
 import CustomEmojiButton from './custom-emoji-button';
 import type { CustomEmojiData } from './custom-emoji-button';
+import CustomEmojisList from './custom-emojis-list';
 import Icon from './icon';
 import Loader from './loader';
 
@@ -22,39 +23,6 @@ const CUSTOM_EMOJIS_COUNT = 100;
 const EMOJI_SIZE_MIN = 1;
 const EMOJI_SIZE_MAX = 2;
 const EMOJI_SIZE_STEP = 0.5;
-
-interface CustomEmojisListProps {
-  emojis: CustomEmojiData[];
-  onSelect: (shortcode: string) => void;
-}
-
-const CustomEmojisList = memo(({ emojis, onSelect }: CustomEmojisListProps) => {
-  const { i18n } = useLingui();
-  const [max, setMax] = useState(CUSTOM_EMOJIS_COUNT);
-  const showMore = emojis.length > max;
-  return (
-    <section>
-      {emojis.slice(0, max).map((emoji) => (
-        <CustomEmojiButton
-          key={emoji.shortcode}
-          emoji={emoji}
-          onClick={() => {
-            onSelect(`:${emoji.shortcode}:`);
-          }}
-        />
-      ))}
-      {showMore && (
-        <button
-          type="button"
-          class="plain small"
-          onClick={() => setMax(max + CUSTOM_EMOJIS_COUNT)}
-        >
-          <Trans>{i18n.number(emojis.length - max)} more...</Trans>
-        </button>
-      )}
-    </section>
-  );
-});
 
 const CUSTOM_EMOJI_SIZE = 'composer-customEmojiSize';
 
