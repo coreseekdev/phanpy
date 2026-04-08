@@ -4,7 +4,6 @@ import type { Status } from 'masto';
 import { msg } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { MenuDivider, MenuItem } from '@szhsin/react-menu';
-import { deepEqual } from 'fast-equals';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { useHotkeys } from 'react-hotkeys-hook';
 import { uid } from 'uid/single';
@@ -12,7 +11,6 @@ import { useSnapshot } from 'valtio';
 
 import supportedLanguages from '../data/status-supported-languages';
 import { api, getPreferences } from '../utils/api';
-import db from '../utils/db';
 import { getDtfLocale } from '../utils/dtf-locale';
 import haptics from '../utils/haptics';
 import localeMatch from '../utils/locale-match';
@@ -27,14 +25,12 @@ import store from '../utils/store';
 import {
   getAPIVersions,
   getCurrentAccount,
-  getCurrentAccountNS,
   getCurrentInstanceConfiguration,
 } from '../utils/store-utils';
 import stringLength from '../utils/string-length';
 import supports from '../utils/supports';
 import urlRegexObj from '../utils/url-regex';
 import useCloseWatcher from '../utils/useCloseWatcher';
-import useInterval from '../utils/useInterval';
 import useThrottledResizeObserver from '../utils/useThrottledResizeObserver';
 import visibilityIconsMap from '../utils/visibility-icons-map';
 import visibilityText from '../utils/visibility-text';
@@ -66,6 +62,8 @@ import TextExpander from './text-expander';
 
 import { useComposeFormSubmit } from '../hooks/use-compose-form-submit';
 import { useComposeMedia } from '../hooks/use-compose-media';
+import { useComposeDraft } from '../hooks/use-compose-draft';
+import { useComposeQuote } from '../hooks/use-compose-quote';
 
 const supportedLanguagesMap = supportedLanguages.reduce((acc, l) => {
   const [code, common, native] = l;
@@ -219,9 +217,18 @@ function Compose({
   const prevLanguage = useRef(language);
   const [poll, setPoll] = useState(null);
   const [scheduledAt, setScheduledAt] = useState(null);
-  const [quoteSuggestion, setQuoteSuggestion] = useState(null);
-  const [localQuoteStatus, setLocalQuoteStatus] = useState(quoteStatus);
-  const [quoteCleared, setQuoteCleared] = useState(false);
+
+  const {
+    quoteSuggestion,
+    localQuoteStatus,
+    quoteCleared,
+    currentQuoteStatus,
+    setQuoteSuggestion,
+    setLocalQuoteStatus,
+    setQuoteCleared,
+  } = useComposeQuote({
+    quoteStatus,
+  });
 
   const {
     mediaAttachments,
@@ -247,10 +254,6 @@ function Compose({
 
   const prefs = getPreferences();
 
-  const currentQuoteStatus = quoteCleared
-    ? null
-    : localQuoteStatus || quoteStatus;
-
   const { onSubmit } = useComposeFormSubmit({
     visibility,
     sensitive,
@@ -268,6 +271,24 @@ function Compose({
     configuration,
     onClose,
     setUIState,
+  });
+
+  const { saveDraft } = useComposeDraft({
+    UID,
+    replyToStatus,
+    editStatus,
+    currentQuoteStatus,
+    textareaRef,
+    spoilerTextRef,
+    visibility,
+    language,
+    sensitive,
+    sensitiveMedia,
+    poll,
+    mediaAttachments,
+    scheduledAt,
+    quoteApprovalPolicy,
+    canClose,
   });
 
   const oninputTextarea = () => {
@@ -708,85 +729,6 @@ function Compose({
     }
   }, []);
 
-  const prevBackgroundDraft = useRef({});
-  const draftKey = () => {
-    const ns = getCurrentAccountNS();
-    return `${ns}#${UID.current}`;
-  };
-  const saveUnsavedDraft = () => {
-    // Not enabling this for editing status
-    // I don't think this warrant a draft mode for a status that's already posted
-    // Maybe it could be a big edit change but it should be rare
-    if (editStatus) return;
-    if (states.composerState.minimized) return;
-    const key = draftKey();
-    const backgroundDraft = {
-      key,
-      replyTo: replyToStatus
-        ? {
-            /* Smaller payload of replyToStatus. Reasons:
-              - No point storing whole thing
-              - Could have media attachments
-              - Could be deleted/edited later
-            */
-            id: replyToStatus.id,
-            account: {
-              id: replyToStatus.account.id,
-              username: replyToStatus.account.username,
-              acct: replyToStatus.account.acct,
-            },
-          }
-        : null,
-      draftStatus: {
-        uid: UID.current,
-        status: textareaRef.current.value,
-        spoilerText: spoilerTextRef.current.value,
-        visibility,
-        language,
-        sensitive,
-        sensitiveMedia,
-        poll,
-        mediaAttachments,
-        scheduledAt,
-        quoteApprovalPolicy,
-      },
-      quote: currentQuoteStatus?.id
-        ? {
-            // Smaller payload, same reason as replyTo
-            id: currentQuoteStatus.id,
-          }
-        : null,
-    };
-    if (
-      !deepEqual(backgroundDraft, prevBackgroundDraft.current) &&
-      !canClose()
-    ) {
-      console.debug('not equal', backgroundDraft, prevBackgroundDraft.current);
-      db.drafts
-        .set(key, {
-          ...backgroundDraft,
-          state: 'unsaved',
-          updatedAt: Date.now(),
-        })
-        .then(() => {
-          console.debug('DRAFT saved', key, backgroundDraft);
-        })
-        .catch((e) => {
-          console.error('DRAFT failed', key, e);
-        });
-      prevBackgroundDraft.current = structuredClone(backgroundDraft);
-    }
-  };
-  useInterval(saveUnsavedDraft, 5000); // background save every 5s
-  useEffect(() => {
-    saveUnsavedDraft();
-    // If unmounted, means user discarded the draft
-    // Also means pop-out 🙈, but it's okay because the pop-out will persist the ID and re-create the draft
-    return () => {
-      db.drafts.del(draftKey());
-    };
-  }, []);
-
   useEffect(() => {
     const handleItems = (e) => {
       // Ignore drops when a sheet is open
@@ -876,7 +818,7 @@ function Compose({
   );
 
   const onMinimize = () => {
-    saveUnsavedDraft();
+    saveDraft();
     states.composerState.minimized = true;
   };
 
