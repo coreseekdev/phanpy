@@ -7,6 +7,7 @@ import { useDebouncedCallback } from 'use-debounce';
 import extractImageDescription from '../utils/extract-image-desc';
 import localeCode2Text from '../utils/localeCode2Text';
 import prettyBytes from '../utils/pretty-bytes';
+import { scaleDimension } from '../utils/media-utils';
 import showToast from '../utils/show-toast';
 import states from '../utils/states';
 import { getCurrentInstanceConfiguration } from '../utils/store-utils';
@@ -17,16 +18,6 @@ import Menu2 from './menu2';
 import Modal from './modal';
 
 const { PHANPY_IMG_ALT_API_URL: IMG_ALT_API_URL } = import.meta.env;
-
-function scaleDimension(matrix: number, matrixLimit: number, width: number, height: number) {
-  // matrix = number of pixels
-  // matrixLimit = max number of pixels
-  // Calculate new width and height, downsize to within the limit, preserve aspect ratio, no decimals
-  const scalingFactor = Math.sqrt(matrixLimit / matrix);
-  const newWidth = Math.floor(width * scalingFactor);
-  const newHeight = Math.floor(height * scalingFactor);
-  return { newWidth, newHeight };
-}
 
 interface AttachmentData {
   type: string;

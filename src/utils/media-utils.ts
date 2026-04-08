@@ -38,3 +38,23 @@ export function getSafeViewTransitionName(inputString: string) {
 
   return safeName;
 }
+
+/**
+ * Scale dimensions to fit within a matrix limit while preserving aspect ratio
+ * @param matrix - Current number of pixels (width × height)
+ * @param matrixLimit - Maximum number of pixels allowed
+ * @param width - Current width
+ * @param height - Current height
+ * @returns Object with newWidth and newHeight (floored integers)
+ */
+export function scaleDimension(
+  matrix: number,
+  matrixLimit: number,
+  width: number,
+  height: number,
+): { newWidth: number; newHeight: number } {
+  const scalingFactor = Math.sqrt(matrixLimit / matrix);
+  const newWidth = Math.floor(width * scalingFactor);
+  const newHeight = Math.floor(height * scalingFactor);
+  return { newWidth, newHeight };
+}
