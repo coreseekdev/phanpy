@@ -8,7 +8,7 @@ import {
   useRef,
   useState,
 } from 'preact/hooks';
-import { useDebouncedCallback, useThrottledCallback } from 'use-debounce';
+import { useThrottledCallback } from 'use-debounce';
 
 import { api } from '../utils/api';
 import FilterContext from '../utils/filter-context';
@@ -37,6 +37,7 @@ import {
 } from './timeline-hooks';
 import { useTimelineCache } from './use-timeline-cache';
 import { useTimelineHydration } from './use-timeline-hydration';
+import { useTimelineItems } from './use-timeline-items';
 import { useTimelineScrollAnchor } from './use-timeline-scroll-anchor';
 
 // Batch size (Mastodon API limit is around 20-40)
@@ -89,7 +90,6 @@ function Timeline2({
   const { t } = useLingui();
   const { masto } = api({ instance });
 
-  const loadStateRef = useRef();
   const [uiState, setUIState] = useState('start');
   const [showNewer, setShowNewer] = useState(false);
   const [showOlder, setShowOlder] = useState(true);
@@ -137,110 +137,17 @@ function Timeline2({
     scrollableRef,
   });
 
-  useEffect(() => {
-    hydrateCache();
-  }, []);
-
-  usePageVisibility(
-    (visible) => {
-      if (visible) hydrateCache();
-    },
-    [hydrateCache],
-  );
-
-  const scrollAnchorRef = useRef(cachedData?.scrollAnchor || null);
-
-  console.debug('RENDER Timeline2', id, refresh);
-  __BENCHMARK.start(`timeline-${id}-load`);
-
-  const minID = useRef(cachedData.current?.minID || null);
-  const maxID = useRef(cachedData.current?.maxID || null);
-
-  const loadItems = useDebouncedCallback(
-    (params = {}) => {
-      console.log('🔍 loadItems', { params });
-      const { max_id, min_id } = params;
-      const loadState =
-        !max_id && !min_id ? 'start' : max_id ? 'next' : min_id ? 'prev' : null;
-      loadStateRef.current = loadState;
-      setUIState('loading');
-      (async () => {
-        try {
-          let result = await fetchItems(params);
-
-          const { max_id, min_id } = params;
-          let { value, originalValue, done } = result;
-          const hasOlder = !done;
-          const minIDValue = originalValue[0]?.id;
-          const maxIDValue = originalValue[originalValue.length - 1]?.id;
-          console.log('🔍 loadItems result', result);
-
-          if (value?.length) {
-            if (shouldDedupeBoosts) {
-              value = dedupeBoosts(value, instance);
-            }
-            value = filterHiddenStatuses(value, filterContext);
-            value = groupContext(value, instance);
-
-            if (loadState === 'start') {
-              minID.current = minIDValue;
-              maxID.current = maxIDValue;
-              setItems(value);
-              setShowOlder(hasOlder);
-              setShowNewer(false);
-            } else if (loadState === 'next') {
-              maxID.current = maxIDValue;
-              scrollableRef.current.classList.add(styles['scrolling-next']);
-              setItems((prevItems) => {
-                const anchor = saveScrollAnchor({ items: prevItems, direction: 'next' });
-                if (anchor) scrollAnchorRef.current = anchor;
-                const newItems = [...prevItems, ...value].slice(
-                  -TIMELINE_LIMIT,
-                );
-                minID.current = [newItems[0].id].flat()[0];
-                return newItems;
-              });
-              setShowOlder(hasOlder);
-              setShowNewer(true);
-            } else if (loadState === 'prev') {
-              minID.current = minIDValue;
-              scrollableRef.current.classList.add(styles['scrolling-prev']);
-              setItems((prevItems) => {
-                const anchor = saveScrollAnchor({ items: prevItems, direction: 'prev' });
-                if (anchor) scrollAnchorRef.current = anchor;
-                const newItems = [...value, ...prevItems].slice(
-                  0,
-                  TIMELINE_LIMIT,
-                );
-                maxID.current = [newItems.at(-1).id].flat().at(-1);
-                return newItems;
-              });
-              setShowOlder(true);
-              // If prevItems > batch size, show newer
-              setShowNewer(originalValue.length >= BATCH_SIZE);
-            }
-          } else {
-            // No items
-            if (max_id) {
-              setShowOlder(false);
-            }
-            if (min_id) {
-              setShowNewer(false);
-            }
-          }
-          setUIState('default');
-          __BENCHMARK.end(`timeline-${id}-load`);
-        } catch (e) {
-          console.error(e);
-          setUIState('error');
-        } finally {
-          loadItems.cancel();
-        }
-      })();
-    },
-    300,
-    { leading: true },
-  );
+  const { loadItems, loadStateRef } = useTimelineItems({
+    id,
+    instance,
+    fetchItems,
+    shouldDedupeBoosts,
+    filterContext,
+    timelineLimit: TIMELINE_LIMIT,
+    onLoadingStart: () => setUIState('loading'),
+    onLoadingEnd: () => setUIState('default'),
+    onError: () => setUIState('error'),
+  });
 
   const jRef = useJHotkeys(scrollableRef);
   const kRef = useKHotkeys(scrollableRef);
@@ -298,13 +205,19 @@ function Timeline2({
       firstLoad.current = false;
       // If not restored from cache, load fresh items
       if (!hasCachedData) {
-        loadItems();
+        loadItems({}, {
+          setItems,
+          minID,
+          maxID,
+          setShowNewer,
+          setShowOlder,
+        });
       } else {
         // If from cache, check for updates
         checkUpdates();
       }
     }
-  }, [loadItems, hasCachedData]);
+  }, [loadItems, hasCachedData, setItems, minID, maxID, setShowNewer, setShowOlder]);
 
   // useEffect(() => {
   //   if (firstLoad.current) return;
@@ -429,7 +342,13 @@ function Timeline2({
             }}
             onDblClick={(e) => {
               if (!e.target.closest('a, button')) {
-                loadItems();
+                loadItems({}, {
+                  setItems,
+                  minID,
+                  maxID,
+                  setShowNewer,
+                  setShowOlder,
+                });
               }
             }}
             // class={uiState === 'loading' ? 'loading' : ''}
@@ -468,7 +387,13 @@ function Timeline2({
                     class={`plain4 ${uiState === 'loading' && loadStateRef.current === 'start' ? 'block' : ''}`}
                     onClick={() => {
                       // Load from top (latest)
-                      loadItems();
+                      loadItems({}, {
+                        setItems,
+                        minID,
+                        maxID,
+                        setShowNewer,
+                        setShowOlder,
+                      });
                     }}
                     disabled={uiState === 'loading'}
                   >
@@ -484,7 +409,13 @@ function Timeline2({
                     data-pagination-trigger="prev"
                     class={`plain4 ${uiState === 'loading' && loadStateRef.current === 'start' ? '' : 'block'}`}
                     onClick={() => {
-                      loadItems({ min_id: minID.current });
+                      loadItems({ min_id: minID.current }, {
+                        setItems,
+                        minID,
+                        maxID,
+                        setShowNewer,
+                        setShowOlder,
+                      });
                     }}
                     disabled={uiState === 'loading'}
                   >
@@ -527,7 +458,13 @@ function Timeline2({
                     class="plain4 block"
                     data-pagination-trigger="next"
                     onClick={() => {
-                      loadItems({ max_id: maxID.current });
+                      loadItems({ max_id: maxID.current }, {
+                        setItems,
+                        minID,
+                        maxID,
+                        setShowNewer,
+                        setShowOlder,
+                      });
                     }}
                     disabled={uiState === 'loading'}
                   >
@@ -561,7 +498,13 @@ function Timeline2({
               {errorText}
               <br />
               <br />
-              <button type="button" onClick={() => loadItems()}>
+              <button type="button" onClick={() => loadItems({}, {
+                setItems,
+                minID,
+                maxID,
+                setShowNewer,
+                setShowOlder,
+              })}>
                 <Trans>Try again</Trans>
               </button>
             </p>
