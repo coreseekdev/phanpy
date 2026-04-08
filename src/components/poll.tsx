@@ -1,15 +1,11 @@
-import { i18n } from '@lingui/core';
-import { plural } from '@lingui/core/macro';
 import { Plural, Trans, useLingui } from '@lingui/react/macro';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useState } from 'preact/hooks';
 
 import haptics from '../utils/haptics';
-import shortenNumber from '../utils/shorten-number';
 import useTruncated from '../utils/useTruncated';
 
 import EmojiText from './emoji-text';
-import Icon from './icon';
-import RelativeTime from './relative-time';
+import PollMeta from './poll-meta';
 import PollResults from './poll-results';
 import { usePollOptions } from './usePollOptions';
 import { usePollVoting } from './usePollVoting';
@@ -33,7 +29,6 @@ export default function Poll({
   votePoll = () => Promise.resolve(),
 }: PollProps) {
   const { t } = useLingui();
-  const [uiState, setUIState] = useState<string>('default');
   const {
     expired,
     expiresAt,
@@ -69,8 +64,8 @@ export default function Poll({
   const {
     selectedOptions,
     voteOptionsSelectionCount,
-    uiState,
-    setUIState,
+    uiState: votingState,
+    setUIState: setVotingState,
     handleVote,
     handleOptionChange,
   } = usePollVoting({
@@ -89,7 +84,7 @@ export default function Poll({
       lang={lang}
       dir="auto"
       class={`poll ${readOnly ? 'read-only' : ''} ${
-        uiState === 'loading' ? 'loading' : ''
+        votingState === 'loading' ? 'loading' : ''
       }`}
     >
       {resultsView ? (
@@ -173,122 +168,28 @@ export default function Poll({
           </div>
         </form>
       )}
-      <p class="poll-meta">
-        <span class="spacer">
-          {(expired || voted) && showPollInfo && (
-            <>
-              <span class="ib">
-                <Plural
-                  value={options.length}
-                  one={`# choice`}
-                  other={`# choices`}
-                />
-              </span>{' '}
-              &bull;{' '}
-            </>
-          )}
-          <span class="ib">
-            <Plural
-              value={votesCount}
-              one={
-                <Trans>
-                  <span title={votesCount}>{shortenNumber(votesCount)}</span>{' '}
-                  vote
-                </Trans>
-              }
-              other={
-                <Trans>
-                  <span title={votesCount}>{shortenNumber(votesCount)}</span>{' '}
-                  votes
-                </Trans>
-              }
-            />
-          </span>
-          {!!votersCount && votersCount !== votesCount && (
-            <>
-              {' '}
-              &bull;{' '}
-              <span class="ib">
-                <Plural
-                  value={votersCount}
-                  one={
-                    <Trans>
-                      <span title={votersCount}>
-                        {shortenNumber(votersCount)}
-                      </span>{' '}
-                      voter
-                    </Trans>
-                  }
-                  other={
-                    <Trans>
-                      <span title={votersCount}>
-                        {shortenNumber(votersCount)}
-                      </span>{' '}
-                      voters
-                    </Trans>
-                  }
-                />
-              </span>
-            </>
-          )}{' '}
-          &bull;{' '}
-          {expired ? (
-            !!expiresAtDate ? (
-              <span class="ib">
-                <Trans>
-                  Ended <RelativeTime datetime={expiresAtDate} />
-                </Trans>
-              </span>
-            ) : (
-              t`Ended`
-            )
-          ) : !!expiresAtDate ? (
-            <span class="ib">
-              <Trans>
-                Ending <RelativeTime datetime={expiresAtDate} />
-              </Trans>
-            </span>
-          ) : (
-            t`Ending`
-          )}
-        </span>
-        {!voted && !expired && !readOnly && optionsHaveVoteCounts && (
-          <button
-            type="button"
-            class="plain small poll-results-button"
-            disabled={uiState === 'loading'}
-            onClick={(e: Event) => {
-              e.preventDefault();
-              setShowResults(!showResults);
-            }}
-            title={showResults ? t`Hide results` : t`Show results`}
-          >
-            <Icon
-              icon={showResults ? 'eye-open' : 'eye-close'}
-              alt={showResults ? t`Hide results` : t`Show results`}
-            />{' '}
-          </button>
-        )}
-        {!expired && !readOnly && (
-          <button
-            type="button"
-            class="plain small"
-            disabled={uiState === 'loading'}
-            onClick={(e: Event) => {
-              e.preventDefault();
-              setUIState('loading');
-
-              (async () => {
-                await refresh();
-                setUIState('default');
-              })();
-            }}
-            title={t`Refresh`}
-          >
-            <Icon icon="refresh" alt={t`Refresh`} />
-          </button>
-        )}
-      </p>
+      <PollMeta
+        votesCount={votesCount}
+        votersCount={votersCount}
+        options={options}
+        expired={expired}
+        expiresAtDate={expiresAtDate}
+        voted={voted}
+        readOnly={readOnly}
+        optionsHaveVoteCounts={optionsHaveVoteCounts}
+        showResults={showResults}
+        showPollInfo={showPollInfo}
+        uiState={uiState}
+        onToggleResults={() => setShowResults(!showResults)}
+        onRefresh={async () => {
+          setUIState('loading');
+          try {
+            await refresh();
+          } finally {
+            setUIState('default');
+          }
+        }}
+      />
     </div>
   );
 }
