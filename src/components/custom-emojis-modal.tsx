@@ -19,6 +19,7 @@ import CustomEmojisList from './custom-emojis-list';
 import EmojiSizeControls from './emoji-size-controls';
 import Icon from './icon';
 import Loader from './loader';
+import useEmojiCategories from './use-emoji-categories';
 import useRecentlyUsedEmojis from './use-recently-used-emojis';
 import useEmojiSearch from './use-emoji-search';
 
@@ -90,30 +91,11 @@ function CustomEmojisModal({
     [handleEmojiSelect, onSelect, onClose],
   );
 
-  const customEmojisCatList = useMemo(() => {
-    // Group emojis by category
-    const emojisCat: Record<string, CustomEmojiData[]> = {
-      '--recent--': recentlyUsedCustomEmojis.filter((emoji: CustomEmojiData) =>
-        customEmojis.find((e) => e.shortcode === emoji.shortcode),
-      ),
-    };
-    const othersCat: CustomEmojiData[] = [];
-    customEmojis.forEach((emoji) => {
-      customEmojisList.current?.push?.(emoji as never);
-      if (!emoji.category) {
-        othersCat.push(emoji);
-        return;
-      }
-      if (!emojisCat[emoji.category]) {
-        emojisCat[emoji.category] = [];
-      }
-      emojisCat[emoji.category].push(emoji);
-    });
-    if (othersCat.length) {
-      emojisCat['--others--'] = othersCat;
-    }
-    return emojisCat;
-  }, [customEmojis, recentlyUsedCustomEmojis]);
+  const { customEmojisCatList } = useEmojiCategories({
+    customEmojis,
+    recentlyUsedCustomEmojis,
+    customEmojisListRef: customEmojisList,
+  });
 
   const inputRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
