@@ -19,6 +19,7 @@ import { SEVERED_RELATIONSHIPS_TEXT, MODERATION_WARNING_TEXT } from './notificat
 import { analyzeNotificationTypes, determinePollType, calculateNotificationCount, checkIsFiltered } from './notification/notification-utils';
 import { NotificationAvatars, SampleNotificationAvatars } from './notification/notification-avatars';
 import { NotificationStatuses, NotificationStatus } from './notification/notification-statuses';
+import { NotificationIcon } from './notification/notification-icon';
 
 const AVATARS_LIMIT = 30;
 
@@ -175,26 +176,10 @@ function Notification({
       onMouseEnter={debugHover}
     >
       <div
-        class={`notification-type notification-${type}`}
+        className={`notification-type notification-${type}`}
         title={formattedCreatedAt}
       >
-        {type === 'favourite+reblog' ? (
-          <>
-            <Icon icon="rocket" size="xl" alt={type} class="reblog-icon" />
-            <Icon icon="heart" size="xl" alt={type} class="favourite-icon" />
-          </>
-        ) : type === 'mention+quote' ? (
-          <>
-            <Icon icon="comment" size="xl" alt={type} class="mention-icon" />
-            <Icon icon="quote" size="xl" alt={type} class="quote-icon" />
-          </>
-        ) : (
-          <Icon
-            icon={NOTIFICATION_ICONS[type] || 'notification'}
-            size="xl"
-            alt={type}
-          />
-        )}
+        <NotificationIcon type={type} />
       </div>
       <div class="notification-content">
         {type !== 'mention' && type !== 'quote' && type !== 'mention+quote' && (
