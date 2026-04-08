@@ -1,0 +1,44 @@
+.container {
+  flex-grow: 1;
+  min-width: 0;
+}
+
+.meta {
+  display: flex;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.metaName {
+  mask-image: linear-gradient(var(--to-backward), transparent, black 16px);
+  flex-grow: 1;
+}
+
+.metaName .name-text b {
+  opacity: 0.75;
+}
+
+.time {
+  color: var(--text-insignificant-color);
+  text-align: end;
+  text-decoration: none;
+  flex-shrink: 0;
+  margin-inline-start: 4px;
+  white-space: nowrap;
+}
+
+.time .more {
+  margin-inline-start: 4px;
+  transition: transform 0.2s ease-out;
+}
+
+.time:hover .more {
+  transform: scale(1.2);
+  color: var(--link-color);
+}
+
+.time:active,
+.time.is-open {
+  text-decoration: none;
+  opacity: 1;
+}

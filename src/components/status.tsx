@@ -82,6 +82,7 @@ import FilteredStatus from './filtered-status';
 import { QuoteStatus, QuoteStatuses } from './quote-status';
 import StatusContent from './status-content';
 import { StatusActions } from './status-actions';
+import { StatusHeader } from './status-header';
 import { useStatusMenu } from './status-menu';
 import {
   memFetchAccount,
@@ -1469,7 +1470,6 @@ function Status({
           <a
             href={accountURL}
             tabindex="-1"
-            // target="_blank"
             title={`@${acct}`}
             onClick={(e) => {
               e.preventDefault();
@@ -1484,199 +1484,37 @@ function Status({
           </a>
         )}
         <div class="container">
-          {!!quoteDomain && (
-            <div class="status-quote-meta">
-              <span class="domain">{quoteDomain}</span>
-            </div>
-          )}
-          {!!(status.account || createdAt) && (
-            <div class="meta">
-              <span class="meta-name">
-                <NameText
-                  account={status.account}
-                  instance={instance}
-                  showAvatar={size === 's'}
-                  showAcct={isSizeLarge}
-                />
-              </span>
-              {withinContext && isThread && (
-                <ThreadBadge
-                  showIcon={isSizeLarge}
-                  index={snapStates.statusThreadNumber[sKey]}
-                />
-              )}
-              {/* {inReplyToAccount && !withinContext && size !== 's' && (
-                <>
-                  {' '}
-                  <span class="ib">
-                    <Icon icon="arrow-right" class="arrow" />{' '}
-                    <NameText account={inReplyToAccount} instance={instance} short />
-                  </span>
-                </>
-              )} */}
-              {/* </span> */}{' '}
-              {size !== 'l' &&
-                (_deleted ? (
-                  <span class="status-deleted-tag">
-                    <Trans>Deleted</Trans>
-                  </span>
-                ) : url && !previewMode && !readOnly && !quoted ? (
-                  <Link
-                    to={instance ? `/${instance}/s/${id}` : `/s/${id}`}
-                    onClick={(e) => {
-                      if (
-                        e.metaKey ||
-                        e.ctrlKey ||
-                        e.shiftKey ||
-                        e.altKey ||
-                        e.which === 2
-                      ) {
-                        return;
-                      }
-                      e.preventDefault();
-                      e.stopPropagation();
-                      onStatusLinkClick?.(e, status);
-                      setContextMenuProps({
-                        anchorRef: {
-                          current: e.currentTarget,
-                        },
-                        align: 'end',
-                        direction: 'bottom',
-                        gap: 4,
-                      });
-                      setIsContextMenuOpen(true);
-                    }}
-                    class={`time ${
-                      isContextMenuOpen && contextMenuProps?.anchorRef
-                        ? 'is-open'
-                        : ''
-                    }`}
-                  >
-                    {showCommentHint && !showCommentCount ? (
-                      <Icon
-                        icon="comment2"
-                        size="s"
-                        alt={plural(repliesCount, {
-                          one: '# reply',
-                          other: '# replies',
-                        })}
-                      />
-                    ) : visibility !== 'public' && visibility !== 'direct' ? (
-                      <Icon
-                        icon={visibilityIconsMap[visibility]}
-                        alt={_(visibilityText[visibility])}
-                        size="s"
-                      />
-                    ) : editedAt && size === 's' ? (
-                      <Icon icon="pencil" size="s" alt={t`Edited`} />
-                    ) : null}{' '}
-                    <RelativeTime datetime={createdAtDate} format="micro" />
-                    {!previewMode && !readOnly && (
-                      <Icon icon="more2" class="more" alt={t`More`} />
-                    )}
-                  </Link>
-                ) : (
-                  // <Menu
-                  //   instanceRef={menuInstanceRef}
-                  //   portal={{
-                  //     target: document.body,
-                  //   }}
-                  //   containerProps={{
-                  //     style: {
-                  //       // Higher than the backdrop
-                  //       zIndex: 1001,
-                  //     },
-                  //     onClick: (e) => {
-                  //       if (e.target === e.currentTarget)
-                  //         menuInstanceRef.current?.closeMenu?.();
-                  //     },
-                  //   }}
-                  //   align="end"
-                  //   gap={4}
-                  //   overflow="auto"
-                  //   viewScroll="close"
-                  //   boundingBoxPadding="8 8 8 8"
-                  //   unmountOnClose
-                  //   menuButton={({ open }) => (
-                  //     <Link
-                  //       to={instance ? `/${instance}/s/${id}` : `/s/${id}`}
-                  //       onClick={(e) => {
-                  //         e.preventDefault();
-                  //         e.stopPropagation();
-                  //         onStatusLinkClick?.(e, status);
-                  //       }}
-                  //       class={`time ${open ? 'is-open' : ''}`}
-                  //     >
-                  //       <Icon
-                  //         icon={visibilityIconsMap[visibility]}
-                  //         alt={visibilityText[visibility]}
-                  //         size="s"
-                  //       />{' '}
-                  //       <RelativeTime datetime={createdAtDate} format="micro" />
-                  //     </Link>
-                  //   )}
-                  // >
-                  //   {StatusMenuItems}
-                  // </Menu>
-                  <span class="time">
-                    {showCommentHint && !showCommentCount ? (
-                      <Icon
-                        icon="comment2"
-                        size="s"
-                        alt={plural(repliesCount, {
-                          one: '# reply',
-                          other: '# replies',
-                        })}
-                      />
-                    ) : visibility !== 'public' && visibility !== 'direct' ? (
-                      <Icon
-                        icon={visibilityIconsMap[visibility]}
-                        alt={_(visibilityText[visibility])}
-                        size="s"
-                      />
-                    ) : editedAt && size === 's' ? (
-                      <Icon icon="pencil" size="s" alt={t`Edited`} />
-                    ) : null}{' '}
-                    <RelativeTime datetime={createdAtDate} format="micro" />
-                  </span>
-                ))}
-            </div>
-          )}
-          {(visibility === 'direct' || !withinContext) && (
-            <LazyRender id={sKey} class="pre-content-container">
-              {visibility === 'direct' && (
-                <>
-                  <div class="status-direct-badge">
-                    <Trans>Private mention</Trans>
-                  </div>{' '}
-                </>
-              )}
-              {!withinContext &&
-                (isThread ? (
-                  <ThreadBadge
-                    showIcon
-                    showText
-                    index={snapStates.statusThreadNumber[sKey]}
-                  />
-                ) : (
-                  !!inReplyToId &&
-                  !!inReplyToAccount &&
-                  (!!spoilerText ||
-                    !mentions.find((mention) => {
-                      return mention.id === inReplyToAccountId;
-                    })) && (
-                    <div class="status-reply-badge">
-                      <Icon icon="reply" />{' '}
-                      <NameText
-                        account={inReplyToAccount}
-                        instance={instance}
-                        short
-                      />
-                    </div>
-                  )
-                ))}
-            </LazyRender>
-          )}
+          <StatusHeader
+            status={status}
+            instance={instance}
+            size={size}
+            readOnly={readOnly}
+            showReplyParent={showReplyParent}
+            withinContext={withinContext}
+            quoted={quoted}
+            previewMode={previewMode}
+            onStatusLinkClick={onStatusLinkClick}
+            isContextMenuOpen={isContextMenuOpen}
+            contextMenuProps={contextMenuProps}
+            setContextMenuProps={setContextMenuProps}
+            setIsContextMenuOpen={setIsContextMenuOpen}
+            sKey={sKey}
+            inReplyToAccount={inReplyToAccount}
+            inReplyToId={inReplyToId}
+            mentions={mentions}
+            spoilerText={spoilerText}
+            visibility={visibility}
+            createdAt={createdAt}
+            editedAt={editedAt}
+            url={url}
+            isSizeLarge={isSizeLarge}
+            isThread={isThread}
+            showCommentHint={showCommentHint}
+            showCommentCount={showCommentCount}
+            repliesCount={repliesCount}
+            _deleted={_deleted}
+            quoteDomain={quoteDomain}
+          />
           <StatusContent
             status={status}
             instance={instance}
