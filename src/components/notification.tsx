@@ -5,7 +5,6 @@ import { memo } from 'preact/compat';
 import type { ComponentChildren, JSX } from 'preact';
 
 import { api } from '../utils/api';
-import { isFiltered } from '../utils/filters';
 import { getInstanceURL } from '../utils/protocol';
 import shortenNumber from '../utils/shorten-number';
 import states, { statusKey } from '../utils/states';
@@ -21,6 +20,7 @@ import Status from './status';
 import NOTIFICATION_ICONS from './notification/notification-icons';
 import notificationTextContent from './notification/notification-text-content';
 import { SEVERED_RELATIONSHIPS_TEXT, MODERATION_WARNING_TEXT } from './notification/notification-text-constants';
+import { analyzeNotificationTypes, determinePollType, calculateNotificationCount, checkIsFiltered } from './notification/notification-utils';
 
 const AVATARS_LIMIT = 30;
 
@@ -74,26 +74,13 @@ function Notification({
     status?.inReplyToAccountId !== currentAccount &&
     status?.account?.id === currentAccount;
 
-  let favsCount = 0;
-  let reblogsCount = 0;
-  if (type === 'favourite+reblog') {
-    if (_accounts) {
-      for (const acc of _accounts) {
-        if (acc._types?.includes('favourite')) {
-          favsCount++;
-        }
-        if (acc._types?.includes('reblog')) {
-          reblogsCount++;
-        }
-      }
-    }
-    if (!reblogsCount && favsCount) type = 'favourite';
-    if (!favsCount && reblogsCount) type = 'reblog';
-  }
+  const { adjustedType: analyzedType } = analyzeNotificationTypes(notification);
+  type = analyzedType;
 
   let text: any;
   if (type === 'poll') {
-    text = notificationTextContent[isSelf ? 'poll-self' : isVoted ? 'poll-voted' : 'poll'];
+    const pollType = determinePollType(isSelf, !!isVoted);
+    text = notificationTextContent[pollType];
   } else if (notificationTextContent[type]) {
     text = notificationTextContent[type];
   } else {
@@ -112,13 +99,7 @@ function Notification({
   const expandAccounts = diffCount ? 'remote' : 'local';
 
   if (typeof text === 'function') {
-    const count =
-      (type === 'favourite' || type === 'reblog' || type === 'admin.sign_up') &&
-      notificationsCount
-        ? diffCount
-          ? notificationsCount
-          : sampleAccounts?.length
-        : _accounts?.length || sampleAccounts?.length || (account ? 1 : 0);
+    const count = calculateNotificationCount(type, notificationsCount, sampleAccounts, _accounts, status);
     const postsCount = _statuses?.length || (status ? 1 : 0);
     if (type === 'admin.report') {
       const targetAccount = report?.targetAccount;
@@ -240,12 +221,8 @@ function Notification({
 
   console.debug('RENDER Notification', notification.id);
 
-  if (!!status?.filtered) {
-    const isOwnPost = status?.account?.id === currentAccount;
-    const filterInfo = isFiltered(status.filtered, 'notifications');
-    if (!isSelf && !isOwnPost && filterInfo?.action === 'hide') {
-      return null;
-    }
+  if (status?.filtered && checkIsFiltered(status, currentAccount, isSelf)) {
+    return null;
   }
 
   const debugHover = (e: MouseEvent) => {
