@@ -1,17 +1,11 @@
 import { Trans, useLingui } from '@lingui/react/macro';
-import { MenuItem } from '@szhsin/react-menu';
 import type { JSX } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 
-import localeCode2Text from '../utils/localeCode2Text';
-import showToast from '../utils/show-toast';
-import states from '../utils/states';
 import { getCurrentInstanceConfiguration } from '../utils/store-utils';
 import supports from '../utils/supports';
 
 import Icon from './icon';
-import Menu2 from './menu2';
-import Modal from './modal';
 import type {
   AttachmentData,
   MatrixInfo,
@@ -20,10 +14,9 @@ import type {
 } from './media-attachment/types';
 import { getMaxErrorText } from './media-attachment/error-messages';
 import { MediaPreview } from './media-attachment/media-preview';
+import { MediaModal } from './media-attachment/media-modal';
 import { useDescription } from './media-attachment/use-description';
 import { useMediaValidation } from './media-attachment/use-media-validation';
-
-const { PHANPY_IMG_ALT_API_URL: IMG_ALT_API_URL } = import.meta.env;
 
 function MediaAttachment({
   attachment,
@@ -157,13 +150,6 @@ function MediaAttachment({
     </>
   );
 
-  const toastRef = useRef<ReturnType<typeof showToast> | null>(null);
-  useEffect(() => {
-    return () => {
-      toastRef.current?.hideToast?.();
-    };
-  }, []);
-
   const maxErrorToast = useRef<ReturnType<typeof showToast> | null>(null);
 
   return (
@@ -225,188 +211,23 @@ function MediaAttachment({
           )}
         </div>
       </div>
-      {showModal && (
-        <Modal
-          onClose={() => {
-            setShowModal(false);
-          }}
-        >
-          <div id="media-sheet" class="sheet sheet-max">
-            <button
-              type="button"
-              class="sheet-close"
-              onClick={() => {
-                setShowModal(false);
-              }}
-            >
-              <Icon icon="x" alt={t`Close`} />
-            </button>
-            <header>
-              <h2>
-                {
-                  {
-                    image: t`Edit image description`,
-                    video: t`Edit video description`,
-                    gifv: t`Edit video description`,
-                    audio: t`Edit audio description`,
-                  }[suffixType]
-                }
-              </h2>
-            </header>
-            <main tabIndex="-1">
-              <div class="media-preview">
-                {suffixType === 'image' ? (
-                  <img src={url || undefined} alt="" />
-                ) : suffixType === 'video' || suffixType === 'gifv' ? (
-                  <video src={url || undefined} playsinline controls />
-                ) : suffixType === 'audio' ? (
-                  <audio src={url || undefined} controls />
-                ) : null}
-              </div>
-              <div class="media-form">
-                {descTextarea}
-                <footer>
-                  {suffixType === 'image' &&
-                    /^(png|jpe?g|gif|webp)$/i.test(subtype) &&
-                    !!states.settings.mediaAltGenerator &&
-                    !!IMG_ALT_API_URL && (
-                      <Menu2
-                        portal={{
-                          target: document.body,
-                        }}
-                        containerProps={{
-                          style: {
-                            zIndex: 1001,
-                          },
-                        }}
-                        align="center"
-                        position="anchor"
-                        overflow="auto"
-                        menuButton={
-                          <button type="button" class="plain">
-                            <Icon icon="more" size="l" alt={t`More`} />
-                          </button>
-                        }
-                      >
-                        <MenuItem
-                          disabled={uiState === 'loading'}
-                          onClick={() => {
-                            setUIState('loading');
-                            toastRef.current = showToast({
-                              text: t`Generating description. Please wait…`,
-                              duration: -1,
-                            });
-                            // POST with multipart
-                            (async function () {
-                              try {
-                                const body = new FormData();
-                                body.append('image', file);
-                                const response = await fetch(IMG_ALT_API_URL, {
-                                  method: 'POST',
-                                  body,
-                                }).then((r) => r.json());
-                                if (response.error) {
-                                  throw new Error(response.error);
-                                }
-                                setDescription(response.description);
-                              } catch (e: any) {
-                                console.error(e);
-                                showToast(
-                                  e.message
-                                    ? t`Failed to generate description: ${e.message}`
-                                    : t`Failed to generate description`,
-                                );
-                              } finally {
-                                setUIState('default');
-                                toastRef.current?.hideToast?.();
-                              }
-                            })();
-                          }}
-                        >
-                          <Icon icon="sparkles2" />
-                          {lang && lang !== 'en' ? (
-                            <small>
-                              <Trans>Generate description…</Trans>
-                              <br />
-                              (English)
-                            </small>
-                          ) : (
-                            <span>
-                              <Trans>Generate description…</Trans>
-                            </span>
-                          )}
-                        </MenuItem>
-                        {!!lang && lang !== 'en' && (
-                          <MenuItem
-                            disabled={uiState === 'loading'}
-                            onClick={() => {
-                              setUIState('loading');
-                              toastRef.current = showToast({
-                                text: t`Generating description. Please wait…`,
-                                duration: -1,
-                              });
-                              // POST with multipart
-                              (async function () {
-                                try {
-                                  const body = new FormData();
-                                  body.append('image', file);
-                                  const params = `?lang=${lang}`;
-                                  const response = await fetch(
-                                    IMG_ALT_API_URL + params,
-                                    {
-                                      method: 'POST',
-                                      body,
-                                    },
-                                  ).then((r) => r.json());
-                                  if (response.error) {
-                                    throw new Error(response.error);
-                                  }
-                                  setDescription(response.description);
-                                } catch (e: any) {
-                                  console.error(e);
-                                  showToast(
-                                    t`Failed to generate description${
-                                      e?.message ? `: ${e.message}` : ''
-                                    }`,
-                                  );
-                                } finally {
-                                  setUIState('default');
-                                  toastRef.current?.hideToast?.();
-                                }
-                              })();
-                            }}
-                          >
-                            <Icon icon="sparkles2" />
-                            <small>
-                              <Trans>Generate description…</Trans>
-                              <br />
-                              <Trans>
-                                ({localeCode2Text(lang)}){' '}
-                                <span class="more-insignificant">
-                                  — experimental
-                                </span>
-                              </Trans>
-                            </small>
-                          </MenuItem>
-                        )}
-                      </Menu2>
-                    )}
-                  <button
-                    type="button"
-                    class="light block"
-                    onClick={() => {
-                      setShowModal(false);
-                    }}
-                    disabled={uiState === 'loading'}
-                  >
-                    <Trans>Done</Trans>
-                  </button>
-                </footer>
-              </div>
-            </main>
-          </div>
-        </Modal>
-      )}
+      <MediaModal
+        show={showModal}
+        url={url}
+        suffixType={suffixType}
+        subtype={subtype}
+        description={description}
+        disabled={disabled}
+        lang={lang}
+        uiState={uiState}
+        file={file}
+        onClose={() => {
+          setShowModal(false);
+        }}
+        setDescription={setDescription}
+        setUIState={setUIState}
+        descTextarea={descTextarea}
+      />
     </>
   );
 }
