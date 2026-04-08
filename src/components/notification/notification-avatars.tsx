@@ -110,7 +110,7 @@ export function NotificationAvatars({
             href={account.url}
             rel="noopener"
             className="account-avatar-stack"
-            onClick={(e: MouseEvent) => {
+            onClick={(e: MouseEvent): void => {
               e.preventDefault();
               states.showAccount = account;
             }}
@@ -193,7 +193,7 @@ export function SampleNotificationAvatars({
             href={account.url}
             rel="noopener"
             className="account-avatar-stack"
-            onClick={(e: MouseEvent) => {
+            onClick={(e: MouseEvent): void => {
               e.preventDefault();
               states.showAccount = account;
             }}
