@@ -19,6 +19,7 @@ import CustomEmojisList from './custom-emojis-list';
 import EmojiSizeControls from './emoji-size-controls';
 import Icon from './icon';
 import Loader from './loader';
+import useRecentlyUsedEmojis from './use-recently-used-emojis';
 import useEmojiSearch from './use-emoji-search';
 
 const CUSTOM_EMOJIS_COUNT = 100;
@@ -47,9 +48,6 @@ function CustomEmojisModal({
   const [uiState, setUIState] = useState('default');
   const customEmojisList = useRef<CustomEmojiData[]>([]);
   const [customEmojis, setCustomEmojis] = useState<CustomEmojiData[]>([]);
-  const recentlyUsedCustomEmojis = useMemo(
-    () => store.account.get('recentlyUsedCustomEmojis') || [],
-  );
   const searcherRef = useRef<unknown>(null);
   useEffect(() => {
     setUIState('loading');
@@ -66,6 +64,31 @@ function CustomEmojisModal({
       }
     })();
   }, []);
+
+  const scrollableRef = useRef<HTMLElement>(null);
+  const [emojiSize, setEmojiSize] = useState(
+    store.local.get(CUSTOM_EMOJI_SIZE) || EMOJI_SIZE_MIN,
+  );
+
+  const { matches, onFind } = useEmojiSearch({
+    customEmojis,
+    defaultSearchTerm,
+    searcherRef,
+    scrollableRef,
+  });
+
+  const { recentlyUsedCustomEmojis, handleEmojiSelect } = useRecentlyUsedEmojis({
+    allEmojis: customEmojis,
+    customEmojisListRef: customEmojisList,
+  });
+
+  const onSelectEmoji = useCallback(
+    (emoji: string) => {
+      handleEmojiSelect(emoji, onSelect);
+      onClose?.();
+    },
+    [handleEmojiSelect, onSelect, onClose],
+  );
 
   const customEmojisCatList = useMemo(() => {
     // Group emojis by category
@@ -90,53 +113,7 @@ function CustomEmojisModal({
       emojisCat['--others--'] = othersCat;
     }
     return emojisCat;
-  }, [customEmojis]);
-
-  const scrollableRef = useRef<HTMLElement>(null);
-  const [emojiSize, setEmojiSize] = useState(
-    store.local.get(CUSTOM_EMOJI_SIZE) || EMOJI_SIZE_MIN,
-  );
-
-  const { matches, onFind } = useEmojiSearch({
-    customEmojis,
-    defaultSearchTerm,
-    searcherRef,
-    scrollableRef,
-  });
-
-  const onSelectEmoji = useCallback(
-    (emoji: string) => {
-      onSelect?.(emoji);
-      onClose?.();
-
-      queueMicrotask(() => {
-        let recentlyUsedCustomEmojis: CustomEmojiData[] =
-          store.account.get('recentlyUsedCustomEmojis') || [];
-        const recentlyUsedEmojiIndex = recentlyUsedCustomEmojis.findIndex(
-          (e) => e.shortcode === (emoji as unknown as CustomEmojiData).shortcode,
-        );
-        if (recentlyUsedEmojiIndex !== -1) {
-          // Move emoji to index 0
-          recentlyUsedCustomEmojis.splice(recentlyUsedEmojiIndex, 1);
-          recentlyUsedCustomEmojis.unshift(emoji as unknown as CustomEmojiData);
-        } else {
-          recentlyUsedCustomEmojis.unshift(emoji as unknown as CustomEmojiData);
-          // Remove unavailable ones
-          recentlyUsedCustomEmojis = recentlyUsedCustomEmojis.filter((e) =>
-            customEmojisList.current?.find?.(
-              (emoji) => emoji.shortcode === e.shortcode,
-            ),
-          );
-          // Limit to 10
-          recentlyUsedCustomEmojis = recentlyUsedCustomEmojis.slice(0, 10);
-        }
-
-        // Store back
-        store.account.set('recentlyUsedCustomEmojis', recentlyUsedCustomEmojis);
-      });
-    },
-    [onSelect],
-  );
+  }, [customEmojis, recentlyUsedCustomEmojis]);
 
   const inputRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
