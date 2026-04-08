@@ -1,7 +1,8 @@
 import { useLingui } from '@lingui/react/macro';
+import { getBlurHashAverageColor } from 'fast-blurhash';
 import { memo } from 'preact/compat';
 import type { ComponentChildren, JSX } from 'preact';
-import { useMemo } from 'preact/hooks';
+import { useMemo, useState } from 'preact/hooks';
 
 import states from '../utils/states';
 
@@ -24,7 +25,7 @@ import MediaImage from './media-image';
 import MediaVideo from './media-video';
 import MediaAudio from './media-audio';
 
-const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+const MEDIA_CAPTION_LIMIT_LONGER = 280;
 
 /*
 Media type
@@ -100,6 +101,14 @@ function Media({
       : 'portrait'
     : null;
 
+  const [mediaLoadError, setMediaLoadError] = useState(false);
+
+  const Parent = useMemo(
+    () =>
+      to && !mediaLoadError ? (props: any) => <Link to={to} {...props} /> : 'div',
+    [to, mediaLoadError],
+  );
+
   const rgbAverageColor = blurhash ? getBlurHashAverageColor(blurhash) : null;
 
   let focalPosition: string | undefined;
@@ -108,12 +117,6 @@ function Media({
     const y = ((1 - focus.y) / 2) * 100;
     focalPosition = `${x.toFixed(0)}% ${y.toFixed(0)}%`;
   }
-
-  const Parent = useMemo(
-    () =>
-      to && !mediaLoadError ? (props: any) => <Link to={to} {...props} /> : 'div',
-    [to, mediaLoadError],
-  );
 
   const remoteMediaURLObj = remoteMediaURL ? getURLObj(remoteMediaURL) : null;
   const isVideoMaybe =
@@ -135,10 +138,6 @@ function Media({
       !isVideoMaybe &&
       !isStreamingVideoMaybe &&
       !isAudioMaybe);
-  const isPreviewVideoMaybe =
-    (previewUrl &&
-      /\.(mp4|m4r|m4v|mov|webm)$/i.test(getURLObj(previewUrl)!.pathname)) ||
-    isStreamingVideoMaybe;
 
   const maxAspectHeight =
     window.innerHeight * (orientation === 'portrait' ? 0.45 : 0.33);
@@ -171,52 +170,6 @@ function Media({
   ) {
     showInlineDesc = true;
   }
-
-  const postViewState = () =>
-    window.matchMedia('(min-width: calc(40em + 350px))').matches
-      ? 'large'
-      : 'small';
-  const interceptOnClick = useCallback(
-    (e: MouseEvent) => {
-      const isOnPostPage = (e.target as HTMLElement).closest('.status-deck');
-      if (
-        showOriginal ||
-        (postViewState() === 'large' && isOnPostPage) ||
-        !(document as any).startViewTransition
-      ) {
-        onClick?.(e);
-        return;
-      }
-      const el =
-        (e.target as HTMLElement).closest('[data-view-transition-name]') ||
-        (e.target as HTMLElement).querySelector('[data-view-transition-name]');
-      if (el) {
-        if (onClick) {
-          onClick(e);
-        } else {
-          e.preventDefault();
-          if ((el as HTMLElement).dataset.viewTransitioned) {
-            (el as HTMLElement).style.viewTransitionName = mediaVTN;
-            try {
-              (document as any).startViewTransition(() => {
-                (el as HTMLElement).style.viewTransitionName = '';
-                location.hash = `#${to}`;
-              });
-            } catch (e) {
-              console.error(e);
-              (el as HTMLElement).style.viewTransitionName = '';
-              location.hash = `#${to}`;
-            }
-          } else {
-            location.hash = `#${to}`;
-          }
-        }
-      } else {
-        onClick?.(e);
-      }
-    },
-    [mediaVTN, showOriginal, onClick],
-  );
 
   if (isImage) {
     return (
