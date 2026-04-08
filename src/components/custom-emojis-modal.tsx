@@ -19,6 +19,7 @@ import CustomEmojisList from './custom-emojis-list';
 import EmojiSizeControls from './emoji-size-controls';
 import Icon from './icon';
 import Loader from './loader';
+import useEmojiSearch from './use-emoji-search';
 
 const CUSTOM_EMOJIS_COUNT = 100;
 const EMOJI_SIZE_MIN = 1;
@@ -92,31 +93,16 @@ function CustomEmojisModal({
   }, [customEmojis]);
 
   const scrollableRef = useRef<HTMLElement>(null);
-  const [matches, setMatches] = useState<CustomEmojiData[] | null>(null);
   const [emojiSize, setEmojiSize] = useState(
     store.local.get(CUSTOM_EMOJI_SIZE) || EMOJI_SIZE_MIN,
   );
 
-  const onFind = useCallback(
-    (e: { target: { value: string } }) => {
-      const { value } = e.target;
-      if (value) {
-        const results = (searcherRef.current as { search: (v: string, opts: Record<string, unknown>) => Array<{ item: CustomEmojiData }> })?.search(value, {
-          limit: CUSTOM_EMOJIS_COUNT,
-        });
-        setMatches(results.map((r) => r.item));
-        scrollableRef.current?.scrollTo?.(0, 0);
-      } else {
-        setMatches(null);
-      }
-    },
-    [customEmojis],
-  );
-  useEffect(() => {
-    if (defaultSearchTerm && customEmojis?.length) {
-      onFind({ target: { value: defaultSearchTerm } });
-    }
-  }, [defaultSearchTerm, onFind, customEmojis]);
+  const { matches, onFind } = useEmojiSearch({
+    customEmojis,
+    defaultSearchTerm,
+    searcherRef,
+    scrollableRef,
+  });
 
   const onSelectEmoji = useCallback(
     (emoji: string) => {
