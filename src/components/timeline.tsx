@@ -34,6 +34,7 @@ import NavMenu from './nav-menu';
 import Status from './status';
 import StatusCarousel from './status-carousel';
 import TimelineStatusCompact from './timeline-status-compact';
+import TimelineHeader from './timeline/timeline-header';
 import { useJHotkeys, useKHotkeys, useOHotkeys } from './timeline-hooks';
 
 interface TimelineProps {
@@ -350,51 +351,23 @@ function Timeline({
         }}
       >
         <div class="timeline-deck deck">
-          <header
+          <TimelineHeader
             ref={headerRef}
-            // hidden={hiddenUI}
-            onClick={(e) => {
-              if (!e.target.closest('a, button')) {
-                scrollableRef.current?.scrollTo({
-                  top: 0,
-                  behavior: 'smooth',
-                });
-              }
+            title={title}
+            titleComponent={titleComponent}
+            headerStart={headerStart}
+            headerEnd={headerEnd}
+            uiState={uiState}
+            showNewPostsIndicator={showNewPostsIndicator}
+            onLoadNewPosts={handleLoadNewPosts}
+            onScrollToTop={() => {
+              scrollableRef.current?.scrollTo({
+                top: 0,
+                behavior: 'smooth',
+              });
             }}
-            onDblClick={(e) => {
-              if (!e.target.closest('a, button')) {
-                loadItems(true);
-              }
-            }}
-            class={uiState === 'loading' ? 'loading' : ''}
-          >
-            <div class="header-grid">
-              <div class="header-side">
-                <NavMenu />
-                {headerStart !== null && headerStart !== undefined ? (
-                  headerStart
-                ) : (
-                  <Link to="/" class="button plain home-button">
-                    <Icon icon="home" size="l" alt={t`Home`} />
-                  </Link>
-                )}
-              </div>
-              {title && (titleComponent ? titleComponent : <h1>{title}</h1>)}
-              <div class="header-side">
-                {/* <Loader hidden={uiState !== 'loading'} /> */}
-                {!!headerEnd && headerEnd}
-              </div>
-            </div>
-            {showNewPostsIndicator && (
-              <button
-                class="updates-button shiny-pill"
-                type="button"
-                onClick={handleLoadNewPosts}
-              >
-                <Icon icon="arrow-up" /> <Trans>New posts</Trans>
-              </button>
-            )}
-          </header>
+            onRefresh={() => loadItems(true)}
+          />
           {!!timelineStart && (
             <div
               class={`timeline-start ${uiState === 'loading' ? 'loading' : ''}`}
