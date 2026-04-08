@@ -367,7 +367,6 @@ msgstr "More from <0/>"
 #: src/components/columns.tsx:46
 #: src/components/nav-menu.tsx:181
 #: src/components/shortcuts-settings.tsx:139
-#: src/components/timeline.tsx:378
 #: src/components/timeline2.tsx:587
 #: src/pages/catchup.tsx:1027
 #: src/pages/filters.tsx:90
@@ -882,7 +881,7 @@ msgstr ""
 
 #: src/components/generic-accounts.tsx:233
 #: src/components/quotes-modal.tsx:136
-#: src/components/timeline.tsx:460
+#: src/components/timeline/timeline-show-more-button.tsx:29
 #: src/pages/list.tsx:321
 #: src/pages/notifications.tsx:1036
 #: src/pages/search.tsx:576
@@ -893,7 +892,7 @@ msgstr ""
 #: src/components/generic-accounts.tsx:238
 #: src/components/quote-chain-modal.tsx:171
 #: src/components/quotes-modal.tsx:140
-#: src/components/timeline.tsx:465
+#: src/components/timeline.tsx:397
 #: src/components/timeline2.tsx:686
 #: src/pages/search.tsx:581
 msgid "The end."
@@ -2955,12 +2954,16 @@ msgstr "{index}/X"
 msgid "<0>Filtered</0>: <1>{0}</1>"
 msgstr ""
 
-#: src/components/timeline.tsx:394
-#: src/pages/settings.tsx:1328
-msgid "New posts"
-msgstr ""
+#. placeholder {0}: fItems.length
+#: src/components/timeline/timeline-content.tsx:60
+msgid "{0, plural, one {# Boost} other {# Boosts}}"
+msgstr "{0, plural, one {# Boost} other {# Boosts}}"
 
-#: src/components/timeline.tsx:495
+#: src/components/timeline/timeline-content.tsx:65
+msgid "Pinned posts"
+msgstr "Pinned posts"
+
+#: src/components/timeline/timeline-error.tsx:15
 #: src/components/timeline2.tsx:708
 #: src/pages/home.tsx:243
 #: src/pages/notifications.tsx:1012
@@ -2969,14 +2972,10 @@ msgstr ""
 msgid "Try again"
 msgstr ""
 
-#. placeholder {0}: fItems.length
-#: src/components/timeline.tsx:539
-msgid "{0, plural, one {# Boost} other {# Boosts}}"
-msgstr "{0, plural, one {# Boost} other {# Boosts}}"
-
-#: src/components/timeline.tsx:544
-msgid "Pinned posts"
-msgstr "Pinned posts"
+#: src/components/timeline/timeline-header.tsx:71
+#: src/pages/settings.tsx:1328
+msgid "New posts"
+msgstr ""
 
 #: src/components/translated-bio-sheet.tsx:32
 msgid "Translated Bio"
