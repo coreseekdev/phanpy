@@ -16,57 +16,14 @@ import supports from '../utils/supports';
 import Icon from './icon';
 import Menu2 from './menu2';
 import Modal from './modal';
+import type {
+  AttachmentData,
+  MatrixInfo,
+  MaxError,
+  MediaAttachmentProps,
+} from './media-attachment/types';
 
 const { PHANPY_IMG_ALT_API_URL: IMG_ALT_API_URL } = import.meta.env;
-
-interface AttachmentData {
-  type: string;
-  id?: string;
-  fileData?: ArrayBuffer;
-  fileName?: string;
-  file?: File;
-  size?: number;
-  url?: string;
-  description?: string;
-}
-
-interface MaxErrorDetails {
-  imageSize?: number;
-  imageSizeLimit?: number;
-  imageMatrix?: number;
-  imageMatrixLimit?: number;
-  imageWidth?: number;
-  imageHeight?: number;
-  videoSize?: number;
-  videoSizeLimit?: number;
-  videoMatrix?: number;
-  videoMatrixLimit?: number;
-  videoWidth?: number;
-  videoHeight?: number;
-  width?: number;
-  height?: number;
-}
-
-interface MaxError {
-  type: string;
-  details: MaxErrorDetails;
-}
-
-interface MatrixInfo {
-  matrix?: number;
-  width?: number;
-  height?: number;
-}
-
-interface MediaAttachmentProps {
-  attachment: AttachmentData;
-  disabled?: boolean;
-  lang?: string;
-  supportedMimeTypes?: string[];
-  descriptionLimit?: number;
-  onDescriptionChange?: (description: string) => void;
-  onRemove?: () => void;
-}
 
 function MediaAttachment({
   attachment,
