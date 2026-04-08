@@ -1,0 +1,30 @@
+#shortcut-settings-form form > * {
+}
+
+#shortcut-settings-form label {
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+  align-items: center;
+}
+#shortcut-settings-form label > span:first-child {
+  flex-basis: 5em;
+  text-align: end;
+}
+#shortcut-settings-form :is(input[type='text'], select) {
+  flex-grow: 1;
+  flex-basis: 70%;
+  flex-shrink: 1;
+  /* width: calc(100% - 32px); */
+  min-width: 0;
+  max-width: 320px;
+}
+#shortcut-settings-form .form-note {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+#shortcut-settings-form form footer {
+  display: flex;
+  gap: 16px;
+}
