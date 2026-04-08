@@ -17,6 +17,7 @@ import Icon from './icon';
 import MenuConfirm from './menu-confirm';
 import { mediaDevicesSupported } from './qr-code-modal';
 
+import { useShortcutCloudSync } from '../hooks/use-shortcut-cloud-sync';
 import { SHORTCUTS_LIMIT, TYPE_TEXT, TYPE_PARAMS } from './shortcuts-settings';
 
 interface ShortcutImportExportProps {
@@ -70,6 +71,14 @@ export default function ImportExport({
   const hasCurrentSettings = states.shortcuts.length > 0;
 
   const shortcutsImportFieldRef = useRef<HTMLInputElement>(null);
+
+  const { handleCloudDownload, handleCloudUpload } = useShortcutCloudSync({
+    shortcutsStr,
+    onDownloaded: (data) => {
+      shortcutsImportFieldRef.current!.value = data;
+      shortcutsImportFieldRef.current!.dispatchEvent(new Event('input'));
+    },
+  });
 
   return (
     <div id="import-export-container" class="sheet">
@@ -133,36 +142,11 @@ export default function ImportExport({
                 disabled={importUIState === 'cloud-downloading'}
                 onClick={async () => {
                   setImportUIState('cloud-downloading');
-                  const currentAccount = getCurrentAccountID();
-                  showToast(t`Downloading saved shortcuts from server…`);
                   try {
-                    const relationships =
-                      await masto.v1.accounts.relationships.fetch({
-                        id: [currentAccount],
-                      });
-                    const relationship = relationships[0];
-                    if (relationship) {
-                      const { note = '' } = relationship;
-                      if (
-                        /<phanpy-shortcuts-settings>(.*)<\/phanpy-shortcuts-settings>/.test(
-                          note,
-                        )
-                      ) {
-                        const settings = note.match(
-                          /<phanpy-shortcuts-settings>(.*)<\/phanpy-shortcuts-settings>/,
-                        )[1];
-                        const { v, dt, data } = JSON.parse(settings) as any;
-                        shortcutsImportFieldRef.current!.value = data;
-                        shortcutsImportFieldRef.current!.dispatchEvent(
-                          new Event('input'),
-                        );
-                      }
-                    }
+                    await handleCloudDownload();
                     setImportUIState('default');
                   } catch (e) {
-                    console.error(e);
                     setImportUIState('error');
-                    showToast(t`Unable to download shortcuts`);
                   }
                 }}
                 title={t`Download shortcuts from server`}
@@ -384,47 +368,11 @@ export default function ImportExport({
                 disabled={importUIState === 'cloud-uploading'}
                 onClick={async () => {
                   setImportUIState('cloud-uploading');
-                  const currentAccount = getCurrentAccountID();
                   try {
-                    const relationships =
-                      await masto.v1.accounts.relationships.fetch({
-                        id: [currentAccount],
-                      });
-                    const relationship = relationships[0];
-                    if (relationship) {
-                      const { note = '' } = relationship;
-                      // const newNote = `${note}\n\n\n$<phanpy-shortcuts-settings>{shortcutsStr}</phanpy-shortcuts-settings>`;
-                      let newNote = '';
-                      const settingsJSON = JSON.stringify({
-                        v: '1', // version
-                        dt: Date.now(), // datetime stamp
-                        data: shortcutsStr, // shortcuts settings string
-                      });
-                      if (
-                        /<phanpy-shortcuts-settings>(.*)<\/phanpy-shortcuts-settings>/.test(
-                          note,
-                        )
-                      ) {
-                        newNote = note.replace(
-                          /<phanpy-shortcuts-settings>(.*)<\/phanpy-shortcuts-settings>/,
-                          `<phanpy-shortcuts-settings>${settingsJSON}</phanpy-shortcuts-settings>`,
-                        );
-                      } else {
-                        newNote = `${note}\n\n\n<phanpy-shortcuts-settings>${settingsJSON}</phanpy-shortcuts-settings>`;
-                      }
-                      showToast(t`Saving shortcuts to server…`);
-                      await masto.v1.accounts
-                        .$select(currentAccount)
-                        .note.create({
-                          comment: newNote,
-                        });
-                      setImportUIState('default');
-                      showToast(t`Shortcuts saved`);
-                    }
+                    await handleCloudUpload();
+                    setImportUIState('default');
                   } catch (e) {
-                    console.error(e);
                     setImportUIState('error');
-                    showToast(t`Unable to save shortcuts`);
                   }
                 }}
                 title={t`Sync to server`}

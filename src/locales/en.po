@@ -156,7 +156,7 @@ msgstr ""
 #: src/components/account-info.tsx:652
 #: src/components/related-actions.tsx:267
 #: src/components/related-actions.tsx:616
-#: src/components/shortcuts-settings.tsx:1111
+#: src/components/shortcut-import-export.tsx:362
 msgid "QR code"
 msgstr "QR code"
 
@@ -286,9 +286,9 @@ msgstr "View post stats"
 #: src/components/quote-settings-sheet.tsx:68
 #: src/components/quotes-modal.tsx:83
 #: src/components/report-modal.tsx:125
-#: src/components/shortcuts-settings.tsx:251
-#: src/components/shortcuts-settings.tsx:612
-#: src/components/shortcuts-settings.tsx:813
+#: src/components/shortcut-form.tsx:190
+#: src/components/shortcut-import-export.tsx:87
+#: src/components/shortcuts-settings.tsx:264
 #: src/components/translated-bio-sheet.tsx:27
 #: src/pages/accounts.tsx:46
 #: src/pages/catchup.tsx:1731
@@ -345,7 +345,7 @@ msgstr "More from <0/>"
 
 #: src/components/columns.tsx:46
 #: src/components/nav-menu.tsx:181
-#: src/components/shortcuts-settings.tsx:142
+#: src/components/shortcuts-settings.tsx:139
 #: src/components/timeline.tsx:378
 #: src/components/timeline2.tsx:587
 #: src/pages/catchup.tsx:1027
@@ -381,7 +381,7 @@ msgstr "Choice {0}"
 
 #: src/components/compose-poll.tsx:81
 #: src/components/media-attachment.tsx:428
-#: src/components/shortcuts-settings.tsx:755
+#: src/components/shortcut-form.tsx:333
 #: src/pages/catchup.tsx:1228
 #: src/pages/filters.tsx:415
 msgid "Remove"
@@ -390,7 +390,7 @@ msgstr ""
 #: src/components/compose-poll.tsx:97
 #: src/components/compose.tsx:1325
 #: src/components/mention-modal.tsx:225
-#: src/components/shortcuts-settings.tsx:744
+#: src/components/shortcut-form.tsx:322
 #: src/pages/list.tsx:388
 msgid "Add"
 msgstr ""
@@ -554,7 +554,7 @@ msgstr ""
 
 #: src/components/compose.tsx:1610
 #: src/components/nav-menu.tsx:349
-#: src/components/shortcuts-settings.tsx:168
+#: src/components/shortcuts-settings.tsx:165
 #: src/utils/visibility-text.tsx:5
 msgid "Local"
 msgstr ""
@@ -763,7 +763,7 @@ msgstr ""
 #: src/components/edit-profile-sheet.tsx:342
 #: src/components/list-add-edit.tsx:161
 #: src/components/quote-settings-sheet.tsx:99
-#: src/components/shortcuts-settings.tsx:744
+#: src/components/shortcut-form.tsx:322
 #: src/pages/filters.tsx:572
 #: src/pages/notifications.tsx:1122
 msgid "Save"
@@ -908,7 +908,7 @@ msgid "Import/Export <0>Accounts</0>"
 msgstr "Import/Export <0>Accounts</0>"
 
 #: src/components/import-export-accounts.tsx:130
-#: src/components/shortcuts-settings.tsx:828
+#: src/components/shortcut-import-export.tsx:102
 msgid "Import"
 msgstr ""
 
@@ -917,7 +917,7 @@ msgid "Select file…"
 msgstr "Select file…"
 
 #: src/components/import-export-accounts.tsx:153
-#: src/components/shortcuts-settings.tsx:1078
+#: src/components/shortcut-import-export.tsx:327
 msgid "Export"
 msgstr ""
 
@@ -1034,8 +1034,9 @@ msgstr ""
 #: src/components/keyboard-shortcuts-help.tsx:165
 #: src/components/nav-menu.tsx:337
 #: src/components/search-form.tsx:213
-#: src/components/shortcuts-settings.tsx:54
-#: src/components/shortcuts-settings.tsx:182
+#: src/components/shortcut-form.tsx:34
+#: src/components/shortcuts-settings.tsx:50
+#: src/components/shortcuts-settings.tsx:179
 #: src/pages/search.tsx:47
 #: src/pages/search.tsx:331
 msgid "Search"
@@ -1371,7 +1372,7 @@ msgstr ""
 
 #. js-lingui-explicit-id
 #: src/components/nav-menu.tsx:190
-#: src/components/shortcuts-settings.tsx:143
+#: src/components/shortcuts-settings.tsx:140
 #: src/pages/following.tsx:23
 #: src/pages/following.tsx:156
 #: src/pages/following2.tsx:18
@@ -1386,8 +1387,9 @@ msgid "Catch-up"
 msgstr ""
 
 #: src/components/nav-menu.tsx:204
-#: src/components/shortcuts-settings.tsx:60
-#: src/components/shortcuts-settings.tsx:149
+#: src/components/shortcut-form.tsx:40
+#: src/components/shortcuts-settings.tsx:56
+#: src/components/shortcuts-settings.tsx:146
 #: src/pages/home.tsx:255
 #: src/pages/mentions.tsx:25
 #: src/pages/mentions.tsx:256
@@ -1398,8 +1400,9 @@ msgid "Mentions"
 msgstr ""
 
 #: src/components/nav-menu.tsx:211
-#: src/components/shortcuts-settings.tsx:51
-#: src/components/shortcuts-settings.tsx:155
+#: src/components/shortcut-form.tsx:31
+#: src/components/shortcuts-settings.tsx:47
+#: src/components/shortcuts-settings.tsx:152
 #: src/pages/filters.tsx:24
 #: src/pages/home.tsx:101
 #: src/pages/home.tsx:213
@@ -1413,14 +1416,16 @@ msgid "New"
 msgstr ""
 
 #: src/components/nav-menu.tsx:225
-#: src/components/shortcuts-settings.tsx:61
-#: src/components/shortcuts-settings.tsx:192
+#: src/components/shortcut-form.tsx:41
+#: src/components/shortcuts-settings.tsx:57
+#: src/components/shortcuts-settings.tsx:189
 msgid "Profile"
 msgstr ""
 
 #: src/components/nav-menu.tsx:233
-#: src/components/shortcuts-settings.tsx:56
-#: src/components/shortcuts-settings.tsx:212
+#: src/components/shortcut-form.tsx:36
+#: src/components/shortcuts-settings.tsx:52
+#: src/components/shortcuts-settings.tsx:209
 #: src/pages/bookmarks.tsx:12
 #: src/pages/bookmarks.tsx:26
 msgid "Bookmarks"
@@ -1432,8 +1437,9 @@ msgid "More…"
 msgstr ""
 
 #: src/components/nav-menu.tsx:253
-#: src/components/shortcuts-settings.tsx:57
-#: src/components/shortcuts-settings.tsx:218
+#: src/components/shortcut-form.tsx:37
+#: src/components/shortcuts-settings.tsx:53
+#: src/components/shortcuts-settings.tsx:215
 #: src/pages/catchup.tsx:1595
 #: src/pages/catchup.tsx:2255
 #: src/pages/favourites.tsx:12
@@ -1485,14 +1491,15 @@ msgid "Log in"
 msgstr ""
 
 #: src/components/nav-menu.tsx:343
-#: src/components/shortcuts-settings.tsx:59
-#: src/components/shortcuts-settings.tsx:175
+#: src/components/shortcut-form.tsx:39
+#: src/components/shortcuts-settings.tsx:55
+#: src/components/shortcuts-settings.tsx:172
 #: src/pages/trending.tsx:444
 msgid "Trending"
 msgstr ""
 
 #: src/components/nav-menu.tsx:355
-#: src/components/shortcuts-settings.tsx:168
+#: src/components/shortcuts-settings.tsx:165
 msgid "Federated"
 msgstr ""
 
@@ -1507,8 +1514,9 @@ msgstr ""
 
 #: src/components/nav-menu.tsx:436
 #: src/components/nav-menu.tsx:471
-#: src/components/shortcuts-settings.tsx:52
-#: src/components/shortcuts-settings.tsx:161
+#: src/components/shortcut-form.tsx:32
+#: src/components/shortcuts-settings.tsx:48
+#: src/components/shortcuts-settings.tsx:158
 #: src/pages/list.tsx:127
 #: src/pages/lists.tsx:18
 #: src/pages/lists.tsx:54
@@ -1709,7 +1717,7 @@ msgstr "Open link?"
 #: src/components/open-link-sheet.tsx:85
 #: src/components/post-embed-modal.tsx:237
 #: src/components/related-actions.tsx:577
-#: src/components/shortcuts-settings.tsx:1187
+#: src/components/shortcut-import-export.tsx:402
 #: src/components/status-menu.tsx:594
 msgid "Copy"
 msgstr ""
@@ -1874,7 +1882,7 @@ msgid "Save & close"
 msgstr ""
 
 #: src/components/qr-code-modal.tsx:35
-#: src/components/shortcuts-settings.tsx:861
+#: src/components/shortcut-import-export.tsx:135
 msgid "Scan QR code"
 msgstr "Scan QR code"
 
@@ -2090,7 +2098,7 @@ msgid "Search my posts"
 msgstr "Search my posts"
 
 #: src/components/related-actions.tsx:592
-#: src/components/shortcuts-settings.tsx:1205
+#: src/components/shortcut-import-export.tsx:420
 #: src/components/status-menu.tsx:610
 msgid "Sharing doesn't seem to work."
 msgstr ""
@@ -2334,291 +2342,287 @@ msgstr ""
 msgid "See all"
 msgstr ""
 
-#: src/components/shortcuts-settings.tsx:50
+#: src/components/shortcut-form.tsx:30
+#: src/components/shortcuts-settings.tsx:46
 msgid "Home / Following"
 msgstr ""
 
-#: src/components/shortcuts-settings.tsx:53
+#: src/components/shortcut-form.tsx:33
+#: src/components/shortcuts-settings.tsx:49
 msgid "Public (Local / Federated)"
 msgstr ""
 
-#: src/components/shortcuts-settings.tsx:55
+#: src/components/shortcut-form.tsx:35
+#: src/components/shortcuts-settings.tsx:51
 msgid "Account"
 msgstr ""
 
-#: src/components/shortcuts-settings.tsx:58
+#: src/components/shortcut-form.tsx:38
+#: src/components/shortcuts-settings.tsx:54
 msgid "Hashtag"
 msgstr ""
 
-#: src/components/shortcuts-settings.tsx:66
+#: src/components/shortcut-form.tsx:46
+#: src/components/shortcuts-settings.tsx:62
 msgid "List ID"
 msgstr ""
 
-#: src/components/shortcuts-settings.tsx:73
+#: src/components/shortcut-form.tsx:53
+#: src/components/shortcuts-settings.tsx:69
 msgid "Local only"
 msgstr ""
 
-#: src/components/shortcuts-settings.tsx:78
-#: src/components/shortcuts-settings.tsx:87
-#: src/components/shortcuts-settings.tsx:125
+#: src/components/shortcut-form.tsx:58
+#: src/components/shortcut-form.tsx:67
+#: src/components/shortcut-form.tsx:105
+#: src/components/shortcuts-settings.tsx:74
+#: src/components/shortcuts-settings.tsx:83
+#: src/components/shortcuts-settings.tsx:121
 #: src/pages/login.tsx:234
 msgid "Server"
 msgstr "Server"
 
-#: src/components/shortcuts-settings.tsx:81
-#: src/components/shortcuts-settings.tsx:90
-#: src/components/shortcuts-settings.tsx:128
+#: src/components/shortcut-form.tsx:61
+#: src/components/shortcut-form.tsx:70
+#: src/components/shortcut-form.tsx:108
+#: src/components/shortcuts-settings.tsx:77
+#: src/components/shortcuts-settings.tsx:86
+#: src/components/shortcuts-settings.tsx:124
 msgid "Optional, e.g. mastodon.social"
 msgstr ""
 
-#: src/components/shortcuts-settings.tsx:96
+#: src/components/shortcut-form.tsx:76
+#: src/components/shortcuts-settings.tsx:92
 msgid "Search term"
 msgstr ""
 
-#: src/components/shortcuts-settings.tsx:99
+#: src/components/shortcut-form.tsx:79
+#: src/components/shortcuts-settings.tsx:95
 msgid "Optional, unless for multi-column mode"
 msgstr ""
 
-#: src/components/shortcuts-settings.tsx:116
+#: src/components/shortcut-form.tsx:96
+#: src/components/shortcuts-settings.tsx:112
 msgid "e.g. PixelArt (Max 5, space-separated)"
 msgstr ""
 
-#: src/components/shortcuts-settings.tsx:120
+#: src/components/shortcut-form.tsx:100
+#: src/components/shortcuts-settings.tsx:116
 #: src/pages/hashtag.tsx:389
 msgid "Media only"
 msgstr ""
 
-#: src/components/shortcuts-settings.tsx:256
+#: src/components/shortcut-form.tsx:115
+msgid "Specific list is optional. For multi-column mode, list is required, else the column will not be shown."
+msgstr ""
+
+#: src/components/shortcut-form.tsx:116
+msgid "For multi-column mode, search term is required, else the column will not be shown."
+msgstr ""
+
+#: src/components/shortcut-form.tsx:117
+msgid "Multiple hashtags are supported. Space-separated."
+msgstr ""
+
+#: src/components/shortcut-form.tsx:194
+msgid "Edit shortcut"
+msgstr ""
+
+#: src/components/shortcut-form.tsx:194
+msgid "Add shortcut"
+msgstr ""
+
+#: src/components/shortcut-form.tsx:230
+msgid "Timeline"
+msgstr ""
+
+#: src/components/shortcut-form.tsx:256
+msgid "List"
+msgstr ""
+
+#: src/components/shortcut-import-export.tsx:92
+msgid "Import/Export <0>Shortcuts</0>"
+msgstr ""
+
+#: src/components/shortcut-import-export.tsx:110
+msgid "Paste shortcuts here"
+msgstr ""
+
+#: src/components/shortcut-import-export.tsx:152
+msgid "Download shortcuts from server"
+msgstr "Download shortcuts from server"
+
+#: src/components/shortcut-import-export.tsx:221
+msgid "* Exists in current shortcuts"
+msgstr ""
+
+#: src/components/shortcut-import-export.tsx:226
+msgid "List may not work if it's from a different account."
+msgstr ""
+
+#: src/components/shortcut-import-export.tsx:236
+msgid "Invalid settings format"
+msgstr ""
+
+#: src/components/shortcut-import-export.tsx:244
+msgid "Append to current shortcuts?"
+msgstr ""
+
+#: src/components/shortcut-import-export.tsx:247
+msgid "Only shortcuts that don't exist in current shortcuts will be appended."
+msgstr "Only shortcuts that don't exist in current shortcuts will be appended."
+
+#: src/components/shortcut-import-export.tsx:269
+msgid "No new shortcuts to import"
+msgstr ""
+
+#: src/components/shortcut-import-export.tsx:284
+msgid "Shortcuts imported. Exceeded max {SHORTCUTS_LIMIT}, so the rest are not imported."
+msgstr ""
+
+#: src/components/shortcut-import-export.tsx:285
+#: src/components/shortcut-import-export.tsx:309
+msgid "Shortcuts imported"
+msgstr ""
+
+#: src/components/shortcut-import-export.tsx:295
+msgid "Import & append…"
+msgstr ""
+
+#: src/components/shortcut-import-export.tsx:303
+msgid "Override current shortcuts?"
+msgstr ""
+
+#: src/components/shortcut-import-export.tsx:304
+msgid "Import shortcuts?"
+msgstr ""
+
+#: src/components/shortcut-import-export.tsx:318
+msgid "or override…"
+msgstr ""
+
+#: src/components/shortcut-import-export.tsx:318
+msgid "Import…"
+msgstr ""
+
+#: src/components/shortcut-import-export.tsx:344
+msgid "Shortcuts copied"
+msgstr ""
+
+#: src/components/shortcut-import-export.tsx:347
+msgid "Unable to copy shortcuts"
+msgstr ""
+
+#: src/components/shortcut-import-export.tsx:378
+msgid "Sync to server"
+msgstr "Sync to server"
+
+#: src/components/shortcut-import-export.tsx:393
+msgid "Shortcut settings copied"
+msgstr ""
+
+#: src/components/shortcut-import-export.tsx:396
+msgid "Unable to copy shortcut settings"
+msgstr ""
+
+#: src/components/shortcut-import-export.tsx:426
+msgid "Share"
+msgstr ""
+
+#. placeholder {0}: shortcutsStr.length
+#: src/components/shortcut-import-export.tsx:432
+msgid "{0, plural, one {# character} other {# characters}}"
+msgstr ""
+
+#: src/components/shortcut-import-export.tsx:444
+msgid "Raw Shortcuts JSON"
+msgstr ""
+
+#: src/components/shortcut-import-export.tsx:457
+msgid "Import/export settings from/to server (Very experimental)"
+msgstr "Import/export settings from/to server (Very experimental)"
+
+#: src/components/shortcuts-settings.tsx:269
 #: src/components/shortcuts.tsx:345
 msgid "Shortcuts"
 msgstr ""
 
-#: src/components/shortcuts-settings.tsx:264
+#: src/components/shortcuts-settings.tsx:277
 msgid "beta"
 msgstr ""
 
-#: src/components/shortcuts-settings.tsx:270
+#: src/components/shortcuts-settings.tsx:283
 msgid "Specify a list of shortcuts that'll appear as:"
 msgstr ""
 
-#: src/components/shortcuts-settings.tsx:276
+#: src/components/shortcuts-settings.tsx:289
 msgid "Floating button"
 msgstr ""
 
-#: src/components/shortcuts-settings.tsx:281
+#: src/components/shortcuts-settings.tsx:294
 msgid "Tab/Menu bar"
 msgstr ""
 
-#: src/components/shortcuts-settings.tsx:286
+#: src/components/shortcuts-settings.tsx:299
 msgid "Multi-column"
 msgstr ""
 
-#: src/components/shortcuts-settings.tsx:353
+#: src/components/shortcuts-settings.tsx:352
 msgid "Not available in current view mode"
 msgstr ""
 
-#: src/components/shortcuts-settings.tsx:372
+#: src/components/shortcuts-settings.tsx:363
 #: src/pages/accounts.tsx:219
 msgid "Move up"
 msgstr ""
 
-#: src/components/shortcuts-settings.tsx:388
+#: src/components/shortcuts-settings.tsx:371
 #: src/pages/accounts.tsx:234
 msgid "Move down"
 msgstr ""
 
-#: src/components/shortcuts-settings.tsx:400
+#: src/components/shortcuts-settings.tsx:378
 #: src/components/status-menu.tsx:745
 #: src/pages/list.tsx:195
 msgid "Edit"
 msgstr ""
 
-#: src/components/shortcuts-settings.tsx:421
+#: src/components/shortcuts-settings.tsx:399
 msgid "Add more than one shortcut/column to make this work."
 msgstr ""
 
-#: src/components/shortcuts-settings.tsx:432
+#: src/components/shortcuts-settings.tsx:410
 msgid "No columns yet. Tap on the Add column button."
 msgstr ""
 
-#: src/components/shortcuts-settings.tsx:433
+#: src/components/shortcuts-settings.tsx:411
 msgid "No shortcuts yet. Tap on the Add shortcut button."
 msgstr ""
 
-#: src/components/shortcuts-settings.tsx:436
+#: src/components/shortcuts-settings.tsx:414
 msgid "Not sure what to add?<0/>Try adding <1>Home / Following and Notifications</1> first."
 msgstr ""
 
-#: src/components/shortcuts-settings.tsx:464
+#: src/components/shortcuts-settings.tsx:442
 msgid "Max {SHORTCUTS_LIMIT} columns"
 msgstr ""
 
-#: src/components/shortcuts-settings.tsx:465
+#: src/components/shortcuts-settings.tsx:443
 msgid "Max {SHORTCUTS_LIMIT} shortcuts"
 msgstr ""
 
-#: src/components/shortcuts-settings.tsx:479
+#: src/components/shortcuts-settings.tsx:457
 #: src/pages/accounts.tsx:360
 msgid "Import/export"
 msgstr ""
 
-#: src/components/shortcuts-settings.tsx:489
+#: src/components/shortcuts-settings.tsx:467
 msgid "Add column…"
 msgstr ""
 
-#: src/components/shortcuts-settings.tsx:490
+#: src/components/shortcuts-settings.tsx:468
 msgid "Add shortcut…"
 msgstr ""
-
-#: src/components/shortcuts-settings.tsx:537
-msgid "Specific list is optional. For multi-column mode, list is required, else the column will not be shown."
-msgstr ""
-
-#: src/components/shortcuts-settings.tsx:538
-msgid "For multi-column mode, search term is required, else the column will not be shown."
-msgstr ""
-
-#: src/components/shortcuts-settings.tsx:539
-msgid "Multiple hashtags are supported. Space-separated."
-msgstr ""
-
-#: src/components/shortcuts-settings.tsx:616
-msgid "Edit shortcut"
-msgstr ""
-
-#: src/components/shortcuts-settings.tsx:616
-msgid "Add shortcut"
-msgstr ""
-
-#: src/components/shortcuts-settings.tsx:652
-msgid "Timeline"
-msgstr ""
-
-#: src/components/shortcuts-settings.tsx:678
-msgid "List"
-msgstr ""
-
-#: src/components/shortcuts-settings.tsx:818
-msgid "Import/Export <0>Shortcuts</0>"
-msgstr ""
-
-#: src/components/shortcuts-settings.tsx:836
-msgid "Paste shortcuts here"
-msgstr ""
-
-#: src/components/shortcuts-settings.tsx:872
-msgid "Downloading saved shortcuts from server…"
-msgstr "Downloading saved shortcuts from server…"
-
-#: src/components/shortcuts-settings.tsx:900
-msgid "Unable to download shortcuts"
-msgstr ""
-
-#: src/components/shortcuts-settings.tsx:903
-msgid "Download shortcuts from server"
-msgstr "Download shortcuts from server"
-
-#: src/components/shortcuts-settings.tsx:972
-msgid "* Exists in current shortcuts"
-msgstr ""
-
-#: src/components/shortcuts-settings.tsx:977
-msgid "List may not work if it's from a different account."
-msgstr ""
-
-#: src/components/shortcuts-settings.tsx:987
-msgid "Invalid settings format"
-msgstr ""
-
-#: src/components/shortcuts-settings.tsx:995
-msgid "Append to current shortcuts?"
-msgstr ""
-
-#: src/components/shortcuts-settings.tsx:998
-msgid "Only shortcuts that don’t exist in current shortcuts will be appended."
-msgstr ""
-
-#: src/components/shortcuts-settings.tsx:1020
-msgid "No new shortcuts to import"
-msgstr ""
-
-#: src/components/shortcuts-settings.tsx:1035
-msgid "Shortcuts imported. Exceeded max {SHORTCUTS_LIMIT}, so the rest are not imported."
-msgstr ""
-
-#: src/components/shortcuts-settings.tsx:1036
-#: src/components/shortcuts-settings.tsx:1060
-msgid "Shortcuts imported"
-msgstr ""
-
-#: src/components/shortcuts-settings.tsx:1046
-msgid "Import & append…"
-msgstr ""
-
-#: src/components/shortcuts-settings.tsx:1054
-msgid "Override current shortcuts?"
-msgstr ""
-
-#: src/components/shortcuts-settings.tsx:1055
-msgid "Import shortcuts?"
-msgstr ""
-
-#: src/components/shortcuts-settings.tsx:1069
-msgid "or override…"
-msgstr ""
-
-#: src/components/shortcuts-settings.tsx:1069
-msgid "Import…"
-msgstr ""
-
-#: src/components/shortcuts-settings.tsx:1093
-msgid "Shortcuts copied"
-msgstr ""
-
-#: src/components/shortcuts-settings.tsx:1096
-msgid "Unable to copy shortcuts"
-msgstr ""
-
-#: src/components/shortcuts-settings.tsx:1148
-msgid "Saving shortcuts to server…"
-msgstr "Saving shortcuts to server…"
-
-#: src/components/shortcuts-settings.tsx:1155
-msgid "Shortcuts saved"
-msgstr ""
-
-#: src/components/shortcuts-settings.tsx:1160
-msgid "Unable to save shortcuts"
-msgstr ""
-
-#: src/components/shortcuts-settings.tsx:1163
-msgid "Sync to server"
-msgstr "Sync to server"
-
-#: src/components/shortcuts-settings.tsx:1178
-msgid "Shortcut settings copied"
-msgstr ""
-
-#: src/components/shortcuts-settings.tsx:1181
-msgid "Unable to copy shortcut settings"
-msgstr ""
-
-#: src/components/shortcuts-settings.tsx:1211
-msgid "Share"
-msgstr ""
-
-#. placeholder {0}: shortcutsStr.length
-#: src/components/shortcuts-settings.tsx:1217
-msgid "{0, plural, one {# character} other {# characters}}"
-msgstr ""
-
-#: src/components/shortcuts-settings.tsx:1229
-msgid "Raw Shortcuts JSON"
-msgstr ""
-
-#: src/components/shortcuts-settings.tsx:1242
-msgid "Import/export settings from/to server (Very experimental)"
-msgstr "Import/export settings from/to server (Very experimental)"
 
 #: src/components/status-actions.tsx:312
 #: src/components/status-menu.tsx:333
@@ -3058,6 +3062,26 @@ msgstr "Attachment #{i} failed"
 #: src/hooks/use-compose-media.ts:133
 msgid "{0, plural, one {File {1} is not supported.} other {Files {2} are not supported.}}"
 msgstr "{0, plural, one {File {1} is not supported.} other {Files {2} are not supported.}}"
+
+#: src/hooks/use-shortcut-cloud-sync.ts:29
+msgid "Downloading saved shortcuts from server…"
+msgstr "Downloading saved shortcuts from server…"
+
+#: src/hooks/use-shortcut-cloud-sync.ts:51
+msgid "Unable to download shortcuts"
+msgstr ""
+
+#: src/hooks/use-shortcut-cloud-sync.ts:83
+msgid "Saving shortcuts to server…"
+msgstr "Saving shortcuts to server…"
+
+#: src/hooks/use-shortcut-cloud-sync.ts:87
+msgid "Shortcuts saved"
+msgstr ""
+
+#: src/hooks/use-shortcut-cloud-sync.ts:92
+msgid "Unable to save shortcuts"
+msgstr ""
 
 #: src/pages/account-statuses.tsx:272
 msgid "Account posts"

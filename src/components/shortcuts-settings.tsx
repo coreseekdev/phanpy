@@ -3,24 +3,27 @@ import styles from './shortcuts-settings.module.css';
 import { useAutoAnimate } from '@formkit/auto-animate/preact';
 import { msg, t } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useState } from 'preact/hooks';
 import { useSnapshot } from 'valtio';
 
 import floatingButtonUrl from '../assets/floating-button.svg';
 import multiColumnUrl from '../assets/multi-column.svg';
 import tabMenuBarUrl from '../assets/tab-menu-bar.svg';
 
+import { api } from '../utils/api';
 import { fetchFollowedTags } from '../utils/followed-tags';
 import { getLists, getListTitle } from '../utils/lists';
 import pmem from '../utils/pmem';
 import states from '../utils/states';
-import { getCurrentAccountID } from '../utils/store-utils';
+import { getCurrentAccount, getCurrentAccountID } from '../utils/store-utils';
 
 import AsyncText from './AsyncText';
 import Icon from './icon';
 import Modal from './modal';
 import ShortcutForm from './shortcut-form';
 import ImportExport from './shortcut-import-export';
+import { useShortcutsList } from '../hooks/use-shortcuts-list';
+import { useShortcutForm } from '../hooks/use-shortcut-form';
 
 export const SHORTCUTS_LIMIT = 9;
 
@@ -232,11 +235,27 @@ interface ShortcutsSettingsProps {
 function ShortcutsSettings({ onClose }: ShortcutsSettingsProps) {
   const { _ } = useLingui();
   const snapStates = useSnapshot(states);
-  const { shortcuts } = snapStates;
-  const [showForm, setShowForm] = useState<any>(false);
   const [showImportExport, setShowImportExport] = useState(false);
 
   const [shortcutsListParent] = useAutoAnimate();
+
+  const {
+    shortcuts,
+    moveShortcut,
+    canMoveUp,
+    canMoveDown,
+    isExcludedViewMode,
+    getShortcutMeta,
+    isLimitReached,
+  } = useShortcutsList();
+
+  const {
+    showForm,
+    openAddForm,
+    openEditForm,
+    closeForm,
+    handleSubmit,
+  } = useShortcutForm();
 
   return (
     <div id="shortcuts-settings-container" class="sheet" tabindex="-1">
@@ -306,29 +325,15 @@ function ShortcutsSettings({ onClose }: ShortcutsSettingsProps) {
           <>
             <ol class={styles['shortcuts-list']} ref={shortcutsListParent}>
               {shortcuts.filter(Boolean).map((shortcut, i) => {
-                // const key = i + Object.values(shortcut);
                 const key = Object.values(shortcut).join('-');
                 const { type } = shortcut;
                 if (!SHORTCUTS_META[type]) return null;
-                let { icon, title, subtitle, excludeViewMode } =
-                  SHORTCUTS_META[type];
-                if (typeof title === 'function') {
-                  title = title(shortcut, i);
-                } else {
-                  title = _(title);
-                }
-                if (typeof subtitle === 'function') {
-                  subtitle = subtitle(shortcut, i);
-                } else {
-                  subtitle = _(subtitle);
-                }
-                if (typeof icon === 'function') {
-                  icon = icon(shortcut, i);
-                }
-                if (typeof excludeViewMode === 'function') {
-                  excludeViewMode = excludeViewMode(shortcut, i);
-                }
-                const excludedViewMode = excludeViewMode?.includes(
+
+                const meta = getShortcutMeta(shortcut, i);
+                const { icon, title, subtitle } = meta;
+                const excludedViewMode = isExcludedViewMode(
+                  shortcut,
+                  i,
                   snapStates.settings.shortcutsViewMode,
                 );
                 return (
@@ -352,44 +357,23 @@ function ShortcutsSettings({ onClose }: ShortcutsSettingsProps) {
                       <button
                         type="button"
                         class="plain small"
-                        disabled={i === 0}
-                        onClick={() => {
-                          const shortcutsArr = Array.from(states.shortcuts);
-                          if (i > 0) {
-                            const temp = states.shortcuts[i - 1];
-                            shortcutsArr[i - 1] = shortcut;
-                            shortcutsArr[i] = temp;
-                            states.shortcuts = shortcutsArr;
-                          }
-                        }}
+                        disabled={!canMoveUp(i)}
+                        onClick={() => moveShortcut(i, 'up')}
                       >
                         <Icon icon="arrow-up" alt={t`Move up`} />
                       </button>
                       <button
                         type="button"
                         class="plain small"
-                        disabled={i === shortcuts.length - 1}
-                        onClick={() => {
-                          const shortcutsArr = Array.from(states.shortcuts);
-                          if (i < states.shortcuts.length - 1) {
-                            const temp = states.shortcuts[i + 1];
-                            shortcutsArr[i + 1] = shortcut;
-                            shortcutsArr[i] = temp;
-                            states.shortcuts = shortcutsArr;
-                          }
-                        }}
+                        disabled={!canMoveDown(i)}
+                        onClick={() => moveShortcut(i, 'down')}
                       >
                         <Icon icon="arrow-down" alt={t`Move down`} />
                       </button>
                       <button
                         type="button"
                         class="plain small"
-                        onClick={() => {
-                          setShowForm({
-                            shortcut,
-                            shortcutIndex: i,
-                          });
-                        }}
+                        onClick={() => openEditForm(shortcut, i)}
                       >
                         <Icon icon="pencil" alt={t`Edit`} />
                       </button>
@@ -474,8 +458,8 @@ function ShortcutsSettings({ onClose }: ShortcutsSettingsProps) {
           </button>
           <button
             type="button"
-            disabled={shortcuts.length >= SHORTCUTS_LIMIT}
-            onClick={() => setShowForm(true)}
+            disabled={isLimitReached}
+            onClick={openAddForm}
           >
             <Icon icon="plus" />{' '}
             <span>
@@ -490,22 +474,15 @@ function ShortcutsSettings({ onClose }: ShortcutsSettingsProps) {
         <Modal
           onClick={(e) => {
             if (e.target === e.currentTarget) {
-              setShowForm(false);
+              closeForm();
             }
           }}
         >
           <ShortcutForm
-            shortcut={showForm.shortcut}
-            shortcutIndex={showForm.shortcutIndex}
-            onSubmit={({ result, mode }) => {
-              console.log('onSubmit', result);
-              if (mode === 'edit') {
-                states.shortcuts[showForm.shortcutIndex] = result;
-              } else {
-                states.shortcuts.push(result);
-              }
-            }}
-            onClose={() => setShowForm(false)}
+            shortcut={typeof showForm === 'object' ? showForm.shortcut : undefined}
+            shortcutIndex={typeof showForm === 'object' ? showForm.shortcutIndex : undefined}
+            onSubmit={handleSubmit}
+            onClose={closeForm}
           />
         </Modal>
       )}
