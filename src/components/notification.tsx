@@ -12,14 +12,13 @@ import { getCurrentAccountID } from '../utils/store-utils';
 import FollowRequestButtons from './follow-request-buttons';
 import Icon from './icon';
 import Link from './link';
-import NameText from './name-text';
 import NOTIFICATION_ICONS from './notification/notification-icons';
-import notificationTextContent from './notification/notification-text-content';
 import { SEVERED_RELATIONSHIPS_TEXT, MODERATION_WARNING_TEXT } from './notification/notification-text-constants';
 import { analyzeNotificationTypes, determinePollType, calculateNotificationCount, checkIsFiltered } from './notification/notification-utils';
 import { NotificationAvatars, SampleNotificationAvatars } from './notification/notification-avatars';
 import { NotificationStatuses, NotificationStatus } from './notification/notification-statuses';
 import { NotificationIcon } from './notification/notification-icon';
+import { NotificationTextRenderer } from './notification/notification-text-renderer';
 
 const AVATARS_LIMIT = 30;
 
@@ -76,82 +75,18 @@ function Notification({
   const { adjustedType: analyzedType } = analyzeNotificationTypes(notification);
   type = analyzedType;
 
-  let text: any;
-  if (type === 'poll') {
-    const pollType = determinePollType(isSelf, !!isVoted);
-    text = notificationTextContent[pollType];
-  } else if (notificationTextContent[type]) {
-    text = notificationTextContent[type];
-  } else {
-    text = t`[Unknown notification type: ${type}]`;
-  }
-
   const Subject = ({ clickable, ...props }: { clickable?: boolean; [key: string]: unknown }) =>
     clickable ? (
-      <b tabIndex="0" onClick={handleOpenGenericAccounts} {...props} />
+      <b tabIndex="0" onClick={() => console.log('Subject clicked')} {...props} />
     ) : (
       <b {...props} />
     );
 
-  const diffCount =
-    notificationsCount > 0 && notificationsCount > sampleAccounts?.length;
-  const expandAccounts = diffCount ? 'remote' : 'local';
-
-  if (typeof text === 'function') {
-    const count = calculateNotificationCount(type, notificationsCount, sampleAccounts, _accounts, status);
-    const postsCount = _statuses?.length || (status ? 1 : 0);
-    if (type === 'admin.report') {
-      const targetAccount = report?.targetAccount;
-      if (targetAccount) {
-        text = text({
-          account: <NameText account={account} showAvatar />,
-          targetAccount: <NameText account={targetAccount} showAvatar />,
-        });
-      }
-    } else if (type === 'severed_relationships') {
-      const targetName = event?.targetName;
-      if (targetName) {
-        text = text({ name: targetName });
-      }
-    } else if (
-      (type === 'emoji_reaction' || type === 'pleroma:emoji_reaction') &&
-      notification.emoji
-    ) {
-      const emojiURL =
-        notification.emoji_url ||
-        status?.emojis?.find?.(
-          (emoji: any) =>
-            emoji?.shortcode ===
-            notification.emoji.replace(/^:/, '').replace(/:$/, ''),
-        );
-      text = text({
-        account: <NameText account={account} showAvatar />,
-        emoji: notification.emoji,
-        emojiURL,
-      });
-    } else if (type === 'annual_report') {
-      text = text({
-        ...notification.annualReport,
-      });
-    } else {
-      text = text({
-        account: account ? (
-          <NameText account={account} showAvatar />
-        ) : (
-          sampleAccounts?.[0] && (
-            <NameText account={sampleAccounts[0]} showAvatar />
-          )
-        ),
-        count,
-        postsCount,
-        postType: isReplyToOthers ? 'reply' : 'post',
-        components: { Subject },
-      });
-    }
-  }
-
   const formattedCreatedAt =
     notification.createdAt && new Date(notification.createdAt).toLocaleString();
+
+  const count = calculateNotificationCount(type, notificationsCount, sampleAccounts, _accounts, status);
+  const postsCount = _statuses?.length || (status ? 1 : 0);
 
   console.debug('RENDER Notification', notification.id);
 
@@ -184,7 +119,26 @@ function Notification({
       <div class="notification-content">
         {type !== 'mention' && type !== 'quote' && type !== 'mention+quote' && (
           <>
-            <p>{text}</p>
+            <NotificationTextRenderer
+              type={type}
+              account={account}
+              sampleAccounts={sampleAccounts}
+              _accounts={_accounts}
+              _statuses={_statuses}
+              status={status}
+              report={report}
+              event={event}
+              annualReport={annualReport}
+              isSelf={isSelf}
+              isVoted={!!isVoted}
+              isReplyToOthers={isReplyToOthers}
+              notificationsCount={notificationsCount}
+              count={count}
+              postsCount={postsCount}
+              postType={isReplyToOthers ? 'reply' : 'post'}
+              notification={notification}
+              components={{ Subject }}
+            />
             {type === 'follow_request' && (
               <FollowRequestButtons accountID={account.id} />
             )}
