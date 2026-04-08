@@ -1,7 +1,5 @@
-import styles from './compose.module.css';
-
 import type { Status } from 'masto';
-import { msg } from '@lingui/core/macro';
+import { msg, plural } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { MenuDivider, MenuItem } from '@szhsin/react-menu';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
@@ -17,7 +15,7 @@ import localeMatch from '../utils/locale-match';
 import localeCode2Text from '../utils/localeCode2Text';
 import mem from '../utils/mem';
 import openCompose from '../utils/open-compose';
-import { getPostQuoteApprovalPolicy } from '../utils/quote-utils';
+import { getPostQuoteApprovalPolicy, supportsNativeQuote } from '../utils/quote-utils';
 import RTF from '../utils/relative-time-format';
 import showToast from '../utils/show-toast';
 import states from '../utils/states';
@@ -36,7 +34,6 @@ import visibilityIconsMap from '../utils/visibility-icons-map';
 import visibilityText from '../utils/visibility-text';
 
 import AccountBlock from './account-block';
-// import Avatar from './avatar';
 import CameraCaptureInput, {
   supportsCameraCapture,
 } from './camera-capture-input';
@@ -167,17 +164,14 @@ function Compose({
   const rtf = RTF(i18n.locale);
   const lf = LF(i18n.locale);
 
-  console.warn('RENDER COMPOSER');
   const { masto, instance } = api();
   const [uiState, setUIState] = useState<string>('default');
   const UID = useRef(draftStatus?.uid || uid());
-  console.log('Compose UID', UID.current);
 
   const currentAccount = useMemo(getCurrentAccount, []);
   const currentAccountInfo = currentAccount.info;
 
   const configuration = getCurrentInstanceConfiguration();
-  console.log('⚙️ Configuration', configuration);
 
   const {
     statuses: {
@@ -302,7 +296,6 @@ function Compose({
       if (cursorPosition !== undefined) {
         textareaRef.current.setSelectionRange(cursorPosition, cursorPosition);
       }
-      console.debug('FOCUS textarea');
       textareaRef.current?.focus();
     }, 300);
   };
@@ -460,7 +453,6 @@ function Compose({
           const statusSource = await masto.v1.statuses
             .$select(editStatus.id)
             .source.fetch();
-          console.log({ statusSource });
           const { text, spoilerText } = statusSource;
           textareaRef.current.value = text;
           textareaRef.current.dataset.source = text;
@@ -490,7 +482,6 @@ function Compose({
       })();
     } else {
       focusTextarea();
-      console.log('Apply prefs', prefs);
       if (prefs['posting:default:visibility']) {
         setVisibility(prefs['posting:default:visibility'].toLowerCase());
       }
@@ -589,7 +580,6 @@ function Compose({
 
     // check if loading
     if (uiState === 'loading') {
-      console.log('canClose', { uiState });
       return false;
     }
 
@@ -599,7 +589,6 @@ function Compose({
       .replace(/^\p{White_Space}+|\p{White_Space}+$/gu, '');
     const hasMediaAttachments = mediaAttachments.length > 0;
     if (!hasValue && !hasMediaAttachments) {
-      console.log('canClose', { value, mediaAttachments });
       return true;
     }
 
@@ -608,7 +597,6 @@ function Compose({
       mediaAttachments.length > 0 &&
       mediaAttachments.every((media) => media.id);
     if (hasIDMediaAttachments) {
-      console.log('canClose', { hasIDMediaAttachments });
       return true;
     }
 
@@ -618,27 +606,14 @@ function Compose({
       replyToStatus && value.trim() === `@${replyToStatus.account.acct}`;
     // TODO: check for mentions, or maybe just generic "@username<space>", including multiple mentions like "@username1<space>@username2<space>"
     if (!isSelf && hasOnlyAcct) {
-      console.log('canClose', { isSelf, hasOnlyAcct });
       return true;
     }
 
     // check if status is same with source
     const sameWithSource = value === dataset?.source;
     if (sameWithSource) {
-      console.log('canClose', { sameWithSource });
       return true;
     }
-
-    console.log('canClose', {
-      value,
-      hasMediaAttachments,
-      hasIDMediaAttachments,
-      poll,
-      isSelf,
-      hasOnlyAcct,
-      sameWithSource,
-      uiState,
-    });
 
     return false;
   };
@@ -919,23 +894,6 @@ function Compose({
                   class="plain4 pop-button"
                   disabled={uiState === 'loading'}
                   onClick={() => {
-                    // If there are non-ID media attachments (not yet uploaded), show confirmation dialog because they are not going to be passed to the new window
-                    // const containNonIDMediaAttachments =
-                    //   mediaAttachments.length > 0 &&
-                    //   mediaAttachments.some((media) => !media.id);
-                    // if (containNonIDMediaAttachments) {
-                    //   const yes = confirm(
-                    //     'You have media attachments that are not yet uploaded. Opening a new window will discard them and you will need to re-attach them. Are you sure you want to continue?',
-                    //   );
-                    //   if (!yes) {
-                    //     return;
-                    //   }
-                    // }
-
-                    // const mediaAttachmentsWithIDs = mediaAttachments.filter(
-                    //   (media) => media.id,
-                    // );
-
                     const newWin = openCompose({
                       editStatus,
                       replyToStatus,
@@ -990,19 +948,6 @@ function Compose({
                 class="light pop-button"
                 disabled={uiState === 'loading'}
                 onClick={() => {
-                  // If there are non-ID media attachments (not yet uploaded), show confirmation dialog because they are not going to be passed to the new window
-                  // const containNonIDMediaAttachments =
-                  //   mediaAttachments.length > 0 &&
-                  //   mediaAttachments.some((media) => !media.id);
-                  // if (containNonIDMediaAttachments) {
-                  //   const yes = confirm(
-                  //     'You have media attachments that are not yet uploaded. Opening a new window will discard them and you will need to re-attach them. Are you sure you want to continue?',
-                  //   );
-                  //   if (!yes) {
-                  //     return;
-                  //   }
-                  // }
-
                   if (!window.opener) {
                     alert(t`Looks like you closed the parent window.`);
                     return;
@@ -1020,10 +965,6 @@ function Compose({
                     const yes = confirm(confirmText);
                     if (!yes) return;
                   }
-
-                  // const mediaAttachmentsWithIDs = mediaAttachments.filter(
-                  //   (media) => media.id,
-                  // );
 
                   onClose({
                     fn: () => {
@@ -1805,7 +1746,6 @@ function Compose({
           <GIFPickerModal
             onClose={() => setShowGIFPicker(false)}
             onSelect={({ url, type, alt_text }) => {
-              console.log('GIF URL', url);
               if (mediaAttachments.length >= maxMediaAttachments) {
                 alert(
                   plural(maxMediaAttachments, {
