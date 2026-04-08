@@ -3,7 +3,6 @@ import { msg, plural } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { MenuDivider, MenuItem } from '@szhsin/react-menu';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { useHotkeys } from 'react-hotkeys-hook';
 import { uid } from 'uid/single';
 import { useSnapshot } from 'valtio';
 
@@ -61,6 +60,8 @@ import { useComposeFormSubmit } from '../hooks/use-compose-form-submit';
 import { useComposeMedia } from '../hooks/use-compose-media';
 import { useComposeDraft } from '../hooks/use-compose-draft';
 import { useComposeQuote } from '../hooks/use-compose-quote';
+import { useComposeCharacterCount } from '../hooks/use-compose-character-count';
+import { useComposeCloseConfirmation } from '../hooks/use-compose-close-confirmation';
 
 const supportedLanguagesMap = supportedLanguages.reduce((acc, l) => {
   const [code, common, native] = l;
@@ -102,14 +103,6 @@ const DEFAULT_LANG = localeMatch(
   'en',
 );
 
-// https://github.com/mastodon/mastodon/blob/c4a429ed47e85a6bbf0d470a41cc2f64cf120c19/app/javascript/mastodon/features/compose/util/counter.js
-const usernameRegex = /(^|[^\/\w])[@＠](([a-z0-9_]+)@[a-z0-9\.\-]+[a-z0-9]+)/gi;
-const urlPlaceholder = '$2xxxxxxxxxxxxxxxxxxxxxxx';
-function countableText(inputText) {
-  return inputText
-    .replace(urlRegexObj, urlPlaceholder)
-    .replace(usernameRegex, '$1@$3');
-}
 
 // const rtf = new Intl.RelativeTimeFormat();
 const LF = mem((locale) => new Intl.ListFormat(locale || undefined));
@@ -574,135 +567,21 @@ function Compose({
 
   const formRef = useRef();
 
-  const beforeUnloadCopy = t`You have unsaved changes. Discard this post?`;
-  const canClose = () => {
-    const { value, dataset } = textareaRef.current;
+  const { updateCharCount } = useComposeCharacterCount({
+    textareaRef,
+    spoilerTextRef,
+  });
 
-    // check if loading
-    if (uiState === 'loading') {
-      return false;
-    }
-
-    // check for status and media attachments
-    const hasValue = (value || '')
-      .trim()
-      .replace(/^\p{White_Space}+|\p{White_Space}+$/gu, '');
-    const hasMediaAttachments = mediaAttachments.length > 0;
-    if (!hasValue && !hasMediaAttachments) {
-      return true;
-    }
-
-    // check if all media attachments have IDs
-    const hasIDMediaAttachments =
-      mediaAttachments.length > 0 &&
-      mediaAttachments.every((media) => media.id);
-    if (hasIDMediaAttachments) {
-      return true;
-    }
-
-    // check if status contains only "@acct", if replying
-    const isSelf = replyToStatus?.account.id === currentAccountInfo.id;
-    const hasOnlyAcct =
-      replyToStatus && value.trim() === `@${replyToStatus.account.acct}`;
-    // TODO: check for mentions, or maybe just generic "@username<space>", including multiple mentions like "@username1<space>@username2<space>"
-    if (!isSelf && hasOnlyAcct) {
-      return true;
-    }
-
-    // check if status is same with source
-    const sameWithSource = value === dataset?.source;
-    if (sameWithSource) {
-      return true;
-    }
-
-    return false;
-  };
-
-  const confirmClose = () => {
-    if (!canClose()) {
-      const yes = confirm(beforeUnloadCopy);
-      return yes;
-    }
-    return true;
-  };
-
-  useEffect(() => {
-    // Show warning if user tries to close window with unsaved changes
-    const handleBeforeUnload = (e) => {
-      if (!canClose()) {
-        e.preventDefault();
-        e.returnValue = beforeUnloadCopy;
-      }
-    };
-    window.addEventListener('beforeunload', handleBeforeUnload, {
-      capture: true,
-    });
-    return () =>
-      window.removeEventListener('beforeunload', handleBeforeUnload, {
-        capture: true,
-      });
-  }, []);
-
-  const getCharCount = () => {
-    const { value } = textareaRef.current;
-    const { value: spoilerText } = spoilerTextRef.current;
-    return stringLength(countableText(value)) + stringLength(spoilerText);
-  };
-  const updateCharCount = () => {
-    const count = getCharCount();
-    states.composerCharacterCount = count;
-  };
-  useEffect(updateCharCount, []);
-
-  const supportsCloseWatcher = window.CloseWatcher;
-  const escDownRef = useRef(false);
-  useHotkeys(
-    'esc',
-    () => {
-      escDownRef.current = true;
-      // This won't be true if this event is already handled and not propagated 🤞
-    },
-    {
-      enabled: !supportsCloseWatcher,
-      enableOnFormTags: true,
-      useKey: true,
-      ignoreEventWhen: (e) => e.metaKey || e.ctrlKey || e.altKey || e.shiftKey,
-    },
-  );
-  useHotkeys(
-    'esc',
-    () => {
-      if (!standalone && escDownRef.current && confirmClose()) {
-        onClose();
-      }
-      escDownRef.current = false;
-    },
-    {
-      enabled: !supportsCloseWatcher,
-      enableOnFormTags: true,
-      // Use keyup because Esc keydown will close the confirm dialog on Safari
-      keyup: true,
-      ignoreEventWhen: (e) => {
-        const modals = document.querySelectorAll('#modal-container > *');
-        const hasModal = !!modals;
-        const hasOnlyComposer =
-          modals.length === 1 && modals[0].querySelector('#compose-container');
-        return (
-          (hasModal && !hasOnlyComposer) ||
-          e.metaKey ||
-          e.ctrlKey ||
-          e.altKey ||
-          e.shiftKey
-        );
-      },
-      useKey: true,
-    },
-  );
-  useCloseWatcher(() => {
-    if (!standalone && confirmClose()) {
-      onClose();
-    }
-  }, []);
+  const { canClose, confirmClose } = useComposeCloseConfirmation({
+    uiState,
+    mediaAttachments,
+    replyToStatus,
+    editStatus,
+    currentAccountInfo,
+    textareaRef,
+    standalone,
+    onClose,
+  });
 
   useEffect(() => {
     const handleItems = (e) => {
