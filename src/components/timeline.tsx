@@ -30,11 +30,11 @@ import useScrollFn from '../utils/useScrollFn';
 import Icon from './icon';
 import Link from './link';
 import MediaPost from './media-post';
-import NavMenu from './nav-menu';
 import Status from './status';
 import StatusCarousel from './status-carousel';
 import TimelineStatusCompact from './timeline-status-compact';
 import TimelineHeader from './timeline/timeline-header';
+import TimelineLoading from './timeline/timeline-loading';
 import { useJHotkeys, useKHotkeys, useOHotkeys } from './timeline-hooks';
 
 interface TimelineProps {
@@ -440,21 +440,7 @@ function Timeline({
                 ))}
             </>
           ) : uiState === 'loading' ? (
-            <ul class="timeline">
-              {Array.from({ length: 5 }).map((_, i) =>
-                view === 'media' ? (
-                  <div
-                    style={{
-                      height: '50vh',
-                    }}
-                  />
-                ) : (
-                  <li key={i}>
-                    <Status skeleton mediaFirst={mediaFirst} />
-                  </li>
-                ),
-              )}
-            </ul>
+            <TimelineLoading view={view} mediaFirst={mediaFirst} />
           ) : (
             uiState !== 'error' &&
             uiState !== 'start' && <p class="ui-state">{emptyText}</p>
