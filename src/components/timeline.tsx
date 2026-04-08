@@ -36,6 +36,7 @@ import TimelineStatusCompact from './timeline-status-compact';
 import TimelineHeader from './timeline/timeline-header';
 import TimelineLoading from './timeline/timeline-loading';
 import TimelineEmpty from './timeline/timeline-empty';
+import TimelineError from './timeline/timeline-error';
 import { useJHotkeys, useKHotkeys, useOHotkeys } from './timeline-hooks';
 
 interface TimelineProps {
@@ -447,14 +448,10 @@ function Timeline({
             uiState !== 'start' && <TimelineEmpty emptyText={emptyText} />
           )}
           {uiState === 'error' && (
-            <p class="ui-state">
-              {errorText}
-              <br />
-              <br />
-              <button type="button" onClick={() => loadItems(!items.length)}>
-                <Trans>Try again</Trans>
-              </button>
-            </p>
+            <TimelineError
+              errorText={errorText}
+              onRetry={() => loadItems(!items.length)}
+            />
           )}
         </div>
       </div>
