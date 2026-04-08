@@ -1,7 +1,7 @@
 import styles from './custom-emojis-modal.module.css';
 
 import { Trans, useLingui } from '@lingui/react/macro';
-import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
+import { useCallback, useRef, useState } from 'preact/hooks';
 
 import store from '../utils/store';
 
@@ -16,11 +16,6 @@ import useCustomEmojisLoader from './use-custom-emojis-loader';
 import useEmojiCategories from './use-emoji-categories';
 import useRecentlyUsedEmojis from './use-recently-used-emojis';
 import useEmojiSearch from './use-emoji-search';
-
-const CUSTOM_EMOJIS_COUNT = 100;
-const EMOJI_SIZE_MIN = 1;
-const EMOJI_SIZE_MAX = 2;
-const EMOJI_SIZE_STEP = 0.5;
 
 const CUSTOM_EMOJI_SIZE = 'composer-customEmojiSize';
 
