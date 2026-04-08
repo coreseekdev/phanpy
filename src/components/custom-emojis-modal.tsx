@@ -16,6 +16,7 @@ import store from '../utils/store';
 import CustomEmojiButton from './custom-emoji-button';
 import type { CustomEmojiData } from './custom-emoji-button';
 import CustomEmojisList from './custom-emojis-list';
+import EmojiSizeControls from './emoji-size-controls';
 import Icon from './icon';
 import Loader from './loader';
 
@@ -95,25 +96,6 @@ function CustomEmojisModal({
   const [emojiSize, setEmojiSize] = useState(
     store.local.get(CUSTOM_EMOJI_SIZE) || EMOJI_SIZE_MIN,
   );
-  const onEmojiSizeDecrease = useCallback(() => {
-    const newSize = Math.max(EMOJI_SIZE_MIN, emojiSize - EMOJI_SIZE_STEP);
-    setEmojiSize(newSize);
-    if (newSize === EMOJI_SIZE_MIN) {
-      store.local.del(CUSTOM_EMOJI_SIZE);
-    } else {
-      store.local.set(CUSTOM_EMOJI_SIZE, newSize);
-    }
-  }, [emojiSize]);
-
-  const onEmojiSizeIncrease = useCallback(() => {
-    const newSize = Math.min(EMOJI_SIZE_MAX, emojiSize + EMOJI_SIZE_STEP);
-    setEmojiSize(newSize);
-    if (newSize === EMOJI_SIZE_MIN) {
-      store.local.del(CUSTOM_EMOJI_SIZE);
-    } else {
-      store.local.set(CUSTOM_EMOJI_SIZE, newSize);
-    }
-  }, [emojiSize]);
 
   const onFind = useCallback(
     (e: { target: { value: string } }) => {
@@ -280,24 +262,7 @@ function CustomEmojisModal({
                   )}
               </div>
             )}
-            <div class={styles['size-range']}>
-              <button
-                type="button"
-                class="plain4"
-                onClick={onEmojiSizeDecrease}
-                disabled={emojiSize <= EMOJI_SIZE_MIN}
-              >
-                <Icon icon="zoom-out" size="l" alt={t`Zoom out`} />
-              </button>
-              <button
-                type="button"
-                class="plain4"
-                onClick={onEmojiSizeIncrease}
-                disabled={emojiSize >= EMOJI_SIZE_MAX}
-              >
-                <Icon icon="zoom-in" size="l" alt={t`Zoom in`} />
-              </button>
-            </div>
+            <EmojiSizeControls emojiSize={emojiSize} onSizeChange={setEmojiSize} />
           </>
         ) : (
           <div class="ui-state">
