@@ -91,6 +91,7 @@ import {
   checkDifferentLanguage,
 } from './status-utils';
 import { useStatusHotkeys } from '../hooks/useStatusHotkeys';
+import { useStatusModals, StatusModals } from '../hooks/useStatusModals';
 
 const SHOW_COMMENT_COUNT_LIMIT = 280;
 const INLINE_TRANSLATE_LIMIT = 140;
@@ -568,11 +569,12 @@ function Status({
     contentLength,
   ]);
 
-  const [showEdited, setShowEdited] = useState(false);
-  const [showEmbed, setShowEmbed] = useState(false);
-  const [showQuoteSettings, setShowQuoteSettings] = useState(false);
-  const [showQuotes, setShowQuotes] = useState(false);
-  const [showQuoteChain, setShowQuoteChain] = useState(false);
+  const [modalState, modalHandlers] = useStatusModals({
+    status,
+    instance,
+    statusRef,
+    postQuoteApprovalPolicy,
+  });
 
   const spoilerContentRef = useTruncated();
   const contentRef = useTruncated();
@@ -949,11 +951,11 @@ function Status({
     allowContextMenu,
     tooManyMentions,
     mentionsCount,
-    showEdited,
-    setShowEmbed,
-    setShowQuoteSettings,
-    setShowQuotes,
-    setShowQuoteChain,
+    showEdited: modalState.showEdited,
+    setShowEmbed: modalHandlers.setShowEmbed,
+    setShowQuoteSettings: modalHandlers.setShowQuoteSettings,
+    setShowQuotes: modalHandlers.setShowQuotes,
+    setShowQuoteChain: modalHandlers.setShowQuoteChain,
     onStatusLinkClick,
     fetchBoostedLikedByAccounts,
     confirmBoostStatus,
@@ -1461,7 +1463,7 @@ function Status({
                           class="edited"
                           datetime={editedAtDate.toISOString()}
                           onClick={() => {
-                            setShowEdited(id);
+                            modalHandlers.setShowEdited(id);
                           }}
                         >
                           {editedDateText}
@@ -1475,90 +1477,14 @@ function Status({
             </>
           )}
         </div>
-        {!!showEdited && (
-          <Modal
-            onClick={(e) => {
-              if (e.target === e.currentTarget) {
-                setShowEdited(false);
-                // statusRef.current?.focus();
-              }
-            }}
-          >
-            <EditedAtModal
-              statusID={showEdited}
-              instance={instance}
-              fetchStatusHistory={() => {
-                return masto.v1.statuses.$select(showEdited).history.list();
-              }}
-              onClose={() => {
-                setShowEdited(false);
-                statusRef.current?.focus();
-              }}
-            />
-          </Modal>
-        )}
-        {!!showEmbed && (
-          <Modal
-            onClose={() => {
-              setShowEmbed(false);
-            }}
-          >
-            <PostEmbedModal
-              post={status}
-              instance={instance}
-              onClose={() => {
-                setShowEmbed(false);
-              }}
-            />
-          </Modal>
-        )}
-        {!!showQuoteSettings && (
-          <Modal
-            onClose={() => {
-              setShowQuoteSettings(false);
-              states.reloadStatusPage++;
-            }}
-          >
-            <QuoteSettingsSheet
-              onClose={() => {
-                setShowQuoteSettings(false);
-                states.reloadStatusPage++;
-              }}
-              post={status}
-              currentPolicy={postQuoteApprovalPolicy}
-            />
-          </Modal>
-        )}
-        {!!showQuotes && (
-          <Modal
-            onClose={() => {
-              setShowQuotes(false);
-            }}
-          >
-            <QuotesModal
-              statusId={id}
-              instance={instance}
-              onClose={() => {
-                setShowQuotes(false);
-              }}
-            />
-          </Modal>
-        )}
-        {!!showQuoteChain && (
-          <Modal
-            onClose={() => {
-              setShowQuoteChain(false);
-            }}
-          >
-            <QuoteChainModal
-              statusId={id}
-              instance={instance}
-              onClose={() => {
-                setShowQuoteChain(false);
-              }}
-            />
-          </Modal>
-        )}
+        <StatusModals
+          modalState={modalState}
+          modalHandlers={modalHandlers}
+          status={status}
+          instance={instance}
+          statusRef={statusRef}
+          postQuoteApprovalPolicy={postQuoteApprovalPolicy}
+        />
       </article>
     </StatusParent>
   );
