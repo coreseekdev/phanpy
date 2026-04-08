@@ -27,7 +27,7 @@ interface MediaImageProps {
   allowLongerCaption?: boolean;
   altIndex?: number;
   checkAspectRatio?: boolean;
-  onClick?: (e: MouseEvent) =>;
+  onClick?: (e: MouseEvent) => void;
   Parent: any;
   orientation: string | null;
   mediaStyles: any;
