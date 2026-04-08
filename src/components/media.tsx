@@ -1,14 +1,8 @@
 import { useLingui } from '@lingui/react/macro';
 import { memo } from 'preact/compat';
 import type { ComponentChildren, JSX } from 'preact';
-import {
-  useCallback,
-  useLayoutEffect,
-  useMemo,
-  useState,
-} from 'preact/hooks';
+import { useMemo } from 'preact/hooks';
 
-import formatDuration from '../utils/format-duration';
 import states from '../utils/states';
 
 import {
@@ -28,6 +22,7 @@ import AltBadge from './alt-badge';
 import MediaFigure from './media-figure';
 import MediaImage from './media-image';
 import MediaVideo from './media-video';
+import MediaAudio from './media-audio';
 
 const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
 
@@ -277,65 +272,23 @@ function Media({
       </MediaFigure>
     );
   } else if (type === 'audio' || isAudioMaybe) {
-    const formattedDuration = formatDuration(original.duration);
     return (
       <MediaFigure caption={showInlineDesc ? description : null} lang={lang}>
-        <Parent
-          class={`media media-audio ${className}`}
-          data-formatted-duration={
-            !showOriginal ? formattedDuration : undefined
-          }
-          data-has-alt={!showInlineDesc || undefined}
+        <MediaAudio
+          class={className}
+          media={media}
+          lang={lang}
+          showOriginal={showOriginal}
+          altIndex={altIndex}
           onClick={onClick}
-          style={!showOriginal && mediaStyles}
-        >
-          {showOriginal ? (
-            previewUrl ? (
-              <video
-                src={(remoteUrl || url) + '#t=0.1'}
-                width={width}
-                height={height}
-                data-orientation={orientation}
-                poster={previewUrl}
-                style={{
-                  background: `url(${previewUrl}) center/cover`,
-                  aspectRatio: `${width}/${height}`,
-                }}
-                preload="metadata"
-                controls
-                controlsList="nofullscreen"
-                autoPlay
-                playsInline
-              />
-            ) : (
-              <audio src={remoteUrl || url} preload="none" controls autoPlay />
-            )
-          ) : previewUrl ? (
-            <img
-              src={previewUrl}
-              alt={showInlineDesc ? '' : description}
-              width={width}
-              height={height}
-              data-orientation={orientation}
-              loading="lazy"
-              onError={(e: Event) => {
-                try {
-                  (e.target as HTMLElement)?.remove?.();
-                } catch (e) {}
-              }}
-            />
-          ) : null}
-          {!showOriginal && (
-            <>
-              <div class="media-play">
-                <Icon icon="play" size="xl" alt="▶" />
-              </div>
-              {!showInlineDesc && (
-                <AltBadge alt={description} lang={lang} index={altIndex} />
-              )}
-            </>
-          )}
-        </Parent>
+          Parent={Parent}
+          orientation={orientation}
+          mediaStyles={mediaStyles}
+          width={width}
+          height={height}
+          showInlineDesc={showInlineDesc}
+          description={description}
+        />
       </MediaFigure>
     );
   }
