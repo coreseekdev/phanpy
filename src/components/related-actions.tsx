@@ -1,14 +1,11 @@
-import { msg } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { MenuDivider, MenuItem } from '@szhsin/react-menu';
 import { useEffect, useState } from 'preact/hooks';
 import punycode from 'punycode/';
 
 import { api } from '../utils/api';
-import i18nDuration from '../utils/i18n-duration';
 import isSearchEnabled from '../utils/is-search-enabled';
 import niceDateTime from '../utils/nice-date-time';
-import showCompose from '../utils/show-compose';
 import showToast from '../utils/show-toast';
 import states from '../utils/states';
 import { updateAccount } from '../utils/store-utils';
@@ -19,37 +16,22 @@ import AddRemoveListsSheet from './add-remove-lists-sheet';
 import { FollowButton } from './follow-button';
 import Icon from './icon';
 import Loader from './loader';
-import MenuConfirm from './menu-confirm';
 import Menu2 from './menu2';
 import Modal from './modal';
 import PrivateNoteSheet from './private-note-sheet';
-import SubMenu2 from './submenu2';
 import TranslatedBioSheet from './translated-bio-sheet';
 import { useAccountLookup } from '../hooks/use-account-lookup';
 import { useRelationship } from '../hooks/use-relationship';
-
-const MUTE_DURATIONS = [
-  60 * 5, // 5 minutes
-  60 * 30, // 30 minutes
-  60 * 60, // 1 hour
-  60 * 60 * 6, // 6 hours
-  60 * 60 * 24, // 1 day
-  60 * 60 * 24 * 3, // 3 days
-  60 * 60 * 24 * 7, // 1 week
-  60 * 60 * 24 * 30, // 30 days
-  0, // forever
-];
-const MUTE_DURATIONS_LABELS: Record<number, any> = {
-  0: msg`Forever`,
-  300: i18nDuration(5, 'minute'),
-  1_800: i18nDuration(30, 'minute'),
-  3_600: i18nDuration(1, 'hour'),
-  21_600: i18nDuration(6, 'hour'),
-  86_400: i18nDuration(1, 'day'),
-  259_200: i18nDuration(3, 'day'),
-  604_800: i18nDuration(1, 'week'),
-  2592_000: i18nDuration(30, 'day'),
-};
+import { DevMenuItems } from './related-actions-menu/DevMenuItems';
+import { EditProfileMenuItem } from './related-actions-menu/EditProfileMenuItem';
+import { EndorsementMenuItems } from './related-actions-menu/EndorsementMenuItems';
+import { FollowSettingsMenuItems } from './related-actions-menu/FollowSettingsMenuItems';
+import { ListsMenuItem } from './related-actions-menu/ListsMenuItem';
+import { MentionSearchMenuItems } from './related-actions-menu/MentionSearchMenuItems';
+import { ModerationMenuItems } from './related-actions-menu/ModerationMenuItems';
+import { MuteMenuItems } from './related-actions-menu/MuteMenuItems';
+import { SelfMenuItems } from './related-actions-menu/SelfMenuItems';
+import { ShareCopyMenuItems } from './related-actions-menu/ShareCopyMenuItems';
 
 interface RelatedActionsProps {
   info: any;
@@ -261,230 +243,59 @@ function RelatedActions({
           >
             {currentAuthenticated && !isSelf ? (
               <>
-                <MenuItem
-                  onClick={() => {
-                    showCompose({
-                      draftStatus: {
-                        status: `@${currentInfo?.acct || acct} `,
-                      },
-                    });
-                  }}
-                >
-                  <Icon icon="at" />
-                  <span>
-                    <Trans>
-                      Mention <span class="bidi-isolate">@{username}</span>
-                    </Trans>
-                  </span>
-                </MenuItem>
-                {searchEnabled && (
-                  <MenuItem
-                    onClick={() => {
-                      states.showSearchCommand = { query: `from:${acct} ` };
-                    }}
-                  >
-                    <Icon icon="search" />
-                    <span>
-                      <Trans>
-                        Search <span class="bidi-isolate">@{username}</span>'s
-                        posts
-                      </Trans>
-                    </span>
-                  </MenuItem>
-                )}
-                <MenuItem
-                  onClick={() => {
-                    setShowTranslatedBio(true);
-                  }}
-                >
-                  <Icon icon="translate" />
-                  <span>
-                    <Trans>Translate bio</Trans>
-                  </span>
-                </MenuItem>
-                {supports('@mastodon/profile-private-note') && (
-                  <MenuItem
-                    onClick={() => {
-                      setShowPrivateNoteModal(true);
-                    }}
-                  >
-                    <Icon icon="note" />
-                    <span>{privateNote ? t`Edit notes` : t`Add notes`}</span>
-                  </MenuItem>
-                )}
-                {following && !!relationship && (
-                  <>
-                    <MenuItem
-                      onClick={() => {
-                        setRelationshipUIState('loading');
-                        (async () => {
-                          try {
-                            const rel = await currentMasto.v1.accounts
-                              .$select(accountID.current)
-                              .follow({
-                                notify: !notifying,
-                              });
-                            if (rel) setRelationship(rel);
-                            setRelationshipUIState('default');
-                            showToast(
-                              rel.notifying
-                                ? t`Notifications enabled for @${username}'s posts.`
-                                : t` Notifications disabled for @${username}'s posts.`,
-                            );
-                          } catch (e) {
-                            alert(e);
-                            setRelationshipUIState('error');
-                          }
-                        })();
-                      }}
-                    >
-                      <Icon icon="notification" />
-                      <span>
-                        {notifying
-                          ? t`Disable notifications`
-                          : t`Enable notifications`}
-                      </span>
-                    </MenuItem>
-                    <MenuItem
-                      onClick={() => {
-                        setRelationshipUIState('loading');
-                        (async () => {
-                          try {
-                            const rel = await currentMasto.v1.accounts
-                              .$select(accountID.current)
-                              .follow({
-                                reblogs: !showingReblogs,
-                              });
-                            if (rel) setRelationship(rel);
-                            setRelationshipUIState('default');
-                            showToast(
-                              rel.showingReblogs
-                                ? t`Boosts from @${username} enabled.`
-                                : t`Boosts from @${username} disabled.`,
-                            );
-                          } catch (e) {
-                            alert(e);
-                            setRelationshipUIState('error');
-                          }
-                        })();
-                      }}
-                    >
-                      <Icon icon="rocket" />
-                      <span>
-                        {showingReblogs ? t`Disable boosts` : t`Enable boosts`}
-                      </span>
-                    </MenuItem>
-                  </>
-                )}
-                {supportsEndorsements && following && (
-                  <MenuItem
-                    onClick={() => {
-                      setRelationshipUIState('loading');
-                      (async () => {
-                        try {
-                          if (endorsed) {
-                            const newRelationship =
-                              await currentMasto.v1.accounts
-                                .$select(currentInfo?.id || id)
-                                .unpin();
-                            setRelationship(newRelationship);
-                            setRelationshipUIState('default');
-                            showToast(
-                              t`@${username} is no longer featured on your profile.`,
-                            );
-                          } else {
-                            const newRelationship =
-                              await currentMasto.v1.accounts
-                                .$select(currentInfo?.id || id)
-                                .pin();
-                            setRelationship(newRelationship);
-                            setRelationshipUIState('default');
-                            showToast(
-                              t`@${username} is now featured on your profile.`,
-                            );
-                          }
-                        } catch (e) {
-                          console.error(e);
-                          setRelationshipUIState('error');
-                          if (endorsed) {
-                            showToast(
-                              t`Unable to unfeature @${username} on your profile.`,
-                            );
-                          } else {
-                            showToast(
-                              t`Unable to feature @${username} on your profile.`,
-                            );
-                          }
-                        }
-                      })();
-                    }}
-                  >
-                    <Icon icon="endorsement" />
-                    {endorsed
-                      ? t`Don't feature on profile`
-                      : t`Feature on profile`}
-                  </MenuItem>
-                )}
-                {showEndorsements &&
-                  supportsEndorsements &&
-                  !renderEndorsements && (
-                    <MenuItem onClick={() => setRenderEndorsements!(true)}>
-                      <Icon icon="endorsement" />
-                      <span>
-                        <Trans>Show featured profiles</Trans>
-                      </span>
-                    </MenuItem>
-                  )}
-                {/* Add/remove from lists is only possible if following the account */}
-                {following && (
-                  <MenuItem
-                    onClick={() => {
-                      setShowAddRemoveLists(true);
-                    }}
-                  >
-                    <Icon icon="list" />
-                    {lists.length ? (
-                      <>
-                        <small class="menu-grow">
-                          <Trans>Add/Remove from Lists</Trans>
-                          <br />
-                          <span class="more-insignificant">
-                            {lists.map((list) => list.title).join(', ')}
-                          </span>
-                        </small>
-                        <small class="more-insignificant">{lists.length}</small>
-                      </>
-                    ) : (
-                      <span>
-                        <Trans>Add/Remove from Lists</Trans>
-                      </span>
-                    )}
-                  </MenuItem>
-                )}
+                <MentionSearchMenuItems
+                  currentInfo={currentInfo}
+                  acct={acct}
+                  username={username}
+                  searchEnabled={searchEnabled}
+                  setShowTranslatedBio={setShowTranslatedBio}
+                  setShowPrivateNoteModal={setShowPrivateNoteModal}
+                  supportsProfilePrivateNote={supports('@mastodon/profile-private-note')}
+                  privateNote={privateNote}
+                />
+                <FollowSettingsMenuItems
+                  currentInfo={currentInfo}
+                  id={id}
+                  username={username}
+                  following={following}
+                  notifying={notifying}
+                  showingReblogs={showingReblogs}
+                  relationshipUIState={relationshipUIState}
+                  setRelationshipUIState={setRelationshipUIState}
+                  setRelationship={setRelationship}
+                />
+                <EndorsementMenuItems
+                  currentInfo={currentInfo}
+                  id={id}
+                  username={username}
+                  following={following}
+                  endorsed={endorsed}
+                  relationshipUIState={relationshipUIState}
+                  showEndorsements={showEndorsements}
+                  renderEndorsements={renderEndorsements}
+                  setRenderEndorsements={setRenderEndorsements}
+                  setRelationshipUIState={setRelationshipUIState}
+                  setRelationship={setRelationship}
+                />
+                <ListsMenuItem
+                  following={following}
+                  lists={lists}
+                  setShowAddRemoveLists={setShowAddRemoveLists}
+                />
                 <MenuDivider />
               </>
             ) : (
               <>
-                {searchEnabled && isSelf && (
-                  <MenuItem
-                    onClick={() => {
-                      states.showSearchCommand = { query: 'from:me ' };
-                    }}
-                  >
-                    <Icon icon="search" />
-                    <span>
-                      <Trans>Search my posts</Trans>
-                    </span>
-                  </MenuItem>
-                )}
-                {supportsEndorsements && !renderEndorsements && (
-                  <>
-                    <MenuItem onClick={() => setRenderEndorsements!(true)}>
-                      <Icon icon="endorsement" />
-                      <Trans>Show featured profiles</Trans>
-                    </MenuItem>
-                  </>
-                )}
+                <SelfMenuItems
+                  currentInfo={currentInfo}
+                  username={username}
+                  searchEnabled={searchEnabled}
+                  showEndorsements={showEndorsements}
+                  renderEndorsements={renderEndorsements}
+                  setRenderEndorsements={setRenderEndorsements}
+                  setShowEditProfile={setShowEditProfile}
+                  standalone={standalone}
+                />
                 {((searchEnabled && isSelf) ||
                   (supportsEndorsements && !renderEndorsements)) && (
                   <MenuDivider />
@@ -516,337 +327,43 @@ function RelatedActions({
               <Icon icon="external" />
               <small class="menu-double-lines">{niceAccountURL(url)}</small>
             </MenuItem>
-            <div class="menu-horizontal">
-              <MenuItem
-                onClick={() => {
-                  // Copy url to clipboard
-                  try {
-                    navigator.clipboard.writeText(url);
-                    showToast(t`Link copied`);
-                  } catch (e) {
-                    console.error(e);
-                    showToast(t`Unable to copy link`);
-                  }
-                }}
-              >
-                <Icon icon="link" />
-                <span>
-                  <Trans>Copy</Trans>
-                </span>
-              </MenuItem>
-              {navigator?.share &&
-                navigator?.canShare?.({
-                  url,
-                }) && (
-                  <MenuItem
-                    onClick={() => {
-                      try {
-                        navigator.share({
-                          url,
-                        });
-                      } catch (e) {
-                        console.error(e);
-                        alert(t`Sharing doesn't seem to work.`);
-                      }
-                    }}
-                  >
-                    <Icon icon="share" />
-                    <span>
-                      <Trans>Share…</Trans>
-                    </span>
-                  </MenuItem>
-                )}
-            </div>
-            <MenuItem
-              onClick={() => {
-                states.showQrCodeModal = {
-                  text: url,
-                  arena: avatarStatic,
-                  backgroundMask: headerStatic,
-                  caption: acct.includes('@') ? acct : `${acct}@${instance}`,
-                  onScannerClick: handleScannerClick,
-                };
-              }}
-            >
-              <Icon icon="qrcode" />
-              <span>
-                <Trans>QR code</Trans>
-              </span>
-            </MenuItem>
+            <ShareCopyMenuItems
+              url={url}
+              acct={acct}
+              instance={instance}
+              avatarStatic={avatarStatic}
+              headerStatic={headerStatic}
+            />
             {!!relationship && (
               <>
                 <MenuDivider />
-                {muting ? (
-                  <MenuItem
-                    onClick={() => {
-                      setRelationshipUIState('loading');
-                      (async () => {
-                        try {
-                          const newRelationship = await currentMasto.v1.accounts
-                            .$select(currentInfo?.id || id)
-                            .unmute();
-                          console.log('unmuting', newRelationship);
-                          setRelationship(newRelationship);
-                          setRelationshipUIState('default');
-                          showToast(t`Unmuted @${username}`);
-                          states.reloadGenericAccounts.id = 'mute';
-                          states.reloadGenericAccounts.counter++;
-                        } catch (e) {
-                          console.error(e);
-                          setRelationshipUIState('error');
-                        }
-                      })();
-                    }}
-                  >
-                    <Icon icon="unmute" />
-                    <span>
-                      <Trans>
-                        Unmute <span class="bidi-isolate">@{username}</span>
-                      </Trans>
-                    </span>
-                  </MenuItem>
-                ) : (
-                  <SubMenu2
-                    menuClassName="menu-blur"
-                    openTrigger="clickOnly"
-                    direction="bottom"
-                    overflow="auto"
-                    shift={16}
-                    label={
-                      <>
-                        <Icon icon="mute" />
-                        <span class="menu-grow">
-                          <Trans>
-                            Mute <span class="bidi-isolate">@{username}</span>…
-                          </Trans>
-                        </span>
-                        <span
-                          style={{
-                            textOverflow: 'clip',
-                          }}
-                        >
-                          <Icon icon="time" />
-                          <Icon icon="chevron-right" />
-                        </span>
-                      </>
-                    }
-                  >
-                    <div class="menu-wrap">
-                      {MUTE_DURATIONS.map((duration) => (
-                        <MenuItem
-                          key={duration}
-                          onClick={() => {
-                            setRelationshipUIState('loading');
-                            (async () => {
-                              try {
-                                const newRelationship =
-                                  await currentMasto.v1.accounts
-                                    .$select(currentInfo?.id || id)
-                                    .mute({
-                                      duration,
-                                    });
-                                console.log('muting', newRelationship);
-                                setRelationship(newRelationship);
-                                setRelationshipUIState('default');
-                                showToast(
-                                  t`Muted @${username} for ${
-                                    typeof MUTE_DURATIONS_LABELS[duration] ===
-                                    'function'
-                                      ? MUTE_DURATIONS_LABELS[duration]()
-                                      : _(MUTE_DURATIONS_LABELS[duration])
-                                  }`,
-                                );
-                                states.reloadGenericAccounts.id = 'mute';
-                                states.reloadGenericAccounts.counter++;
-                              } catch (e) {
-                                console.error(e);
-                                setRelationshipUIState('error');
-                                showToast(t`Unable to mute @${username}`);
-                              }
-                            })();
-                          }}
-                        >
-                          {typeof MUTE_DURATIONS_LABELS[duration] === 'function'
-                            ? MUTE_DURATIONS_LABELS[duration]()
-                            : _(MUTE_DURATIONS_LABELS[duration])}
-                        </MenuItem>
-                      ))}
-                    </div>
-                  </SubMenu2>
-                )}
-                {followedBy && (
-                  <MenuConfirm
-                    subMenu
-                    menuItemClassName="danger"
-                    confirmLabel={
-                      <>
-                        <Icon icon="user-x" />
-                        <span>
-                          <Trans>
-                            Remove <span class="bidi-isolate">@{username}</span>{' '}
-                            from followers?
-                          </Trans>
-                        </span>
-                      </>
-                    }
-                    onClick={() => {
-                      setRelationshipUIState('loading');
-                      (async () => {
-                        try {
-                          const newRelationship = await currentMasto.v1.accounts
-                            .$select(currentInfo?.id || id)
-                            .removeFromFollowers();
-                          console.log(
-                            'removing from followers',
-                            newRelationship,
-                          );
-                          setRelationship(newRelationship);
-                          setRelationshipUIState('default');
-                          showToast(t`@${username} removed from followers`);
-                          states.reloadGenericAccounts.id = 'followers';
-                          states.reloadGenericAccounts.counter++;
-                        } catch (e) {
-                          console.error(e);
-                          setRelationshipUIState('error');
-                        }
-                      })();
-                    }}
-                  >
-                    <Icon icon="user-x" />
-                    <span>
-                      <Trans>Remove follower…</Trans>
-                    </span>
-                  </MenuConfirm>
-                )}
-                <MenuConfirm
-                  subMenu
-                  confirm={!blocking}
-                  confirmLabel={
-                    <>
-                      <Icon icon="block" />
-                      <span>
-                        <Trans>
-                          Block <span class="bidi-isolate">@{username}</span>?
-                        </Trans>
-                      </span>
-                    </>
-                  }
-                  itemProps={{
-                    className: 'danger',
-                  }}
-                  menuItemClassName="danger"
-                  onClick={() => {
-                    // if (!blocking && !confirm(`Block @${username}?`)) {
-                    //   return;
-                    // }
-                    setRelationshipUIState('loading');
-                    (async () => {
-                      try {
-                        if (blocking) {
-                          const newRelationship = await currentMasto.v1.accounts
-                            .$select(currentInfo?.id || id)
-                            .unblock();
-                          console.log('unblocking', newRelationship);
-                          setRelationship(newRelationship);
-                          setRelationshipUIState('default');
-                          showToast(t`Unblocked @${username}`);
-                        } else {
-                          const newRelationship = await currentMasto.v1.accounts
-                            .$select(currentInfo?.id || id)
-                            .block();
-                          console.log('blocking', newRelationship);
-                          setRelationship(newRelationship);
-                          setRelationshipUIState('default');
-                          showToast(t`Blocked @${username}`);
-                        }
-                        states.reloadGenericAccounts.id = 'block';
-                        states.reloadGenericAccounts.counter++;
-                      } catch (e) {
-                        console.error(e);
-                        setRelationshipUIState('error');
-                        if (blocking) {
-                          showToast(t`Unable to unblock @${username}`);
-                        } else {
-                          showToast(t`Unable to block @${username}`);
-                        }
-                      }
-                    })();
-                  }}
-                >
-                  {blocking ? (
-                    <>
-                      <Icon icon="unblock" />
-                      <span>
-                        <Trans>
-                          Unblock <span class="bidi-isolate">@{username}</span>
-                        </Trans>
-                      </span>
-                    </>
-                  ) : (
-                    <>
-                      <Icon icon="block" />
-                      <span>
-                        <Trans>
-                          Block <span class="bidi-isolate">@{username}</span>…
-                        </Trans>
-                      </span>
-                    </>
-                  )}
-                </MenuConfirm>
-                <MenuItem
-                  className="danger"
-                  onClick={() => {
-                    states.showReportModal = {
-                      account: currentInfo || info,
-                    };
-                  }}
-                >
-                  <Icon icon="flag" />
-                  <span>
-                    <Trans>
-                      Report <span class="bidi-isolate">@{username}</span>…
-                    </Trans>
-                  </span>
-                </MenuItem>
+                <MuteMenuItems
+                  currentInfo={currentInfo}
+                  id={id}
+                  username={username}
+                  muting={muting}
+                  relationshipUIState={relationshipUIState}
+                  setRelationshipUIState={setRelationshipUIState}
+                  setRelationship={setRelationship}
+                />
+                <ModerationMenuItems
+                  currentInfo={currentInfo}
+                  info={info}
+                  id={id}
+                  username={username}
+                  followedBy={followedBy}
+                  blocking={blocking}
+                  relationshipUIState={relationshipUIState}
+                  setRelationshipUIState={setRelationshipUIState}
+                  setRelationship={setRelationship}
+                />
               </>
             )}
-            {currentAuthenticated &&
-              isSelf &&
-              standalone &&
-              supports('@mastodon/profile-edit') && (
-                <>
-                  <MenuDivider />
-                  <MenuItem
-                    onClick={() => {
-                      setShowEditProfile(true);
-                    }}
-                  >
-                    <Icon icon="pencil" />
-                    <span>
-                      <Trans>Edit profile</Trans>
-                    </span>
-                  </MenuItem>
-                </>
-              )}
-            {import.meta.env.DEV && currentAuthenticated && isSelf && (
+            {currentAuthenticated && isSelf && (
               <>
                 <MenuDivider />
-                <MenuItem
-                  onClick={async () => {
-                    const relationships =
-                      await currentMasto.v1.accounts.relationships.fetch({
-                        id: [accountID.current],
-                      });
-                    const { note } = relationships[0] || {} as any;
-                    if (note) {
-                      alert(note);
-                      console.log(note);
-                    }
-                  }}
-                >
-                  <Icon icon="pencil" />
-                  <span>See note</span>
-                </MenuItem>
+                <EditProfileMenuItem setShowEditProfile={setShowEditProfile} />
+                <DevMenuItems currentInfo={currentInfo} />
               </>
             )}
           </Menu2>

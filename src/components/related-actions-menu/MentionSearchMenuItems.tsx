@@ -1,4 +1,4 @@
-import { Trans } from '@lingui/react/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import { MenuItem } from '@szhsin/react-menu';
 
 import showCompose from '../../utils/show-compose';
@@ -13,6 +13,7 @@ interface MentionSearchMenuItemsProps {
   setShowTranslatedBio: (v: boolean) => void;
   setShowPrivateNoteModal: (v: boolean) => void;
   supportsProfilePrivateNote: boolean;
+  privateNote?: string;
 }
 
 export function MentionSearchMenuItems({
@@ -23,6 +24,7 @@ export function MentionSearchMenuItems({
   setShowTranslatedBio,
   setShowPrivateNoteModal,
   supportsProfilePrivateNote,
+  privateNote,
 }: MentionSearchMenuItemsProps) {
   const { t } = useLingui();
 
@@ -76,7 +78,7 @@ export function MentionSearchMenuItems({
           }}
         >
           <Icon icon="note" />
-          <span>{t`Add notes`}</span>
+          <span>{privateNote ? t`Edit notes` : t`Add notes`}</span>
         </MenuItem>
       )}
     </>

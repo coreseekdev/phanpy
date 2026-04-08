@@ -60,7 +60,7 @@ msgstr ""
 #: src/components/MediaModalControls.tsx:95
 #: src/components/media-alt-modal.tsx:62
 #: src/components/media-attachment/media-modal.tsx:136
-#: src/components/related-actions.tsx:242
+#: src/components/related-actions.tsx:224
 #: src/components/status-header.tsx:179
 #: src/components/status.tsx:1250
 #: src/components/status.tsx:1267
@@ -114,23 +114,23 @@ msgid "Next"
 msgstr ""
 
 #: src/components/account-banner.tsx:189
-#: src/components/related-actions.tsx:499
+#: src/components/related-actions.tsx:310
 msgid "Handle copied"
 msgstr "Handle copied"
 
 #: src/components/account-banner.tsx:192
-#: src/components/related-actions.tsx:502
+#: src/components/related-actions.tsx:313
 msgid "Unable to copy handle"
 msgstr "Unable to copy handle"
 
 #: src/components/account-banner.tsx:198
-#: src/components/related-actions.tsx:508
+#: src/components/related-actions.tsx:319
 msgid "Copy handle"
 msgstr ""
 
 #: src/components/account-banner.tsx:216
-#: src/components/related-actions.tsx:224
-#: src/components/related-actions.tsx:573
+#: src/components/related-actions-menu/ShareCopyMenuItems.tsx:82
+#: src/components/related-actions.tsx:206
 #: src/components/shortcut-import-export.tsx:362
 msgid "QR code"
 msgstr "QR code"
@@ -187,7 +187,7 @@ msgid "Following"
 msgstr ""
 
 #: src/components/account-block.tsx:218
-#: src/components/related-actions.tsx:169
+#: src/components/related-actions.tsx:151
 msgid "Follows you"
 msgstr ""
 
@@ -374,8 +374,8 @@ msgid "View post stats"
 msgstr "View post stats"
 
 #: src/components/add-remove-lists-sheet.tsx:56
-#: src/components/related-actions.tsx:449
-#: src/components/related-actions.tsx:459
+#: src/components/related-actions-menu/ListsMenuItem.tsx:29
+#: src/components/related-actions-menu/ListsMenuItem.tsx:39
 msgid "Add/Remove from Lists"
 msgstr ""
 
@@ -773,7 +773,7 @@ msgid "Exit"
 msgstr "Exit"
 
 #: src/components/edit-profile-sheet.tsx:107
-#: src/components/related-actions.tsx:826
+#: src/components/related-actions-menu/EditProfileMenuItem.tsx:24
 msgid "Edit profile"
 msgstr ""
 
@@ -1701,13 +1701,13 @@ msgid "Read more →"
 msgstr ""
 
 #: src/components/open-link-sheet.tsx:37
-#: src/components/related-actions.tsx:525
+#: src/components/related-actions-menu/ShareCopyMenuItems.tsx:30
 #: src/components/status-menu/status-share-menu.tsx:42
 msgid "Link copied"
 msgstr ""
 
 #: src/components/open-link-sheet.tsx:40
-#: src/components/related-actions.tsx:528
+#: src/components/related-actions-menu/ShareCopyMenuItems.tsx:33
 #: src/components/status-menu/status-share-menu.tsx:45
 msgid "Unable to copy link"
 msgstr ""
@@ -1718,14 +1718,14 @@ msgstr "Open link?"
 
 #: src/components/open-link-sheet.tsx:85
 #: src/components/post-embed-modal.tsx:237
-#: src/components/related-actions.tsx:534
+#: src/components/related-actions-menu/ShareCopyMenuItems.tsx:64
 #: src/components/shortcut-import-export.tsx:402
 #: src/components/status-menu/status-share-menu.tsx:51
 msgid "Copy"
 msgstr ""
 
 #: src/components/open-link-sheet.tsx:89
-#: src/components/related-actions.tsx:555
+#: src/components/related-actions-menu/ShareCopyMenuItems.tsx:74
 #: src/components/status-menu/status-share-menu.tsx:73
 msgid "Share…"
 msgstr ""
@@ -1863,7 +1863,7 @@ msgid "Note: This preview is lightly styled."
 msgstr ""
 
 #: src/components/private-note-sheet.tsx:49
-#: src/components/related-actions.tsx:201
+#: src/components/related-actions.tsx:183
 msgid "Notes"
 msgstr "Notes"
 
@@ -1991,179 +1991,141 @@ msgstr "Clear all"
 msgid "Clear"
 msgstr ""
 
-#: src/components/related-actions.tsx:43
-msgid "Forever"
-msgstr ""
-
-#. placeholder {0}: niceDateTime(lastStatusAt, { hideTime: true, })
-#: src/components/related-actions.tsx:173
-msgid "Last post: <0>{0}</0>"
-msgstr ""
-
-#: src/components/related-actions.tsx:187
-msgid "Muted"
-msgstr ""
-
-#: src/components/related-actions.tsx:192
-msgid "Blocked"
-msgstr ""
-
-#: src/components/related-actions.tsx:275
-msgid "Mention <0>@{username}</0>"
-msgstr ""
-
-#: src/components/related-actions.tsx:288
-msgid "Search <0>@{username}</0>'s posts"
-msgstr "Search <0>@{username}</0>'s posts"
-
-#: src/components/related-actions.tsx:302
-msgid "Translate bio"
-msgstr ""
-
-#: src/components/related-actions.tsx:312
-msgid "Edit notes"
-msgstr "Edit notes"
-
-#: src/components/related-actions.tsx:312
-msgid "Add notes"
-msgstr "Add notes"
-
-#: src/components/related-actions.tsx:331
-msgid "Notifications enabled for @{username}'s posts."
-msgstr "Notifications enabled for @{username}'s posts."
-
-#: src/components/related-actions.tsx:332
-msgid " Notifications disabled for @{username}'s posts."
-msgstr " Notifications disabled for @{username}'s posts."
-
-#: src/components/related-actions.tsx:344
-msgid "Disable notifications"
-msgstr "Disable notifications"
-
-#: src/components/related-actions.tsx:345
-msgid "Enable notifications"
-msgstr "Enable notifications"
-
-#: src/components/related-actions.tsx:362
-msgid "Boosts from @{username} enabled."
-msgstr "Boosts from @{username} enabled."
-
-#: src/components/related-actions.tsx:363
-msgid "Boosts from @{username} disabled."
-msgstr "Boosts from @{username} disabled."
-
-#: src/components/related-actions.tsx:374
-msgid "Disable boosts"
-msgstr "Disable boosts"
-
-#: src/components/related-actions.tsx:374
-msgid "Enable boosts"
-msgstr "Enable boosts"
-
-#: src/components/related-actions.tsx:393
-msgid "@{username} is no longer featured on your profile."
-msgstr "@{username} is no longer featured on your profile."
-
-#: src/components/related-actions.tsx:403
-msgid "@{username} is now featured on your profile."
-msgstr "@{username} is now featured on your profile."
-
-#: src/components/related-actions.tsx:411
-msgid "Unable to unfeature @{username} on your profile."
-msgstr "Unable to unfeature @{username} on your profile."
-
-#: src/components/related-actions.tsx:415
-msgid "Unable to feature @{username} on your profile."
-msgstr "Unable to feature @{username} on your profile."
-
-#: src/components/related-actions.tsx:424
-msgid "Don't feature on profile"
-msgstr "Don't feature on profile"
-
-#: src/components/related-actions.tsx:425
-#: src/pages/hashtag.tsx:362
-msgid "Feature on profile"
-msgstr ""
-
-#: src/components/related-actions.tsx:434
-#: src/components/related-actions.tsx:484
+#: src/components/related-actions-menu/EndorsementMenuItems.tsx:91
+#: src/components/related-actions-menu/SelfMenuItems.tsx:54
 msgid "Show featured profiles"
 msgstr "Show featured profiles"
 
-#: src/components/related-actions.tsx:476
+#: src/components/related-actions-menu/FollowSettingsMenuItems.tsx:52
+msgid "Notifications enabled for @{username}'s posts."
+msgstr "Notifications enabled for @{username}'s posts."
+
+#: src/components/related-actions-menu/FollowSettingsMenuItems.tsx:53
+msgid " Notifications disabled for @{username}'s posts."
+msgstr " Notifications disabled for @{username}'s posts."
+
+#: src/components/related-actions-menu/FollowSettingsMenuItems.tsx:65
+msgid "Disable notifications"
+msgstr "Disable notifications"
+
+#: src/components/related-actions-menu/FollowSettingsMenuItems.tsx:66
+msgid "Enable notifications"
+msgstr "Enable notifications"
+
+#: src/components/related-actions-menu/FollowSettingsMenuItems.tsx:83
+msgid "Boosts from @{username} enabled."
+msgstr "Boosts from @{username} enabled."
+
+#: src/components/related-actions-menu/FollowSettingsMenuItems.tsx:84
+msgid "Boosts from @{username} disabled."
+msgstr "Boosts from @{username} disabled."
+
+#: src/components/related-actions-menu/FollowSettingsMenuItems.tsx:95
+msgid "Disable boosts"
+msgstr "Disable boosts"
+
+#: src/components/related-actions-menu/FollowSettingsMenuItems.tsx:95
+msgid "Enable boosts"
+msgstr "Enable boosts"
+
+#: src/components/related-actions-menu/MentionSearchMenuItems.tsx:44
+msgid "Mention <0>@{username}</0>"
+msgstr ""
+
+#: src/components/related-actions-menu/MentionSearchMenuItems.tsx:57
+msgid "Search <0>@{username}</0>'s posts"
+msgstr "Search <0>@{username}</0>'s posts"
+
+#: src/components/related-actions-menu/MentionSearchMenuItems.tsx:71
+msgid "Translate bio"
+msgstr ""
+
+#: src/components/related-actions-menu/MentionSearchMenuItems.tsx:81
+msgid "Edit notes"
+msgstr "Edit notes"
+
+#: src/components/related-actions-menu/MentionSearchMenuItems.tsx:81
+msgid "Add notes"
+msgstr "Add notes"
+
+#: src/components/related-actions-menu/ModerationMenuItems.tsx:46
+msgid "Remove <0>@{username}</0> from followers?"
+msgstr ""
+
+#: src/components/related-actions-menu/ModerationMenuItems.tsx:66
+msgid "@{username} removed from followers"
+msgstr "@{username} removed from followers"
+
+#: src/components/related-actions-menu/ModerationMenuItems.tsx:78
+msgid "Remove follower…"
+msgstr ""
+
+#: src/components/related-actions-menu/ModerationMenuItems.tsx:89
+msgid "Block <0>@{username}</0>?"
+msgstr ""
+
+#: src/components/related-actions-menu/ModerationMenuItems.tsx:110
+msgid "Unblocked @{username}"
+msgstr "Unblocked @{username}"
+
+#: src/components/related-actions-menu/ModerationMenuItems.tsx:118
+msgid "Blocked @{username}"
+msgstr "Blocked @{username}"
+
+#: src/components/related-actions-menu/ModerationMenuItems.tsx:126
+msgid "Unable to unblock @{username}"
+msgstr "Unable to unblock @{username}"
+
+#: src/components/related-actions-menu/ModerationMenuItems.tsx:128
+msgid "Unable to block @{username}"
+msgstr "Unable to block @{username}"
+
+#: src/components/related-actions-menu/ModerationMenuItems.tsx:138
+msgid "Unblock <0>@{username}</0>"
+msgstr ""
+
+#: src/components/related-actions-menu/ModerationMenuItems.tsx:147
+msgid "Block <0>@{username}</0>…"
+msgstr ""
+
+#: src/components/related-actions-menu/ModerationMenuItems.tsx:164
+msgid "Report <0>@{username}</0>…"
+msgstr ""
+
+#: src/components/related-actions-menu/MuteMenuItems.tsx:26
+msgid "Forever"
+msgstr ""
+
+#: src/components/related-actions-menu/MuteMenuItems.tsx:84
+msgid "Unmute <0>@{username}</0>"
+msgstr "Unmute <0>@{username}</0>"
+
+#: src/components/related-actions-menu/MuteMenuItems.tsx:103
+msgid "Mute <0>@{username}</0>…"
+msgstr ""
+
+#: src/components/related-actions-menu/SelfMenuItems.tsx:47
 #: src/pages/account-statuses.tsx:546
 msgid "Search my posts"
 msgstr "Search my posts"
 
-#: src/components/related-actions.tsx:549
+#: src/components/related-actions-menu/ShareCopyMenuItems.tsx:44
 #: src/components/shortcut-import-export.tsx:420
 #: src/components/status-menu/status-share-menu.tsx:67
 msgid "Sharing doesn't seem to work."
 msgstr ""
 
-#: src/components/related-actions.tsx:591
-msgid "Unmuted @{username}"
-msgstr "Unmuted @{username}"
-
-#: src/components/related-actions.tsx:603
-msgid "Unmute <0>@{username}</0>"
-msgstr "Unmute <0>@{username}</0>"
-
-#: src/components/related-actions.tsx:619
-msgid "Mute <0>@{username}</0>…"
+#. placeholder {0}: niceDateTime(lastStatusAt, { hideTime: true, })
+#: src/components/related-actions.tsx:155
+msgid "Last post: <0>{0}</0>"
 msgstr ""
 
-#. placeholder {0}: typeof MUTE_DURATIONS_LABELS[duration] === 'function' ? MUTE_DURATIONS_LABELS[duration]() : _(MUTE_DURATIONS_LABELS[duration])
-#: src/components/related-actions.tsx:652
-msgid "Muted @{username} for {0}"
-msgstr "Muted @{username} for {0}"
-
-#: src/components/related-actions.tsx:664
-msgid "Unable to mute @{username}"
-msgstr "Unable to mute @{username}"
-
-#: src/components/related-actions.tsx:685
-msgid "Remove <0>@{username}</0> from followers?"
+#: src/components/related-actions.tsx:169
+msgid "Muted"
 msgstr ""
 
-#: src/components/related-actions.tsx:705
-msgid "@{username} removed from followers"
-msgstr "@{username} removed from followers"
-
-#: src/components/related-actions.tsx:717
-msgid "Remove follower…"
-msgstr ""
-
-#: src/components/related-actions.tsx:728
-msgid "Block <0>@{username}</0>?"
-msgstr ""
-
-#: src/components/related-actions.tsx:752
-msgid "Unblocked @{username}"
-msgstr "Unblocked @{username}"
-
-#: src/components/related-actions.tsx:760
-msgid "Blocked @{username}"
-msgstr "Blocked @{username}"
-
-#: src/components/related-actions.tsx:768
-msgid "Unable to unblock @{username}"
-msgstr "Unable to unblock @{username}"
-
-#: src/components/related-actions.tsx:770
-msgid "Unable to block @{username}"
-msgstr "Unable to block @{username}"
-
-#: src/components/related-actions.tsx:780
-msgid "Unblock <0>@{username}</0>"
-msgstr ""
-
-#: src/components/related-actions.tsx:789
-msgid "Block <0>@{username}</0>…"
-msgstr ""
-
-#: src/components/related-actions.tsx:806
-msgid "Report <0>@{username}</0>…"
+#: src/components/related-actions.tsx:174
+msgid "Blocked"
 msgstr ""
 
 #. Relative time in seconds, as short as possible
@@ -3623,6 +3585,10 @@ msgstr ""
 #: src/pages/hashtag.tsx:339
 #: src/pages/hashtag.tsx:355
 msgid "Featured on profile"
+msgstr ""
+
+#: src/pages/hashtag.tsx:362
+msgid "Feature on profile"
 msgstr ""
 
 #: src/pages/hashtag.tsx:427
