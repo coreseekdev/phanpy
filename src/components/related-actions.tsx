@@ -1,7 +1,7 @@
 import { msg } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { MenuDivider, MenuItem } from '@szhsin/react-menu';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import punycode from 'punycode/';
 
 import { api } from '../utils/api';
@@ -11,11 +11,12 @@ import niceDateTime from '../utils/nice-date-time';
 import showCompose from '../utils/show-compose';
 import showToast from '../utils/show-toast';
 import states from '../utils/states';
-import { getCurrentAccountID, updateAccount } from '../utils/store-utils';
+import { updateAccount } from '../utils/store-utils';
 import supports from '../utils/supports';
 
 import { handleScannerClick } from './account-info';
 import AddRemoveListsSheet from './add-remove-lists-sheet';
+import { FollowButton } from './follow-button';
 import Icon from './icon';
 import Loader from './loader';
 import MenuConfirm from './menu-confirm';
@@ -24,6 +25,8 @@ import Modal from './modal';
 import PrivateNoteSheet from './private-note-sheet';
 import SubMenu2 from './submenu2';
 import TranslatedBioSheet from './translated-bio-sheet';
+import { useAccountLookup } from '../hooks/use-account-lookup';
+import { useRelationship } from '../hooks/use-relationship';
 
 const MUTE_DURATIONS = [
   60 * 5, // 5 minutes
@@ -75,17 +78,39 @@ function RelatedActions({
   const { _, t } = useLingui();
   const {
     masto: currentMasto,
-    instance: currentInstance,
     authenticated: currentAuthenticated,
   } = api();
-  const sameInstance = instance === currentInstance;
-
-  const [relationshipUIState, setRelationshipUIState] = useState('default');
-  const [relationship, setRelationship] = useState<any>(null);
 
   const { id, acct, url, username, locked, lastStatusAt, note, fields, moved } =
     info;
-  const accountID = useRef<string>(id);
+
+  // Use extracted hooks
+  const { currentInfo, isSelf, accountID } = useAccountLookup({
+    info,
+    instance,
+    authenticated,
+  });
+
+  const {
+    relationship,
+    uiState: relationshipUIState,
+    follow: followAction,
+    unfollow: unfollowAction,
+    mute: muteAction,
+    unmute: unmuteAction,
+    block: blockAction,
+    unblock: unblockAction,
+    setNotify,
+    setReblogs,
+    removeFromFollowers,
+    endorse,
+    unendorse,
+  } = useRelationship({
+    accountID: accountID || '',
+    currentInfo,
+    username,
+    onRelationshipChange,
+  });
 
   const {
     following,
@@ -102,77 +127,9 @@ function RelatedActions({
     note: privateNote,
   }: any = relationship || {};
 
-  const [currentInfo, setCurrentInfo] = useState<any>(null);
-  const [isSelf, setIsSelf] = useState(false);
-
   const acctWithInstance = acct.includes('@') ? acct : `${acct}@${instance}`;
 
   const supportsEndorsements = supports('@mastodon/endorsements');
-
-  useEffect(() => {
-    if (info) {
-      const currentAccount = getCurrentAccountID();
-      let currentID: string | undefined;
-      (async () => {
-        if (sameInstance && authenticated) {
-          currentID = id;
-        } else if (!sameInstance && currentAuthenticated) {
-          // Grab this account from my logged-in instance
-          const acctHasInstance = info.acct.includes('@');
-          try {
-            const results = await currentMasto.v2.search.list({
-              q: acctHasInstance ? info.acct : `${info.username}@${instance}`,
-              type: 'accounts',
-              limit: 1,
-              resolve: true,
-            });
-            console.log('🥏 Fetched account from logged-in instance', results);
-            if (results.accounts.length) {
-              currentID = results.accounts[0].id;
-              setCurrentInfo(results.accounts[0]);
-            }
-          } catch (e) {
-            console.error(e);
-          }
-        }
-
-        if (!currentID) return;
-
-        if (currentAccount === currentID) {
-          // It's myself!
-          setIsSelf(true);
-          return;
-        }
-
-        accountID.current = currentID;
-
-        // if (moved) return;
-
-        setRelationshipUIState('loading');
-
-        const fetchRelationships = currentMasto.v1.accounts.relationships.fetch(
-          {
-            id: [currentID],
-          },
-        );
-
-        try {
-          const relationships = await fetchRelationships;
-          console.log('fetched relationship', relationships);
-          setRelationshipUIState('default');
-
-          if (relationships.length) {
-            const relationship = relationships[0];
-            setRelationship(relationship);
-            onRelationshipChange({ relationship, currentID });
-          }
-        } catch (e) {
-          console.error(e);
-          setRelationshipUIState('error');
-        }
-      })();
-    }
-  }, [info, authenticated]);
 
   useEffect(() => {
     if (info && isSelf) {
@@ -896,92 +853,19 @@ function RelatedActions({
           {!relationship && relationshipUIState === 'loading' && (
             <Loader abrupt />
           )}
-          {!!relationship && !moved && (
-            <MenuConfirm
-              confirm={following || requested}
-              confirmLabel={
-                <span>
-                  {requested
-                    ? t`Withdraw follow request?`
-                    : t`Unfollow @${info.acct || info.username}?`}
-                </span>
-              }
-              menuItemClassName="danger"
-              align="end"
-              disabled={loading}
-              onClick={() => {
-                setRelationshipUIState('loading');
-                (async () => {
-                  try {
-                    let newRelationship;
-
-                    if (following || requested) {
-                      newRelationship = await currentMasto.v1.accounts
-                        .$select(accountID.current)
-                        .unfollow();
-                    } else {
-                      newRelationship = await currentMasto.v1.accounts
-                        .$select(accountID.current)
-                        .follow();
-                    }
-
-                    if (newRelationship) {
-                      setRelationship(newRelationship);
-
-                      // Show endorsements if start following
-                      if (
-                        showEndorsements &&
-                        supportsEndorsements &&
-                        !renderEndorsements &&
-                        newRelationship.following
-                      ) {
-                        setRenderEndorsements!('onlyOpenIfHasEndorsements');
-                      }
-                    }
-                    setRelationshipUIState('default');
-                  } catch (e) {
-                    alert(e);
-                    setRelationshipUIState('error');
-                  }
-                })();
-              }}
-            >
-              <button
-                type="button"
-                class={`${following || requested ? 'light swap' : ''}`}
-                data-swap-state={following || requested ? 'danger' : ''}
-                disabled={loading}
-              >
-                {following ? (
-                  <>
-                    <span>
-                      <Trans>Following</Trans>
-                    </span>
-                    <span>
-                      <Trans>Unfollow…</Trans>
-                    </span>
-                  </>
-                ) : requested ? (
-                  <>
-                    <span>
-                      <Trans>Requested</Trans>
-                    </span>
-                    <span>
-                      <Trans>Withdraw…</Trans>
-                    </span>
-                  </>
-                ) : locked ? (
-                  <>
-                    <Icon icon="lock" />{' '}
-                    <span>
-                      <Trans>Follow</Trans>
-                    </span>
-                  </>
-                ) : (
-                  t`Follow`
-                )}
-              </button>
-            </MenuConfirm>
+          {!!relationship && !moved && accountID && (
+            <FollowButton
+              accountID={accountID}
+              currentInfo={currentInfo}
+              username={username}
+              locked={locked}
+              following={following}
+              requested={requested}
+              showEndorsements={showEndorsements}
+              supportsEndorsements={supportsEndorsements}
+              renderEndorsements={renderEndorsements}
+              setRenderEndorsements={setRenderEndorsements}
+            />
           )}
         </span>
       </div>

@@ -14,23 +14,23 @@ msgstr ""
 "Plural-Forms: \n"
 
 #: src/components/account-banner.tsx:189
-#: src/components/related-actions.tsx:542
+#: src/components/related-actions.tsx:499
 msgid "Handle copied"
 msgstr "Handle copied"
 
 #: src/components/account-banner.tsx:192
-#: src/components/related-actions.tsx:545
+#: src/components/related-actions.tsx:502
 msgid "Unable to copy handle"
 msgstr "Unable to copy handle"
 
 #: src/components/account-banner.tsx:198
-#: src/components/related-actions.tsx:551
+#: src/components/related-actions.tsx:508
 msgid "Copy handle"
 msgstr ""
 
 #: src/components/account-banner.tsx:216
-#: src/components/related-actions.tsx:267
-#: src/components/related-actions.tsx:616
+#: src/components/related-actions.tsx:224
+#: src/components/related-actions.tsx:573
 #: src/components/shortcut-import-export.tsx:362
 msgid "QR code"
 msgstr "QR code"
@@ -62,12 +62,12 @@ msgid "Last posted: {0}"
 msgstr ""
 
 #: src/components/account-block.tsx:189
-#: src/components/account-info.tsx:402
+#: src/components/account-info.tsx:398
 msgid "Automated"
 msgstr ""
 
 #: src/components/account-block.tsx:196
-#: src/components/account-info.tsx:407
+#: src/components/account-info.tsx:403
 #: src/components/status.tsx:460
 msgid "Group"
 msgstr ""
@@ -77,17 +77,17 @@ msgid "Mutual"
 msgstr ""
 
 #: src/components/account-block.tsx:210
-#: src/components/related-actions.tsx:967
+#: src/components/follow-button.tsx:98
 msgid "Requested"
 msgstr ""
 
 #: src/components/account-block.tsx:214
-#: src/components/related-actions.tsx:958
+#: src/components/follow-button.tsx:89
 msgid "Following"
 msgstr ""
 
 #: src/components/account-block.tsx:218
-#: src/components/related-actions.tsx:212
+#: src/components/related-actions.tsx:169
 msgid "Follows you"
 msgstr ""
 
@@ -96,15 +96,13 @@ msgid "{followersCount, plural, one {# follower} other {# followers}}"
 msgstr ""
 
 #: src/components/account-block.tsx:235
-#: src/components/account-info.tsx:437
+#: src/components/account-info.tsx:433
 msgid "Verified"
 msgstr ""
 
 #. placeholder {0}: niceDateTime(createdAt, { hideTime: true, })
 #. placeholder {0}: niceDateTime(createdAt, { hideTime: true, })
-#. placeholder {0}: niceDateTime(createdAt, { hideTime: true, })
 #: src/components/account-block.tsx:250
-#: src/components/account-info.tsx:567
 #: src/components/account-stats.tsx:254
 msgid "Joined <0>{0}</0>"
 msgstr ""
@@ -118,7 +116,6 @@ msgid "server domain name"
 msgstr ""
 
 #: src/components/account-info-mini.tsx:63
-#: src/components/account-info.tsx:458
 #: src/components/account-stats.tsx:149
 #: src/components/compose.tsx:1617
 #: src/pages/settings.tsx:305
@@ -128,8 +125,6 @@ msgstr "Followers"
 
 #: src/components/account-info-mini.tsx:67
 #: src/components/account-info-mini.tsx:106
-#: src/components/account-info.tsx:465
-#: src/components/account-info.tsx:522
 #: src/components/account-stats.tsx:156
 #: src/components/account-stats.tsx:212
 msgid "This user has chosen to not make this information available."
@@ -138,143 +133,45 @@ msgstr "This user has chosen to not make this information available."
 #. placeholder {0}: shortenNumber(followersCount)
 #. placeholder {1}: shortenNumber(followersCount)
 #: src/components/account-info-mini.tsx:73
-#: src/components/account-info.tsx:485
 msgid "{followersCount, plural, one {<0>{0}</0> Follower} other {<1>{1}</1> Followers}}"
 msgstr "{followersCount, plural, one {<0>{0}</0> Follower} other {<1>{1}</1> Followers}}"
 
 #. js-lingui-explicit-id
 #: src/components/account-info-mini.tsx:99
-#: src/components/account-info.tsx:512
 #: src/components/account-stats.tsx:202
 msgid "following.stats"
 msgstr "Following"
 
 #. placeholder {0}: shortenNumber(followingCount)
 #: src/components/account-info-mini.tsx:112
-#: src/components/account-info.tsx:528
 msgid "{followingCount, plural, other {<0>{0}</0> Following}}"
 msgstr "{followingCount, plural, other {<0>{0}</0> Following}}"
 
 #. placeholder {0}: shortenNumber(statusesCount)
 #. placeholder {1}: shortenNumber(statusesCount)
 #: src/components/account-info-mini.tsx:125
-#: src/components/account-info.tsx:545
 msgid "{statusesCount, plural, one {<0>{0}</0> Post} other {<1>{1}</1> Posts}}"
 msgstr "{statusesCount, plural, one {<0>{0}</0> Post} other {<1>{1}</1> Posts}}"
 
-#: src/components/account-info.tsx:67
+#: src/components/account-info.tsx:63
 msgid "View profile"
 msgstr "View profile"
 
-#: src/components/account-info.tsx:303
+#: src/components/account-info.tsx:299
 msgid "Unable to load account."
 msgstr "Unable to load account."
 
-#: src/components/account-info.tsx:318
+#: src/components/account-info.tsx:314
 msgid "Go to account page"
 msgstr "Go to account page"
 
-#: src/components/account-info.tsx:373
+#: src/components/account-info.tsx:369
 msgid "<0>{displayName}</0> has indicated that their new account is now:"
 msgstr "<0>{displayName}</0> has indicated that their new account is now:"
 
-#: src/components/account-info.tsx:397
+#: src/components/account-info.tsx:393
 msgid "In Memoriam"
 msgstr ""
-
-#. placeholder {0}: ( postingStats.originals / postingStats.total ).toLocaleString(i18n.locale || undefined, { style: 'percent', })
-#. placeholder {0}: ( postingStats.originals / postingStats.total ).toLocaleString(i18n.locale || undefined, { style: 'percent', })
-#. placeholder {1}: ( postingStats.replies / postingStats.total ).toLocaleString(i18n.locale || undefined, { style: 'percent', })
-#. placeholder {1}: ( postingStats.replies / postingStats.total ).toLocaleString(i18n.locale || undefined, { style: 'percent', })
-#. placeholder {2}: ( postingStats.quotes / postingStats.total ).toLocaleString(i18n.locale || undefined, { style: 'percent', })
-#. placeholder {2}: ( postingStats.quotes / postingStats.total ).toLocaleString(i18n.locale || undefined, { style: 'percent', })
-#. placeholder {3}: ( postingStats.boosts / postingStats.total ).toLocaleString(i18n.locale || undefined, { style: 'percent', })
-#. placeholder {3}: ( postingStats.boosts / postingStats.total ).toLocaleString(i18n.locale || undefined, { style: 'percent', })
-#: src/components/account-info.tsx:598
-#: src/components/account-stats.tsx:283
-msgid "{0} original posts, {1} replies, {2} quotes, {3} boosts"
-msgstr "{0} original posts, {1} replies, {2} quotes, {3} boosts"
-
-#. placeholder {0}: ( postingStats.originals / postingStats.total ).toLocaleString(i18n.locale || undefined, { style: 'percent', })
-#. placeholder {0}: ( postingStats.originals / postingStats.total ).toLocaleString(i18n.locale || undefined, { style: 'percent', })
-#. placeholder {1}: ( postingStats.replies / postingStats.total ).toLocaleString(i18n.locale || undefined, { style: 'percent', })
-#. placeholder {1}: ( postingStats.replies / postingStats.total ).toLocaleString(i18n.locale || undefined, { style: 'percent', })
-#. placeholder {2}: ( postingStats.boosts / postingStats.total ).toLocaleString(i18n.locale || undefined, { style: 'percent', })
-#. placeholder {2}: ( postingStats.boosts / postingStats.total ).toLocaleString(i18n.locale || undefined, { style: 'percent', })
-#: src/components/account-info.tsx:615
-#: src/components/account-stats.tsx:300
-msgid "{0} original posts, {1} replies, {2} boosts"
-msgstr "{0} original posts, {1} replies, {2} boosts"
-
-#. placeholder {0}: postingStats.total
-#. placeholder {1}: postingStats.daysSinceLastPost
-#. placeholder {1}: postingStats.daysSinceLastPost!
-#. placeholder {2}: postingStats.daysSinceLastPost
-#. placeholder {3}: postingStats.daysSinceLastPost
-#. placeholder {3}: postingStats.daysSinceLastPost!
-#. placeholder {4}: postingStats.total
-#. placeholder {5}: postingStats.total
-#. placeholder {6}: postingStats.daysSinceLastPost
-#: src/components/account-info.tsx:632
-#: src/components/account-stats.tsx:317
-msgid "{0, plural, one {{1, plural, one {Last 1 post in the past 1 day} other {Last 1 post in the past {2} days}}} other {{3, plural, one {Last {4} posts in the past 1 day} other {Last {5} posts in the past {6} days}}}}"
-msgstr "{0, plural, one {{1, plural, one {Last 1 post in the past 1 day} other {Last 1 post in the past {2} days}}} other {{3, plural, one {Last {4} posts in the past 1 day} other {Last {5} posts in the past {6} days}}}}"
-
-#. placeholder {0}: postingStats.total
-#. placeholder {1}: postingStats.total
-#: src/components/account-info.tsx:648
-#: src/components/account-stats.tsx:333
-msgid "{0, plural, one {Last 1 post in the past year(s)} other {Last {1} posts in the past year(s)}}"
-msgstr "{0, plural, one {Last 1 post in the past year(s)} other {Last {1} posts in the past year(s)}}"
-
-#: src/components/account-info.tsx:706
-#: src/components/account-stats.tsx:391
-#: src/pages/catchup.tsx:73
-#: src/pages/year-in-posts.tsx:1390
-msgid "Original"
-msgstr ""
-
-#: src/components/account-info.tsx:710
-#: src/components/account-stats.tsx:395
-#: src/components/status.tsx:1524
-#: src/pages/catchup.tsx:74
-#: src/pages/catchup.tsx:1594
-#: src/pages/catchup.tsx:2249
-#: src/pages/status.tsx:1208
-#: src/pages/status.tsx:1933
-#: src/pages/year-in-posts.tsx:1394
-msgid "Replies"
-msgstr ""
-
-#: src/components/account-info.tsx:715
-#: src/components/account-stats.tsx:400
-#: src/components/quotes-modal.tsx:88
-#: src/components/status.tsx:1529
-#: src/pages/catchup.tsx:75
-#: src/pages/catchup.tsx:1597
-#: src/pages/year-in-posts.tsx:1400
-msgid "Quotes"
-msgstr "Quotes"
-
-#: src/components/account-info.tsx:720
-#: src/components/account-stats.tsx:405
-#: src/pages/catchup.tsx:76
-#: src/pages/catchup.tsx:1596
-#: src/pages/catchup.tsx:2261
-#: src/pages/settings.tsx:1308
-#: src/pages/year-in-posts.tsx:1406
-msgid "Boosts"
-msgstr ""
-
-#: src/components/account-info.tsx:726
-#: src/components/account-stats.tsx:411
-msgid "Post stats unavailable."
-msgstr "Post stats unavailable."
-
-#: src/components/account-info.tsx:753
-#: src/components/account-stats.tsx:438
-msgid "View post stats"
-msgstr "View post stats"
 
 #: src/components/account-sheet.tsx:45
 #: src/components/add-remove-lists-sheet.tsx:51
@@ -345,9 +242,84 @@ msgstr "<0>{0}</0> Post"
 msgid "<0>{0}</0> Posts"
 msgstr "<0>{0}</0> Posts"
 
+#. placeholder {0}: ( postingStats.originals / postingStats.total ).toLocaleString(i18n.locale || undefined, { style: 'percent', })
+#. placeholder {1}: ( postingStats.replies / postingStats.total ).toLocaleString(i18n.locale || undefined, { style: 'percent', })
+#. placeholder {2}: ( postingStats.quotes / postingStats.total ).toLocaleString(i18n.locale || undefined, { style: 'percent', })
+#. placeholder {3}: ( postingStats.boosts / postingStats.total ).toLocaleString(i18n.locale || undefined, { style: 'percent', })
+#: src/components/account-stats.tsx:283
+msgid "{0} original posts, {1} replies, {2} quotes, {3} boosts"
+msgstr "{0} original posts, {1} replies, {2} quotes, {3} boosts"
+
+#. placeholder {0}: ( postingStats.originals / postingStats.total ).toLocaleString(i18n.locale || undefined, { style: 'percent', })
+#. placeholder {1}: ( postingStats.replies / postingStats.total ).toLocaleString(i18n.locale || undefined, { style: 'percent', })
+#. placeholder {2}: ( postingStats.boosts / postingStats.total ).toLocaleString(i18n.locale || undefined, { style: 'percent', })
+#: src/components/account-stats.tsx:300
+msgid "{0} original posts, {1} replies, {2} boosts"
+msgstr "{0} original posts, {1} replies, {2} boosts"
+
+#. placeholder {0}: postingStats.total
+#. placeholder {1}: postingStats.daysSinceLastPost
+#. placeholder {2}: postingStats.daysSinceLastPost
+#. placeholder {3}: postingStats.daysSinceLastPost
+#. placeholder {4}: postingStats.total
+#. placeholder {5}: postingStats.total
+#. placeholder {6}: postingStats.daysSinceLastPost
+#: src/components/account-stats.tsx:317
+msgid "{0, plural, one {{1, plural, one {Last 1 post in the past 1 day} other {Last 1 post in the past {2} days}}} other {{3, plural, one {Last {4} posts in the past 1 day} other {Last {5} posts in the past {6} days}}}}"
+msgstr "{0, plural, one {{1, plural, one {Last 1 post in the past 1 day} other {Last 1 post in the past {2} days}}} other {{3, plural, one {Last {4} posts in the past 1 day} other {Last {5} posts in the past {6} days}}}}"
+
+#. placeholder {0}: postingStats.total
+#. placeholder {1}: postingStats.total
+#: src/components/account-stats.tsx:333
+msgid "{0, plural, one {Last 1 post in the past year(s)} other {Last {1} posts in the past year(s)}}"
+msgstr "{0, plural, one {Last 1 post in the past year(s)} other {Last {1} posts in the past year(s)}}"
+
+#: src/components/account-stats.tsx:391
+#: src/pages/catchup.tsx:73
+#: src/pages/year-in-posts.tsx:1390
+msgid "Original"
+msgstr ""
+
+#: src/components/account-stats.tsx:395
+#: src/components/status.tsx:1524
+#: src/pages/catchup.tsx:74
+#: src/pages/catchup.tsx:1594
+#: src/pages/catchup.tsx:2249
+#: src/pages/status.tsx:1208
+#: src/pages/status.tsx:1933
+#: src/pages/year-in-posts.tsx:1394
+msgid "Replies"
+msgstr ""
+
+#: src/components/account-stats.tsx:400
+#: src/components/quotes-modal.tsx:88
+#: src/components/status.tsx:1529
+#: src/pages/catchup.tsx:75
+#: src/pages/catchup.tsx:1597
+#: src/pages/year-in-posts.tsx:1400
+msgid "Quotes"
+msgstr "Quotes"
+
+#: src/components/account-stats.tsx:405
+#: src/pages/catchup.tsx:76
+#: src/pages/catchup.tsx:1596
+#: src/pages/catchup.tsx:2261
+#: src/pages/settings.tsx:1308
+#: src/pages/year-in-posts.tsx:1406
+msgid "Boosts"
+msgstr ""
+
+#: src/components/account-stats.tsx:411
+msgid "Post stats unavailable."
+msgstr "Post stats unavailable."
+
+#: src/components/account-stats.tsx:438
+msgid "View post stats"
+msgstr "View post stats"
+
 #: src/components/add-remove-lists-sheet.tsx:56
-#: src/components/related-actions.tsx:492
-#: src/components/related-actions.tsx:502
+#: src/components/related-actions.tsx:449
+#: src/components/related-actions.tsx:459
 msgid "Add/Remove from Lists"
 msgstr ""
 
@@ -772,7 +744,7 @@ msgid "Exit"
 msgstr "Exit"
 
 #: src/components/edit-profile-sheet.tsx:107
-#: src/components/related-actions.tsx:869
+#: src/components/related-actions.tsx:826
 msgid "Edit profile"
 msgstr ""
 
@@ -857,6 +829,29 @@ msgstr ""
 #: src/components/filtered-status.tsx:125
 msgid "<0/> <1/> boosted"
 msgstr "<0/> <1/> boosted"
+
+#: src/components/follow-button.tsx:47
+msgid "Withdraw follow request?"
+msgstr "Withdraw follow request?"
+
+#. placeholder {0}: currentInfo?.acct || username
+#: src/components/follow-button.tsx:48
+msgid "Unfollow @{0}?"
+msgstr "Unfollow @{0}?"
+
+#: src/components/follow-button.tsx:92
+msgid "Unfollow…"
+msgstr ""
+
+#: src/components/follow-button.tsx:101
+msgid "Withdraw…"
+msgstr ""
+
+#: src/components/follow-button.tsx:108
+#: src/components/follow-button.tsx:112
+#: src/pages/hashtag.tsx:294
+msgid "Follow"
+msgstr ""
 
 #: src/components/follow-request-buttons.tsx:51
 #: src/pages/notifications.tsx:1106
@@ -1229,7 +1224,7 @@ msgstr ""
 #: src/components/media-alt-modal.tsx:62
 #: src/components/media-attachment.tsx:509
 #: src/components/media-modal.tsx:365
-#: src/components/related-actions.tsx:285
+#: src/components/related-actions.tsx:242
 #: src/components/status-header.tsx:179
 #: src/components/status.tsx:1458
 #: src/components/status.tsx:1475
@@ -1748,13 +1743,13 @@ msgid "Read more →"
 msgstr ""
 
 #: src/components/open-link-sheet.tsx:37
-#: src/components/related-actions.tsx:568
+#: src/components/related-actions.tsx:525
 #: src/components/status-menu.tsx:585
 msgid "Link copied"
 msgstr ""
 
 #: src/components/open-link-sheet.tsx:40
-#: src/components/related-actions.tsx:571
+#: src/components/related-actions.tsx:528
 #: src/components/status-menu.tsx:588
 msgid "Unable to copy link"
 msgstr ""
@@ -1765,14 +1760,14 @@ msgstr "Open link?"
 
 #: src/components/open-link-sheet.tsx:85
 #: src/components/post-embed-modal.tsx:237
-#: src/components/related-actions.tsx:577
+#: src/components/related-actions.tsx:534
 #: src/components/shortcut-import-export.tsx:402
 #: src/components/status-menu.tsx:594
 msgid "Copy"
 msgstr ""
 
 #: src/components/open-link-sheet.tsx:89
-#: src/components/related-actions.tsx:598
+#: src/components/related-actions.tsx:555
 #: src/components/status-menu.tsx:616
 msgid "Share…"
 msgstr ""
@@ -1914,7 +1909,7 @@ msgid "Note: This preview is lightly styled."
 msgstr ""
 
 #: src/components/private-note-sheet.tsx:49
-#: src/components/related-actions.tsx:244
+#: src/components/related-actions.tsx:201
 msgid "Notes"
 msgstr "Notes"
 
@@ -2042,202 +2037,179 @@ msgstr "Clear all"
 msgid "Clear"
 msgstr ""
 
-#: src/components/related-actions.tsx:40
+#: src/components/related-actions.tsx:43
 msgid "Forever"
 msgstr ""
 
 #. placeholder {0}: niceDateTime(lastStatusAt, { hideTime: true, })
-#: src/components/related-actions.tsx:216
+#: src/components/related-actions.tsx:173
 msgid "Last post: <0>{0}</0>"
 msgstr ""
 
-#: src/components/related-actions.tsx:230
+#: src/components/related-actions.tsx:187
 msgid "Muted"
 msgstr ""
 
-#: src/components/related-actions.tsx:235
+#: src/components/related-actions.tsx:192
 msgid "Blocked"
 msgstr ""
 
-#: src/components/related-actions.tsx:318
+#: src/components/related-actions.tsx:275
 msgid "Mention <0>@{username}</0>"
 msgstr ""
 
-#: src/components/related-actions.tsx:331
+#: src/components/related-actions.tsx:288
 msgid "Search <0>@{username}</0>'s posts"
 msgstr "Search <0>@{username}</0>'s posts"
 
-#: src/components/related-actions.tsx:345
+#: src/components/related-actions.tsx:302
 msgid "Translate bio"
 msgstr ""
 
-#: src/components/related-actions.tsx:355
+#: src/components/related-actions.tsx:312
 msgid "Edit notes"
 msgstr "Edit notes"
 
-#: src/components/related-actions.tsx:355
+#: src/components/related-actions.tsx:312
 msgid "Add notes"
 msgstr "Add notes"
 
-#: src/components/related-actions.tsx:374
+#: src/components/related-actions.tsx:331
 msgid "Notifications enabled for @{username}'s posts."
 msgstr "Notifications enabled for @{username}'s posts."
 
-#: src/components/related-actions.tsx:375
+#: src/components/related-actions.tsx:332
 msgid " Notifications disabled for @{username}'s posts."
 msgstr " Notifications disabled for @{username}'s posts."
 
-#: src/components/related-actions.tsx:387
+#: src/components/related-actions.tsx:344
 msgid "Disable notifications"
 msgstr "Disable notifications"
 
-#: src/components/related-actions.tsx:388
+#: src/components/related-actions.tsx:345
 msgid "Enable notifications"
 msgstr "Enable notifications"
 
-#: src/components/related-actions.tsx:405
+#: src/components/related-actions.tsx:362
 msgid "Boosts from @{username} enabled."
 msgstr "Boosts from @{username} enabled."
 
-#: src/components/related-actions.tsx:406
+#: src/components/related-actions.tsx:363
 msgid "Boosts from @{username} disabled."
 msgstr "Boosts from @{username} disabled."
 
-#: src/components/related-actions.tsx:417
+#: src/components/related-actions.tsx:374
 msgid "Disable boosts"
 msgstr "Disable boosts"
 
-#: src/components/related-actions.tsx:417
+#: src/components/related-actions.tsx:374
 msgid "Enable boosts"
 msgstr "Enable boosts"
 
-#: src/components/related-actions.tsx:436
+#: src/components/related-actions.tsx:393
 msgid "@{username} is no longer featured on your profile."
 msgstr "@{username} is no longer featured on your profile."
 
-#: src/components/related-actions.tsx:446
+#: src/components/related-actions.tsx:403
 msgid "@{username} is now featured on your profile."
 msgstr "@{username} is now featured on your profile."
 
-#: src/components/related-actions.tsx:454
+#: src/components/related-actions.tsx:411
 msgid "Unable to unfeature @{username} on your profile."
 msgstr "Unable to unfeature @{username} on your profile."
 
-#: src/components/related-actions.tsx:458
+#: src/components/related-actions.tsx:415
 msgid "Unable to feature @{username} on your profile."
 msgstr "Unable to feature @{username} on your profile."
 
-#: src/components/related-actions.tsx:467
+#: src/components/related-actions.tsx:424
 msgid "Don't feature on profile"
 msgstr "Don't feature on profile"
 
-#: src/components/related-actions.tsx:468
+#: src/components/related-actions.tsx:425
 #: src/pages/hashtag.tsx:362
 msgid "Feature on profile"
 msgstr ""
 
-#: src/components/related-actions.tsx:477
-#: src/components/related-actions.tsx:527
+#: src/components/related-actions.tsx:434
+#: src/components/related-actions.tsx:484
 msgid "Show featured profiles"
 msgstr "Show featured profiles"
 
-#: src/components/related-actions.tsx:519
+#: src/components/related-actions.tsx:476
 #: src/pages/account-statuses.tsx:546
 msgid "Search my posts"
 msgstr "Search my posts"
 
-#: src/components/related-actions.tsx:592
+#: src/components/related-actions.tsx:549
 #: src/components/shortcut-import-export.tsx:420
 #: src/components/status-menu.tsx:610
 msgid "Sharing doesn't seem to work."
 msgstr ""
 
-#: src/components/related-actions.tsx:634
+#: src/components/related-actions.tsx:591
 msgid "Unmuted @{username}"
 msgstr "Unmuted @{username}"
 
-#: src/components/related-actions.tsx:646
+#: src/components/related-actions.tsx:603
 msgid "Unmute <0>@{username}</0>"
 msgstr "Unmute <0>@{username}</0>"
 
-#: src/components/related-actions.tsx:662
+#: src/components/related-actions.tsx:619
 msgid "Mute <0>@{username}</0>…"
 msgstr ""
 
 #. placeholder {0}: typeof MUTE_DURATIONS_LABELS[duration] === 'function' ? MUTE_DURATIONS_LABELS[duration]() : _(MUTE_DURATIONS_LABELS[duration])
-#: src/components/related-actions.tsx:695
+#: src/components/related-actions.tsx:652
 msgid "Muted @{username} for {0}"
 msgstr "Muted @{username} for {0}"
 
-#: src/components/related-actions.tsx:707
+#: src/components/related-actions.tsx:664
 msgid "Unable to mute @{username}"
 msgstr "Unable to mute @{username}"
 
-#: src/components/related-actions.tsx:728
+#: src/components/related-actions.tsx:685
 msgid "Remove <0>@{username}</0> from followers?"
 msgstr ""
 
-#: src/components/related-actions.tsx:748
+#: src/components/related-actions.tsx:705
 msgid "@{username} removed from followers"
 msgstr "@{username} removed from followers"
 
-#: src/components/related-actions.tsx:760
+#: src/components/related-actions.tsx:717
 msgid "Remove follower…"
 msgstr ""
 
-#: src/components/related-actions.tsx:771
+#: src/components/related-actions.tsx:728
 msgid "Block <0>@{username}</0>?"
 msgstr ""
 
-#: src/components/related-actions.tsx:795
+#: src/components/related-actions.tsx:752
 msgid "Unblocked @{username}"
 msgstr "Unblocked @{username}"
 
-#: src/components/related-actions.tsx:803
+#: src/components/related-actions.tsx:760
 msgid "Blocked @{username}"
 msgstr "Blocked @{username}"
 
-#: src/components/related-actions.tsx:811
+#: src/components/related-actions.tsx:768
 msgid "Unable to unblock @{username}"
 msgstr "Unable to unblock @{username}"
 
-#: src/components/related-actions.tsx:813
+#: src/components/related-actions.tsx:770
 msgid "Unable to block @{username}"
 msgstr "Unable to block @{username}"
 
-#: src/components/related-actions.tsx:823
+#: src/components/related-actions.tsx:780
 msgid "Unblock <0>@{username}</0>"
 msgstr ""
 
-#: src/components/related-actions.tsx:832
+#: src/components/related-actions.tsx:789
 msgid "Block <0>@{username}</0>…"
 msgstr ""
 
-#: src/components/related-actions.tsx:849
+#: src/components/related-actions.tsx:806
 msgid "Report <0>@{username}</0>…"
-msgstr ""
-
-#: src/components/related-actions.tsx:905
-msgid "Withdraw follow request?"
-msgstr "Withdraw follow request?"
-
-#. placeholder {0}: info.acct || info.username
-#: src/components/related-actions.tsx:906
-msgid "Unfollow @{0}?"
-msgstr "Unfollow @{0}?"
-
-#: src/components/related-actions.tsx:961
-msgid "Unfollow…"
-msgstr ""
-
-#: src/components/related-actions.tsx:970
-msgid "Withdraw…"
-msgstr ""
-
-#: src/components/related-actions.tsx:977
-#: src/components/related-actions.tsx:981
-#: src/pages/hashtag.tsx:294
-msgid "Follow"
 msgstr ""
 
 #. Relative time in seconds, as short as possible
