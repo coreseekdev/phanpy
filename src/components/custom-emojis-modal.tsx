@@ -8,6 +8,7 @@ import store from '../utils/store';
 import CustomEmojiButton from './custom-emoji-button';
 import type { CustomEmojiData } from './custom-emoji-button';
 import CustomEmojisList from './custom-emojis-list';
+import CustomEmojiSearchForm from './custom-emoji-search-form';
 import EmojiSizeControls from './emoji-size-controls';
 import Icon from './icon';
 import Loader from './loader';
@@ -77,18 +78,6 @@ function CustomEmojisModal({
     customEmojisListRef: customEmojisList,
   });
 
-  const inputRef = useRef<HTMLInputElement>(null);
-  useEffect(() => {
-    if (inputRef.current) {
-      inputRef.current.focus();
-      // Put cursor at the end
-      if (inputRef.current.value) {
-        inputRef.current.selectionStart = inputRef.current.value.length;
-        inputRef.current.selectionEnd = inputRef.current.value.length;
-      }
-    }
-  }, []);
-
   const hasCustomEmojis = !!customEmojis?.length;
 
   return (
@@ -116,29 +105,12 @@ function CustomEmojisModal({
           )}
         </div>
         {hasCustomEmojis && (
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              const emoji = matches?.[0];
-              if (emoji) {
-                onSelectEmoji(`:${emoji.shortcode}:`);
-              }
-            }}
-          >
-            <input
-              ref={inputRef}
-              type="search"
-              placeholder={t`Search emoji`}
-              onInput={onFind}
-              autocomplete="off"
-              autocorrect="off"
-              autocapitalize="off"
-              spellCheck="false"
-              dir="auto"
-              enterKeyHint="search"
-              defaultValue={defaultSearchTerm || ''}
-            />
-          </form>
+          <CustomEmojiSearchForm
+            onFind={onFind}
+            matches={matches}
+            onSelectEmoji={onSelectEmoji}
+            defaultSearchTerm={defaultSearchTerm}
+          />
         )}
       </header>
       <main ref={scrollableRef}>
