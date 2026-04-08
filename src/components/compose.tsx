@@ -57,6 +57,7 @@ import Status from './status';
 import { StatusPreview } from './compose-status-preview';
 import { SchedulePostSection } from './compose-schedule-post';
 import { MediaAttachmentsList } from './compose-media-attachments';
+import { ContentWarningField } from './compose-content-warning';
 import TextExpander from './text-expander';
 
 import { useComposeFormSubmit } from '../hooks/use-compose-form-submit';
@@ -893,64 +894,16 @@ function Compose({
           onSubmit={onSubmit}
         >
           <div>
-            <div class={`compose-cw-container ${sensitive ? '' : 'collapsed'}`}>
-              <input
-                type="hidden"
-                name="sensitive"
-                value={sensitive ? 'on' : 'off'}
-              />
-              {/* mimic the old checkbox */}
-              <TextExpander
-                keys=":"
-                class="spoiler-text-field-container"
-                onTrigger={(action) => {
-                  if (action?.name === 'custom-emojis') {
-                    setShowEmoji2Picker({
-                      targetElement: spoilerTextRef,
-                      defaultSearchTerm: action?.defaultSearchTerm || null,
-                    });
-                  }
-                }}
-              >
-                <input
-                  ref={spoilerTextRef}
-                  type="text"
-                  name="spoilerText"
-                  placeholder={t`Content warning`}
-                  data-allow-custom-emoji="true"
-                  disabled={uiState === 'loading'}
-                  class="spoiler-text-field"
-                  lang={language}
-                  spellCheck="true"
-                  autocomplete="off"
-                  dir="auto"
-                  onInput={() => {
-                    updateCharCount();
-                  }}
-                  onKeyDown={(e) => {
-                    if (
-                      e.key === 'Enter' &&
-                      !e.ctrlKey &&
-                      !e.metaKey &&
-                      !e.isComposing
-                    ) {
-                      e.preventDefault();
-                      focusTextarea();
-                    }
-                  }}
-                />
-              </TextExpander>
-              <button
-                type="button"
-                class="close-button plain4 small"
-                onClick={() => {
-                  setSensitive(false);
-                  textareaRef.current.focus();
-                }}
-              >
-                <Icon icon="x" alt={t`Cancel`} />
-              </button>
-            </div>
+            <ContentWarningField
+              spoilerTextRef={spoilerTextRef}
+              sensitive={sensitive}
+              setSensitive={setSensitive}
+              uiState={uiState}
+              language={language}
+              updateCharCount={updateCharCount}
+              setShowEmoji2Picker={setShowEmoji2Picker}
+              focusTextarea={focusTextarea}
+            />
             <Textarea
               ref={textareaRef}
               data-allow-custom-emoji="true"
