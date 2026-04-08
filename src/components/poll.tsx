@@ -5,13 +5,13 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 
 import haptics from '../utils/haptics';
 import shortenNumber from '../utils/shorten-number';
-import showToast from '../utils/show-toast';
 import useTruncated from '../utils/useTruncated';
 
 import EmojiText from './emoji-text';
 import Icon from './icon';
 import RelativeTime from './relative-time';
 import { usePollOptions } from './usePollOptions';
+import { usePollVoting } from './usePollVoting';
 import { calculatePollVotesCount, calculateRoundPrecision } from './poll-utils';
 
 const POLL_OPTIONS_BATCH_SIZE = 40;
@@ -64,13 +64,20 @@ export default function Poll({
     options,
     resultsView,
   });
-  const [selectedOptions, setSelectedOptions] = useState<number[] | number | null>(multiple ? [] : null);
 
-  const voteOptionsSelectionCount = multiple
-    ? (selectedOptions as number[]).length
-    : selectedOptions !== null
-      ? 1
-      : 0;
+  const {
+    selectedOptions,
+    voteOptionsSelectionCount,
+    uiState,
+    setUIState,
+    handleVote,
+    handleOptionChange,
+  } = usePollVoting({
+    multiple,
+    votePoll,
+    t,
+  });
+
   const [showPollInfo, setShowPollInfo] = useState(false);
   const ref = useTruncated({
     onTruncated: setShowPollInfo,
@@ -168,26 +175,7 @@ export default function Poll({
           )}
         </>
       ) : (
-        <form
-          onSubmit={async (e: Event) => {
-            e.preventDefault();
-            const choices = multiple
-              ? (selectedOptions as number[])
-              : selectedOptions !== null
-                ? [selectedOptions as number]
-                : [];
-            if (!choices.length) return;
-            setUIState('loading');
-            try {
-              await votePoll(choices);
-            } catch (e) {
-              console.error(e);
-              showToast(t`Unable to vote in poll`);
-            } finally {
-              setUIState('default');
-            }
-          }}
-        >
+        <form onSubmit={handleVote}>
           <div class="poll-options" ref={ref}>
             {options.slice(0, visibleOptionsCount).map((option: any, i: number) => {
               const { title } = option;
@@ -205,17 +193,7 @@ export default function Poll({
                       readOnly={readOnly}
                       checked={isSelected}
                       onChange={(e: Event) => {
-                        const value = i;
-                        const target = e.target as HTMLInputElement;
-                        if (multiple) {
-                          setSelectedOptions((prev) =>
-                            target.checked
-                              ? [...(prev as number[]), value]
-                              : (prev as number[]).filter((v) => v !== value)
-                          );
-                        } else {
-                          setSelectedOptions(value);
-                        }
+                        handleOptionChange(i, e);
                       }}
                     />
                     <span class="poll-option-title">
