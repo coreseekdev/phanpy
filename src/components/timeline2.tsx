@@ -18,9 +18,8 @@ import {
   dedupeBoosts,
   filterHiddenStatuses,
   groupContext,
-  getLastItem,
-  getFirstItem,
   getScrollAnchor,
+  getLastItem,
 } from '../utils/timeline-utils';
 import useInterval from '../utils/useInterval';
 import usePageVisibility from '../utils/usePageVisibility';
@@ -31,14 +30,13 @@ import Link from './link';
 import Loader from './loader';
 import NavMenu from './nav-menu';
 import Status from './status';
-import {
-  TimelineItem,
-} from './timeline';
+import { TimelineItem } from './timeline';
 import {
   useJHotkeys,
   useKHotkeys,
   useOHotkeys,
 } from './timeline-hooks';
+import { useTimelineCache } from './use-timeline-cache';
 
 // Batch size (Mastodon API limit is around 20-40)
 const BATCH_SIZE = 20;
@@ -90,47 +88,40 @@ function Timeline2({
   const { t } = useLingui();
   const { masto } = api({ instance });
 
-  const cacheKey = `timeline2-${id}`;
-  const cachedData = useRef(null);
-  if (cachedData.current === null) {
-    cachedData.current = store.account.get(cacheKey) || null;
-  }
-  const hasCachedData = !!cachedData.current?.items?.length;
-  const cachedUpdatedAt = cachedData.current?.updatedAt;
-  const cacheAge = cachedUpdatedAt ? Date.now() - cachedUpdatedAt : 0;
-
   const loadStateRef = useRef();
-  const [uiState, setUIState] = useState(hasCachedData ? 'default' : 'start');
-  const [showNewer, setShowNewer] = useState(
-    (cachedData.current?.showNewer ?? false) || cacheAge > CACHE_AGE,
-  );
-  const [showOlder, setShowOlder] = useState(
-    cachedData.current?.showOlder ?? true,
-  );
+  const [uiState, setUIState] = useState('start');
+  const [showNewer, setShowNewer] = useState(false);
+  const [showOlder, setShowOlder] = useState(true);
   const [visible, setVisible] = useState(true);
   const scrollableRef = useRef<HTMLElement>(null);
 
   const firstLoad = useRef(true);
-  const [items, setItems] = useState(() => {
-    const cached = cachedData.current;
-    console.log('🔍 Restore', {
-      cached,
-      itemsCount: cached?.items?.length,
-    });
-    const items = cached?.items;
-    if (!items?.length) return [];
-    // Populate statuses
-    items.forEach((item) => {
-      if (item.items) {
-        item.items.forEach((subItem) => {
-          saveStatus(subItem, instance, { sync: true });
-        });
-      } else {
-        saveStatus(item, instance, { sync: true });
-      }
-    });
-    return items;
+
+  const {
+    cachedData,
+    hasCachedData,
+    cacheAge,
+    items,
+    setItems,
+    minID,
+    maxID,
+    scrollAnchorRef,
+    saveCache,
+    restoreCache,
+  } = useTimelineCache({
+    id,
+    instance,
+    cacheAge: CACHE_AGE,
   });
+
+  // Initialize UI state based on cache
+  useEffect(() => {
+    if (hasCachedData) {
+      setUIState('default');
+      setShowNewer((cachedData?.showNewer ?? false) || cacheAge > CACHE_AGE);
+      setShowOlder(cachedData?.showOlder ?? true);
+    }
+  }, []);
 
   // Hydrate cached statuses on mount and when page becomes visible
   const hydrateCache = useCallback(() => {
@@ -349,22 +340,8 @@ function Timeline2({
   // Cache items whenever they change
   useEffect(() => {
     if (firstLoad.current) return;
-    if (items.length > 0) {
-      console.log('🔍 Cache items', { items });
-      const existing = store.account.get(cacheKey) || {};
-      store.account.set(cacheKey, {
-        ...existing,
-        items,
-        minID: minID.current,
-        maxID: maxID.current,
-        showNewer,
-        showOlder,
-        updatedAt: Date.now(),
-      });
-    } else {
-      store.account.del(cacheKey);
-    }
-  }, [items, cacheKey, showNewer, showOlder]);
+    saveCache({ items, showNewer, showOlder });
+  }, [items, showNewer, showOlder, saveCache]);
 
   // Throttled scroll handler to cache scroll position
   const cacheScrollAnchor = useThrottledCallback(() => {
@@ -372,6 +349,7 @@ function Timeline2({
 
     const scrollAnchor = getScrollAnchor(scrollableRef.current);
     if (scrollAnchor) {
+      const cacheKey = `timeline2-${id}`;
       const cached = store.account.get(cacheKey) || {};
       store.account.set(cacheKey, {
         ...cached,
@@ -408,14 +386,14 @@ function Timeline2({
     if (firstLoad.current) {
       firstLoad.current = false;
       // If not restored from cache, load fresh items
-      if (!cachedData.current?.items?.length) {
+      if (!hasCachedData) {
         loadItems();
       } else {
         // If from cache, check for updates
         checkUpdates();
       }
     }
-  }, [loadItems]);
+  }, [loadItems, hasCachedData]);
 
   // useEffect(() => {
   //   if (firstLoad.current) return;
