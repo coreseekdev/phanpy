@@ -362,3 +362,41 @@ export async function assignFollowedTags(
 export function clearFollowedTagsState(): void {
   states.statusFollowedTags = {};
 }
+
+export function getLastItem(items: any[]) {
+  const item = items[items.length - 1];
+  return item.items ? item.items[item.items.length - 1] : item;
+}
+
+export function getFirstItem(items: any[]) {
+  const item = items[0];
+  return item.items ? item.items[0] : item;
+}
+
+export function getScrollAnchor(scrollable: HTMLElement): {
+  itemId: string[];
+  offset: number;
+} | null {
+  if (!scrollable) return null;
+
+  const containerRect = scrollable.getBoundingClientRect();
+  const itemElements = scrollable.querySelectorAll('[data-state-post-id]');
+
+  for (const el of itemElements) {
+    const rect = el.getBoundingClientRect();
+    // Check if item is visible in viewport (at least partially)
+    if (
+      rect.bottom > containerRect.top + 10 &&
+      rect.top < containerRect.bottom - 10
+    ) {
+      const postID = el.dataset.statePostId?.split?.(' ');
+      if (postID) {
+        return {
+          itemId: postID,
+          offset: rect.top - containerRect.top,
+        };
+      }
+    }
+  }
+  return null;
+}

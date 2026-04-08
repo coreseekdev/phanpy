@@ -18,6 +18,9 @@ import {
   dedupeBoosts,
   filterHiddenStatuses,
   groupContext,
+  getLastItem,
+  getFirstItem,
+  getScrollAnchor,
 } from '../utils/timeline-utils';
 import useInterval from '../utils/useInterval';
 import usePageVisibility from '../utils/usePageVisibility';
@@ -41,41 +44,6 @@ import {
 const BATCH_SIZE = 20;
 const TIMELINE_LIMIT = 50;
 const CACHE_AGE = 1000 * 60 * 15; // 15 minutes
-
-function getLastItem(items) {
-  const item = items[items.length - 1];
-  return item.items ? item.items[item.items.length - 1] : item;
-}
-
-function getFirstItem(items) {
-  const item = items[0];
-  return item.items ? item.items[0] : item;
-}
-
-function getScrollAnchor(scrollable) {
-  if (!scrollable) return null;
-
-  const containerRect = scrollable.getBoundingClientRect();
-  const itemElements = scrollable.querySelectorAll('[data-state-post-id]');
-
-  for (const el of itemElements) {
-    const rect = el.getBoundingClientRect();
-    // Check if item is visible in viewport (at least partially)
-    if (
-      rect.bottom > containerRect.top + 10 &&
-      rect.top < containerRect.bottom - 10
-    ) {
-      const postID = el.dataset.statePostId?.split?.(' ');
-      if (postID) {
-        return {
-          itemId: postID,
-          offset: rect.top - containerRect.top,
-        };
-      }
-    }
-  }
-  return null;
-}
 
 interface Timeline2Props {
   title?: any;
