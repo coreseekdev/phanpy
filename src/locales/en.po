@@ -423,7 +423,7 @@ msgstr "More from <0/>"
 #: src/components/columns.tsx:46
 #: src/components/nav-menu/home-menu-item.tsx:11
 #: src/components/shortcuts-settings.tsx:139
-#: src/components/timeline2.tsx:587
+#: src/components/timeline2.tsx:274
 #: src/pages/catchup.tsx:1027
 #: src/pages/filters.tsx:90
 #: src/pages/followed-hashtags.tsx:41
@@ -935,7 +935,7 @@ msgstr ""
 #: src/components/quote-chain-modal.tsx:171
 #: src/components/quotes-modal.tsx:140
 #: src/components/timeline.tsx:397
-#: src/components/timeline2.tsx:686
+#: src/components/timeline2.tsx:391
 #: src/pages/search.tsx:581
 msgid "The end."
 msgstr ""
@@ -2916,7 +2916,7 @@ msgid "Pinned posts"
 msgstr "Pinned posts"
 
 #: src/components/timeline/timeline-error.tsx:15
-#: src/components/timeline2.tsx:708
+#: src/components/timeline2.tsx:419
 #: src/pages/home.tsx:243
 #: src/pages/notifications.tsx:1012
 #: src/pages/status.tsx:1261
