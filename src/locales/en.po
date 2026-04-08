@@ -13,6 +13,106 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
+#: src/components/MediaModalControls.tsx:62
+#: src/components/account-sheet.tsx:45
+#: src/components/add-remove-lists-sheet.tsx:51
+#: src/components/compose.tsx:941
+#: src/components/custom-emojis-modal.tsx:298
+#: src/components/drafts.tsx:85
+#: src/components/edit-profile-sheet.tsx:102
+#: src/components/edited-at-modal.tsx:47
+#: src/components/embed-modal.tsx:22
+#: src/components/filtered-status.tsx:191
+#: src/components/generic-accounts.tsx:170
+#: src/components/gif-picker-modal.tsx:105
+#: src/components/import-accounts-selection.tsx:92
+#: src/components/import-export-accounts.tsx:110
+#: src/components/keyboard-shortcuts-help.tsx:57
+#: src/components/list-add-edit.tsx:46
+#: src/components/media-alt-modal.tsx:50
+#: src/components/media-attachment/media-modal.tsx:91
+#: src/components/mention-modal.tsx:168
+#: src/components/notification-service.tsx:120
+#: src/components/open-link-sheet.tsx:58
+#: src/components/post-embed-modal.tsx:201
+#: src/components/private-note-sheet.tsx:44
+#: src/components/qr-code-modal.tsx:42
+#: src/components/qr-scanner-modal.tsx:264
+#: src/components/quote-chain-modal.tsx:104
+#: src/components/quote-settings-sheet.tsx:68
+#: src/components/quotes-modal.tsx:83
+#: src/components/report-modal.tsx:125
+#: src/components/shortcut-form.tsx:190
+#: src/components/shortcut-import-export.tsx:87
+#: src/components/shortcuts-settings.tsx:264
+#: src/components/translated-bio-sheet.tsx:27
+#: src/pages/accounts.tsx:46
+#: src/pages/catchup.tsx:1731
+#: src/pages/filters.tsx:225
+#: src/pages/list.tsx:302
+#: src/pages/notifications.tsx:1056
+#: src/pages/scheduled-posts.tsx:288
+#: src/pages/settings.tsx:109
+#: src/pages/status.tsx:1672
+msgid "Close"
+msgstr ""
+
+#: src/components/MediaModalControls.tsx:95
+#: src/components/media-alt-modal.tsx:62
+#: src/components/media-attachment/media-modal.tsx:136
+#: src/components/related-actions.tsx:242
+#: src/components/status-header.tsx:179
+#: src/components/status.tsx:1458
+#: src/components/status.tsx:1475
+#: src/pages/account-statuses.tsx:641
+#: src/pages/accounts.tsx:149
+#: src/pages/hashtag.tsx:232
+#: src/pages/list.tsx:171
+#: src/pages/public.tsx:147
+#: src/pages/scheduled-posts.tsx:89
+#: src/pages/status.tsx:1573
+#: src/pages/trending.tsx:474
+msgid "More"
+msgstr ""
+
+#: src/components/MediaModalControls.tsx:106
+msgid "Open original media in new window"
+msgstr ""
+
+#: src/components/MediaModalControls.tsx:110
+msgid "Open original media"
+msgstr ""
+
+#: src/components/MediaModalControls.tsx:126
+msgid "Attempting to describe image. Please wait…"
+msgstr ""
+
+#: src/components/MediaModalControls.tsx:141
+msgid "Failed to describe image"
+msgstr ""
+
+#: src/components/MediaModalControls.tsx:151
+msgid "Describe image…"
+msgstr ""
+
+#: src/components/MediaModalControls.tsx:167
+msgid "View post"
+msgstr ""
+
+#: src/components/MediaModalControls.tsx:182
+#: src/components/edit-history-controls.tsx:35
+#: src/components/gif-picker-modal.tsx:242
+#: src/components/status-carousel.tsx:49
+msgid "Previous"
+msgstr ""
+
+#: src/components/MediaModalControls.tsx:190
+#: src/components/edit-history-controls.tsx:47
+#: src/components/gif-picker-modal.tsx:261
+#: src/components/status-carousel.tsx:66
+msgid "Next"
+msgstr ""
+
 #: src/components/account-banner.tsx:189
 #: src/components/related-actions.tsx:499
 msgid "Handle copied"
@@ -173,50 +273,6 @@ msgstr "<0>{displayName}</0> has indicated that their new account is now:"
 msgid "In Memoriam"
 msgstr ""
 
-#: src/components/account-sheet.tsx:45
-#: src/components/add-remove-lists-sheet.tsx:51
-#: src/components/compose.tsx:941
-#: src/components/custom-emojis-modal.tsx:298
-#: src/components/drafts.tsx:85
-#: src/components/edit-profile-sheet.tsx:102
-#: src/components/edited-at-modal.tsx:47
-#: src/components/embed-modal.tsx:22
-#: src/components/filtered-status.tsx:191
-#: src/components/generic-accounts.tsx:170
-#: src/components/gif-picker-modal.tsx:105
-#: src/components/import-accounts-selection.tsx:92
-#: src/components/import-export-accounts.tsx:110
-#: src/components/keyboard-shortcuts-help.tsx:57
-#: src/components/list-add-edit.tsx:46
-#: src/components/media-alt-modal.tsx:50
-#: src/components/media-attachment.tsx:464
-#: src/components/media-modal.tsx:329
-#: src/components/mention-modal.tsx:168
-#: src/components/notification-service.tsx:120
-#: src/components/open-link-sheet.tsx:58
-#: src/components/post-embed-modal.tsx:201
-#: src/components/private-note-sheet.tsx:44
-#: src/components/qr-code-modal.tsx:42
-#: src/components/qr-scanner-modal.tsx:264
-#: src/components/quote-chain-modal.tsx:104
-#: src/components/quote-settings-sheet.tsx:68
-#: src/components/quotes-modal.tsx:83
-#: src/components/report-modal.tsx:125
-#: src/components/shortcut-form.tsx:190
-#: src/components/shortcut-import-export.tsx:87
-#: src/components/shortcuts-settings.tsx:264
-#: src/components/translated-bio-sheet.tsx:27
-#: src/pages/accounts.tsx:46
-#: src/pages/catchup.tsx:1731
-#: src/pages/filters.tsx:225
-#: src/pages/list.tsx:302
-#: src/pages/notifications.tsx:1056
-#: src/pages/scheduled-posts.tsx:288
-#: src/pages/settings.tsx:109
-#: src/pages/status.tsx:1672
-msgid "Close"
-msgstr ""
-
 #. placeholder {0}: shortenNumber(followersCount)
 #: src/components/account-stats.tsx:179
 msgid "<0>{0}</0> Follower"
@@ -365,7 +421,7 @@ msgid "More from <0/>"
 msgstr "More from <0/>"
 
 #: src/components/columns.tsx:46
-#: src/components/nav-menu.tsx:181
+#: src/components/nav-menu/home-menu-item.tsx:11
 #: src/components/shortcuts-settings.tsx:139
 #: src/components/timeline2.tsx:587
 #: src/pages/catchup.tsx:1027
@@ -384,7 +440,7 @@ msgid "Compose"
 msgstr ""
 
 #: src/components/compose-button.tsx:183
-#: src/components/nav-menu.tsx:265
+#: src/components/nav-menu/main-menu-items.tsx:138
 #: src/pages/scheduled-posts.tsx:31
 #: src/pages/scheduled-posts.tsx:78
 msgid "Scheduled Posts"
@@ -400,7 +456,7 @@ msgid "Choice {0}"
 msgstr "Choice {0}"
 
 #: src/components/compose-poll.tsx:81
-#: src/components/media-attachment.tsx:428
+#: src/components/media-attachment.tsx:192
 #: src/components/shortcut-form.tsx:333
 #: src/pages/catchup.tsx:1228
 #: src/pages/filters.tsx:415
@@ -570,7 +626,7 @@ msgid "Public"
 msgstr ""
 
 #: src/components/compose.tsx:1610
-#: src/components/nav-menu.tsx:349
+#: src/components/nav-menu/explore-menu-items.tsx:28
 #: src/components/shortcuts-settings.tsx:165
 #: src/utils/visibility-text.tsx:5
 msgid "Local"
@@ -724,20 +780,6 @@ msgstr ""
 #: src/components/edit-history-controls.tsx:21
 msgid "Edit History Snapshots"
 msgstr "Edit History Snapshots"
-
-#: src/components/edit-history-controls.tsx:35
-#: src/components/gif-picker-modal.tsx:242
-#: src/components/media-modal.tsx:463
-#: src/components/status-carousel.tsx:49
-msgid "Previous"
-msgstr ""
-
-#: src/components/edit-history-controls.tsx:47
-#: src/components/gif-picker-modal.tsx:261
-#: src/components/media-modal.tsx:482
-#: src/components/status-carousel.tsx:66
-msgid "Next"
-msgstr ""
 
 #: src/components/edit-history-controls.tsx:57
 msgid "Exit"
@@ -979,7 +1021,7 @@ msgid "<0>{key1}</0> then <1>{key2}</1>"
 msgstr "<0>{key1}</0> then <1>{key2}</1>"
 
 #: src/components/keyboard-shortcuts-help.tsx:61
-#: src/components/nav-menu.tsx:368
+#: src/components/nav-menu/settings-menu-items.tsx:27
 #: src/pages/catchup.tsx:1769
 msgid "Keyboard shortcuts"
 msgstr ""
@@ -1076,7 +1118,7 @@ msgid "<0>Ctrl</0> + <1>Enter</1> or <2>⌘</2> + <3>Enter</3>"
 msgstr ""
 
 #: src/components/keyboard-shortcuts-help.tsx:165
-#: src/components/nav-menu.tsx:337
+#: src/components/nav-menu/explore-menu-items.tsx:16
 #: src/components/search-form.tsx:213
 #: src/components/shortcut-form.tsx:34
 #: src/components/shortcuts-settings.tsx:50
@@ -1215,24 +1257,6 @@ msgstr "Show markup"
 msgid "Format math"
 msgstr "Format math"
 
-#: src/components/media-alt-modal.tsx:62
-#: src/components/media-attachment.tsx:509
-#: src/components/media-modal.tsx:365
-#: src/components/related-actions.tsx:242
-#: src/components/status-header.tsx:179
-#: src/components/status.tsx:1458
-#: src/components/status.tsx:1475
-#: src/pages/account-statuses.tsx:641
-#: src/pages/accounts.tsx:149
-#: src/pages/hashtag.tsx:232
-#: src/pages/list.tsx:171
-#: src/pages/public.tsx:147
-#: src/pages/scheduled-posts.tsx:89
-#: src/pages/status.tsx:1573
-#: src/pages/trending.tsx:474
-msgid "More"
-msgstr ""
-
 #: src/components/media-alt-modal.tsx:74
 #: src/components/status-menu/status-translate-menu.tsx:39
 #: src/components/status-menu/status-translate-menu.tsx:46
@@ -1245,124 +1269,68 @@ msgstr ""
 msgid "Speak"
 msgstr ""
 
-#: src/components/media-attachment.tsx:276
+#: src/components/media-attachment.tsx:117
 msgid "Uploaded"
 msgstr ""
 
-#: src/components/media-attachment.tsx:289
+#: src/components/media-attachment.tsx:130
 msgid "Image description"
 msgstr "Image description"
 
-#: src/components/media-attachment.tsx:290
-#: src/components/media-attachment.tsx:291
+#: src/components/media-attachment.tsx:131
+#: src/components/media-attachment.tsx:132
 msgid "Video description"
 msgstr "Video description"
 
-#: src/components/media-attachment.tsx:292
+#: src/components/media-attachment.tsx:133
 msgid "Audio description"
 msgstr "Audio description"
 
-#. placeholder {0}: prettyBytes( imageSize!, )
-#. placeholder {0}: prettyBytes( videoSize!, )
-#. placeholder {1}: prettyBytes(imageSizeLimit!)
-#. placeholder {1}: prettyBytes(videoSizeLimit!)
-#: src/components/media-attachment.tsx:326
-#: src/components/media-attachment.tsx:346
-msgid "File size too large. Uploading might encounter issues. Try reduce the file size from {0} to {1} or lower."
-msgstr "File size too large. Uploading might encounter issues. Try reduce the file size from {0} to {1} or lower."
-
-#. placeholder {0}: i18n.number( width!, )
-#. placeholder {1}: i18n.number(height!)
-#. placeholder {2}: i18n.number(newWidth)
-#. placeholder {3}: i18n.number( newHeight, )
-#: src/components/media-attachment.tsx:338
-#: src/components/media-attachment.tsx:358
-msgid "Dimension too large. Uploading might encounter issues. Try reduce dimension from {0}×{1}px to {2}×{3}px."
-msgstr "Dimension too large. Uploading might encounter issues. Try reduce dimension from {0}×{1}px to {2}×{3}px."
-
-#: src/components/media-attachment.tsx:366
-msgid "Frame rate too high. Uploading might encounter issues."
-msgstr "Frame rate too high. Uploading might encounter issues."
-
-#: src/components/media-attachment.tsx:445
+#: src/components/media-attachment.tsx:209
 #: src/compose.tsx:89
 msgid "Error"
 msgstr ""
 
-#: src/components/media-attachment.tsx:470
-msgid "Edit image description"
-msgstr "Edit image description"
-
-#: src/components/media-attachment.tsx:471
-#: src/components/media-attachment.tsx:472
-msgid "Edit video description"
-msgstr "Edit video description"
-
-#: src/components/media-attachment.tsx:473
-msgid "Edit audio description"
-msgstr "Edit audio description"
-
-#: src/components/media-attachment.tsx:518
-#: src/components/media-attachment.tsx:567
+#: src/components/media-attachment/media-modal.tsx:58
 msgid "Generating description. Please wait…"
 msgstr "Generating description. Please wait…"
 
-#. placeholder {0}: e.message
-#: src/components/media-attachment.tsx:538
-msgid "Failed to generate description: {0}"
-msgstr "Failed to generate description: {0}"
-
-#: src/components/media-attachment.tsx:539
-msgid "Failed to generate description"
-msgstr "Failed to generate description"
-
-#: src/components/media-attachment.tsx:551
-#: src/components/media-attachment.tsx:557
-#: src/components/media-attachment.tsx:603
-msgid "Generate description…"
-msgstr ""
-
 #. placeholder {0}: e?.message ? `: ${e.message}` : ''
-#: src/components/media-attachment.tsx:590
+#: src/components/media-attachment/media-modal.tsx:77
 msgid "Failed to generate description{0}"
 msgstr "Failed to generate description{0}"
 
+#: src/components/media-attachment/media-modal.tsx:97
+msgid "Edit image description"
+msgstr "Edit image description"
+
+#: src/components/media-attachment/media-modal.tsx:98
+#: src/components/media-attachment/media-modal.tsx:99
+msgid "Edit video description"
+msgstr "Edit video description"
+
+#: src/components/media-attachment/media-modal.tsx:100
+msgid "Edit audio description"
+msgstr "Edit audio description"
+
+#: src/components/media-attachment/media-modal.tsx:147
+#: src/components/media-attachment/media-modal.tsx:153
+#: src/components/media-attachment/media-modal.tsx:164
+msgid "Generate description…"
+msgstr ""
+
 #. placeholder {0}: localeCode2Text(lang)
-#: src/components/media-attachment.tsx:605
+#: src/components/media-attachment/media-modal.tsx:166
 msgid "({0}) <0>— experimental</0>"
 msgstr ""
 
-#: src/components/media-attachment.tsx:624
+#: src/components/media-attachment/media-modal.tsx:183
 msgid "Done"
 msgstr ""
 
 #: src/components/media-image.tsx:328
 msgid "Open file"
 msgstr "Open file"
-
-#: src/components/media-modal.tsx:376
-msgid "Open original media in new window"
-msgstr ""
-
-#: src/components/media-modal.tsx:380
-msgid "Open original media"
-msgstr ""
-
-#: src/components/media-modal.tsx:396
-msgid "Attempting to describe image. Please wait…"
-msgstr ""
-
-#: src/components/media-modal.tsx:411
-msgid "Failed to describe image"
-msgstr ""
-
-#: src/components/media-modal.tsx:421
-msgid "Describe image…"
-msgstr ""
-
-#: src/components/media-modal.tsx:437
-msgid "View post"
-msgstr ""
 
 #: src/components/media-post.tsx:136
 msgid "Sensitive media"
@@ -1396,20 +1364,46 @@ msgstr ""
 msgid "Post updated. Check it out."
 msgstr ""
 
-#: src/components/nav-menu.tsx:124
-msgid "Menu"
+#: src/components/nav-menu/explore-menu-items.tsx:22
+#: src/components/shortcut-form.tsx:39
+#: src/components/shortcuts-settings.tsx:55
+#: src/components/shortcuts-settings.tsx:172
+#: src/pages/trending.tsx:444
+msgid "Trending"
 msgstr ""
 
-#: src/components/nav-menu.tsx:159
-msgid "Reload page now to update?"
+#: src/components/nav-menu/explore-menu-items.tsx:34
+#: src/components/shortcuts-settings.tsx:165
+msgid "Federated"
 msgstr ""
 
-#: src/components/nav-menu.tsx:171
-msgid "New update available…"
+#: src/components/nav-menu/list-menu.tsx:37
+#: src/components/nav-menu/list-menu.tsx:72
+#: src/components/shortcut-form.tsx:32
+#: src/components/shortcuts-settings.tsx:48
+#: src/components/shortcuts-settings.tsx:158
+#: src/pages/list.tsx:127
+#: src/pages/lists.tsx:18
+#: src/pages/lists.tsx:54
+msgid "Lists"
+msgstr ""
+
+#: src/components/nav-menu/list-menu.tsx:45
+#: src/components/shortcuts.tsx:32
+#: src/pages/list.tsx:139
+msgid "All Lists"
+msgstr ""
+
+#: src/components/nav-menu/main-menu-items.tsx:50
+#: src/pages/login.tsx:34
+#: src/pages/login.tsx:230
+#: src/pages/status.tsx:1102
+#: src/pages/welcome.tsx:63
+msgid "Log in"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/components/nav-menu.tsx:190
+#: src/components/nav-menu/main-menu-items.tsx:63
 #: src/components/shortcuts-settings.tsx:140
 #: src/pages/following.tsx:23
 #: src/pages/following.tsx:156
@@ -1418,13 +1412,13 @@ msgstr ""
 msgid "following.title"
 msgstr "Following"
 
-#: src/components/nav-menu.tsx:197
+#: src/components/nav-menu/main-menu-items.tsx:70
 #: src/pages/catchup.tsx:1022
 #: src/pages/welcome.tsx:154
 msgid "Catch-up"
 msgstr ""
 
-#: src/components/nav-menu.tsx:204
+#: src/components/nav-menu/main-menu-items.tsx:77
 #: src/components/shortcut-form.tsx:40
 #: src/components/shortcuts-settings.tsx:56
 #: src/components/shortcuts-settings.tsx:146
@@ -1437,7 +1431,7 @@ msgstr ""
 msgid "Mentions"
 msgstr ""
 
-#: src/components/nav-menu.tsx:211
+#: src/components/nav-menu/main-menu-items.tsx:84
 #: src/components/shortcut-form.tsx:31
 #: src/components/shortcuts-settings.tsx:47
 #: src/components/shortcuts-settings.tsx:152
@@ -1449,18 +1443,14 @@ msgstr ""
 msgid "Notifications"
 msgstr ""
 
-#: src/components/nav-menu.tsx:214
-msgid "New"
-msgstr ""
-
-#: src/components/nav-menu.tsx:225
+#: src/components/nav-menu/main-menu-items.tsx:98
 #: src/components/shortcut-form.tsx:41
 #: src/components/shortcuts-settings.tsx:57
 #: src/components/shortcuts-settings.tsx:189
 msgid "Profile"
 msgstr ""
 
-#: src/components/nav-menu.tsx:233
+#: src/components/nav-menu/main-menu-items.tsx:106
 #: src/components/shortcut-form.tsx:36
 #: src/components/shortcuts-settings.tsx:52
 #: src/components/shortcuts-settings.tsx:209
@@ -1469,12 +1459,12 @@ msgstr ""
 msgid "Bookmarks"
 msgstr ""
 
-#: src/components/nav-menu.tsx:244
+#: src/components/nav-menu/main-menu-items.tsx:117
 #: src/components/text-expander.tsx:220
 msgid "More…"
 msgstr ""
 
-#: src/components/nav-menu.tsx:253
+#: src/components/nav-menu/main-menu-items.tsx:126
 #: src/components/shortcut-form.tsx:37
 #: src/components/shortcuts-settings.tsx:53
 #: src/components/shortcuts-settings.tsx:215
@@ -1486,13 +1476,13 @@ msgstr ""
 msgid "Likes"
 msgstr ""
 
-#: src/components/nav-menu.tsx:259
+#: src/components/nav-menu/main-menu-items.tsx:132
 #: src/pages/followed-hashtags.tsx:15
 #: src/pages/followed-hashtags.tsx:45
 msgid "Followed Hashtags"
 msgstr ""
 
-#: src/components/nav-menu.tsx:273
+#: src/components/nav-menu/main-menu-items.tsx:146
 #: src/pages/account-statuses.tsx:382
 #: src/pages/filters.tsx:55
 #: src/pages/filters.tsx:94
@@ -1500,71 +1490,33 @@ msgstr ""
 msgid "Filters"
 msgstr ""
 
-#: src/components/nav-menu.tsx:281
-msgid "Muted users"
-msgstr ""
-
-#: src/components/nav-menu.tsx:289
+#: src/components/nav-menu/main-menu-items.tsx:162
 msgid "Muted users…"
 msgstr ""
 
-#: src/components/nav-menu.tsx:296
-msgid "Blocked users"
-msgstr ""
-
-#: src/components/nav-menu.tsx:304
+#: src/components/nav-menu/main-menu-items.tsx:177
 msgid "Blocked users…"
 msgstr ""
 
-#: src/components/nav-menu.tsx:316
+#: src/components/nav-menu/main-menu-items.tsx:189
 msgid "Accounts…"
 msgstr ""
 
-#: src/components/nav-menu.tsx:326
-#: src/pages/login.tsx:34
-#: src/pages/login.tsx:230
-#: src/pages/status.tsx:1102
-#: src/pages/welcome.tsx:63
-msgid "Log in"
+#: src/components/nav-menu/nav-menu-button.tsx:68
+msgid "Menu"
 msgstr ""
 
-#: src/components/nav-menu.tsx:343
-#: src/components/shortcut-form.tsx:39
-#: src/components/shortcuts-settings.tsx:55
-#: src/components/shortcuts-settings.tsx:172
-#: src/pages/trending.tsx:444
-msgid "Trending"
-msgstr ""
-
-#: src/components/nav-menu.tsx:355
-#: src/components/shortcuts-settings.tsx:165
-msgid "Federated"
-msgstr ""
-
-#: src/components/nav-menu.tsx:378
+#: src/components/nav-menu/settings-menu-items.tsx:37
 msgid "Shortcuts / Columns…"
 msgstr ""
 
-#: src/components/nav-menu.tsx:388
-#: src/components/nav-menu.tsx:402
+#: src/components/nav-menu/settings-menu-items.tsx:47
+#: src/components/nav-menu/settings-menu-items.tsx:61
 msgid "Settings…"
 msgstr ""
 
-#: src/components/nav-menu.tsx:436
-#: src/components/nav-menu.tsx:471
-#: src/components/shortcut-form.tsx:32
-#: src/components/shortcuts-settings.tsx:48
-#: src/components/shortcuts-settings.tsx:158
-#: src/pages/list.tsx:127
-#: src/pages/lists.tsx:18
-#: src/pages/lists.tsx:54
-msgid "Lists"
-msgstr ""
-
-#: src/components/nav-menu.tsx:444
-#: src/components/shortcuts.tsx:32
-#: src/pages/list.tsx:139
-msgid "All Lists"
+#: src/components/nav-menu/update-notification.tsx:37
+msgid "New update available…"
 msgstr ""
 
 #: src/components/notification-service.tsx:124
