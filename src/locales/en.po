@@ -536,7 +536,6 @@ msgstr "Posting on <0/>"
 
 #: src/components/compose.tsx:1537
 #: src/components/quote-settings-sheet.tsx:89
-#: src/components/status-menu.tsx:44
 #: src/components/status.tsx:123
 #: src/pages/settings.tsx:347
 msgid "Anyone can quote"
@@ -544,7 +543,6 @@ msgstr "Anyone can quote"
 
 #: src/components/compose.tsx:1540
 #: src/components/quote-settings-sheet.tsx:92
-#: src/components/status-menu.tsx:45
 #: src/components/status.tsx:124
 #: src/pages/settings.tsx:350
 msgid "Your followers can quote"
@@ -552,7 +550,6 @@ msgstr "Your followers can quote"
 
 #: src/components/compose.tsx:1543
 #: src/components/quote-settings-sheet.tsx:95
-#: src/components/status-menu.tsx:46
 #: src/components/status.tsx:125
 #: src/pages/settings.tsx:353
 msgid "Only you can quote"
@@ -593,8 +590,7 @@ msgstr "Schedule"
 
 #: src/components/compose.tsx:1678
 #: src/components/keyboard-shortcuts-help.tsx:169
-#: src/components/status-menu.tsx:200
-#: src/components/status-menu.tsx:250
+#: src/components/status-menu/status-reply-menu.tsx:92
 #: src/components/status.tsx:1433
 #: src/components/status.tsx:1434
 msgid "Reply"
@@ -1103,7 +1099,6 @@ msgid "<0>l</0> or <1>f</1>"
 msgstr ""
 
 #: src/components/keyboard-shortcuts-help.tsx:190
-#: src/components/status-menu.tsx:294
 msgid "Boost"
 msgstr ""
 
@@ -1112,7 +1107,7 @@ msgid "<0>Shift</0> + <1>b</1>"
 msgstr ""
 
 #: src/components/keyboard-shortcuts-help.tsx:202
-#: src/components/status-menu.tsx:397
+#: src/components/status-menu.tsx:257
 msgid "Bookmark"
 msgstr ""
 
@@ -1186,7 +1181,7 @@ msgid "Unable to delete list."
 msgstr ""
 
 #: src/components/list-add-edit.tsx:197
-#: src/components/status-menu.tsx:781
+#: src/components/status-menu/status-moderation-menu.tsx:190
 #: src/pages/filters.tsx:605
 #: src/pages/scheduled-posts.tsx:398
 msgid "Delete…"
@@ -1240,14 +1235,14 @@ msgid "More"
 msgstr ""
 
 #: src/components/media-alt-modal.tsx:74
-#: src/components/status-menu.tsx:464
-#: src/components/status-menu.tsx:473
+#: src/components/status-menu/status-translate-menu.tsx:39
+#: src/components/status-menu/status-translate-menu.tsx:46
 #: src/components/translation-block.tsx:281
 msgid "Translate"
 msgstr ""
 
 #: src/components/media-alt-modal.tsx:85
-#: src/components/status-menu.tsx:494
+#: src/components/status-menu/status-translate-menu.tsx:67
 msgid "Speak"
 msgstr ""
 
@@ -1710,8 +1705,7 @@ msgid "[Unknown notification type: {type}]"
 msgstr ""
 
 #: src/components/notification.tsx:480
-#: src/components/status-menu.tsx:411
-#: src/components/status-menu.tsx:421
+#: src/components/status-menu/status-reaction-menu.tsx:42
 msgid "Boosted/Liked by…"
 msgstr ""
 
@@ -1744,13 +1738,13 @@ msgstr ""
 
 #: src/components/open-link-sheet.tsx:37
 #: src/components/related-actions.tsx:525
-#: src/components/status-menu.tsx:585
+#: src/components/status-menu/status-share-menu.tsx:42
 msgid "Link copied"
 msgstr ""
 
 #: src/components/open-link-sheet.tsx:40
 #: src/components/related-actions.tsx:528
-#: src/components/status-menu.tsx:588
+#: src/components/status-menu/status-share-menu.tsx:45
 msgid "Unable to copy link"
 msgstr ""
 
@@ -1762,13 +1756,13 @@ msgstr "Open link?"
 #: src/components/post-embed-modal.tsx:237
 #: src/components/related-actions.tsx:534
 #: src/components/shortcut-import-export.tsx:402
-#: src/components/status-menu.tsx:594
+#: src/components/status-menu/status-share-menu.tsx:51
 msgid "Copy"
 msgstr ""
 
 #: src/components/open-link-sheet.tsx:89
 #: src/components/related-actions.tsx:555
-#: src/components/status-menu.tsx:616
+#: src/components/status-menu/status-share-menu.tsx:73
 msgid "Share…"
 msgstr ""
 
@@ -1847,7 +1841,7 @@ msgid "Refresh"
 msgstr ""
 
 #: src/components/post-embed-modal.tsx:206
-#: src/components/status-menu.tsx:629
+#: src/components/status-menu/status-share-menu.tsx:86
 msgid "Embed post"
 msgstr ""
 
@@ -2143,7 +2137,7 @@ msgstr "Search my posts"
 
 #: src/components/related-actions.tsx:549
 #: src/components/shortcut-import-export.tsx:420
-#: src/components/status-menu.tsx:610
+#: src/components/status-menu/status-share-menu.tsx:67
 msgid "Sharing doesn't seem to work."
 msgstr ""
 
@@ -2603,7 +2597,7 @@ msgid "Move down"
 msgstr ""
 
 #: src/components/shortcuts-settings.tsx:378
-#: src/components/status-menu.tsx:745
+#: src/components/status-menu/status-moderation-menu.tsx:154
 #: src/pages/list.tsx:195
 msgid "Edit"
 msgstr ""
@@ -2646,7 +2640,7 @@ msgid "Add shortcut…"
 msgstr ""
 
 #: src/components/status-actions.tsx:312
-#: src/components/status-menu.tsx:333
+#: src/components/status-menu/status-boost-menu.tsx:82
 msgid "Quote with link"
 msgstr "Quote with link"
 
@@ -2688,213 +2682,175 @@ msgstr ""
 msgid "Edited"
 msgstr ""
 
-#: src/components/status-menu.tsx:36
-#: src/components/status.tsx:115
-msgid "Private posts cannot be quoted"
-msgstr "Private posts cannot be quoted"
-
-#: src/components/status-menu.tsx:37
-#: src/components/status.tsx:116
-msgid "Request to quote"
-msgstr "Request to quote"
-
-#: src/components/status-menu.tsx:38
-#: src/components/status.tsx:117
-msgid "Author will manually review"
-msgstr "Author will manually review"
-
-#: src/components/status-menu.tsx:39
-#: src/components/status.tsx:118
-msgid "Only followers can quote this post"
-msgstr "Only followers can quote this post"
-
-#: src/components/status-menu.tsx:40
-#: src/components/status.tsx:119
-msgid "You are not allowed to quote this post"
-msgstr "You are not allowed to quote this post"
-
-#: src/components/status-menu.tsx:199
-msgid "Reply…"
-msgstr "Reply…"
-
-#: src/components/status-menu.tsx:214
-#: src/components/status-menu.tsx:228
-msgid "Reply all"
-msgstr "Reply all"
-
-#: src/components/status-menu.tsx:217
-msgid "{mentionsCount, plural, other {# mentions}}"
-msgstr "{mentionsCount, plural, other {# mentions}}"
-
-#. placeholder {0}: mentionsCount - 1
-#. placeholder {1}: username || acct
-#: src/components/status-menu.tsx:231
-msgid "{0, plural, other {<0>@{1}</0> first, # others below}}"
-msgstr "{0, plural, other {<0>@{1}</0> first, # others below}}"
-
-#. placeholder {0}: username || acct
-#: src/components/status-menu.tsx:253
-msgid "Only <0>@{0}</0>"
-msgstr "Only <0>@{0}</0>"
-
-#: src/components/status-menu.tsx:294
-#: src/components/status-menu.tsx:372
-msgid "Unboost"
-msgstr ""
-
-#. placeholder {0}: username || acct
-#: src/components/status-menu.tsx:351
-#: src/components/status.tsx:1121
-msgid "Unboosted @{0}'s post"
-msgstr "Unboosted @{0}'s post"
-
-#. placeholder {0}: username || acct
-#: src/components/status-menu.tsx:352
-#: src/components/status.tsx:1122
-msgid "Boosted @{0}'s post"
-msgstr "Boosted @{0}'s post"
-
-#: src/components/status-menu.tsx:374
-msgid "Boost/Quote…"
-msgstr "Boost/Quote…"
-
-#: src/components/status-menu.tsx:375
-msgid "Boost…"
-msgstr ""
-
-#: src/components/status-menu.tsx:387
+#: src/components/status-menu.tsx:247
 #: src/components/status.tsx:1448
 msgid "Unlike"
 msgstr ""
 
-#: src/components/status-menu.tsx:388
+#: src/components/status-menu.tsx:248
 #: src/components/status.tsx:1448
 #: src/components/status.tsx:1449
 msgid "Like"
 msgstr ""
 
-#: src/components/status-menu.tsx:397
+#: src/components/status-menu.tsx:257
 msgid "Unbookmark"
 msgstr ""
 
-#: src/components/status-menu.tsx:432
-msgid "View Quotes"
-msgstr "View Quotes"
-
-#: src/components/status-menu.tsx:444
-msgid "Unwrap quote chain"
-msgstr "Unwrap quote chain"
-
-#: src/components/status-menu.tsx:511
+#: src/components/status-menu.tsx:304
 msgid "Post text copied"
 msgstr "Post text copied"
 
-#: src/components/status-menu.tsx:514
+#: src/components/status-menu.tsx:307
 msgid "Unable to copy post text"
 msgstr "Unable to copy post text"
 
-#: src/components/status-menu.tsx:520
+#: src/components/status-menu.tsx:313
 msgid "Copy post text"
 msgstr "Copy post text"
 
 #. placeholder {0}: username || acct
-#: src/components/status-menu.tsx:538
+#: src/components/status-menu.tsx:331
 msgid "View post by <0>@{0}</0>"
 msgstr ""
 
-#: src/components/status-menu.tsx:559
+#: src/components/status-menu.tsx:352
 msgid "Show Edit History"
 msgstr ""
 
-#: src/components/status-menu.tsx:562
+#: src/components/status-menu.tsx:355
 msgid "Edited: {editedDateText}"
 msgstr ""
 
-#: src/components/status-menu.tsx:647
+#. placeholder {0}: username || acct
+#: src/components/status-menu/status-boost-menu.tsx:112
+#: src/components/status.tsx:1121
+msgid "Unboosted @{0}'s post"
+msgstr "Unboosted @{0}'s post"
+
+#. placeholder {0}: username || acct
+#: src/components/status-menu/status-boost-menu.tsx:113
+#: src/components/status.tsx:1122
+msgid "Boosted @{0}'s post"
+msgstr "Boosted @{0}'s post"
+
+#: src/components/status-menu/status-moderation-menu.tsx:62
 msgid "Conversation unmuted"
 msgstr ""
 
-#: src/components/status-menu.tsx:647
+#: src/components/status-menu/status-moderation-menu.tsx:62
 msgid "Conversation muted"
 msgstr ""
 
-#: src/components/status-menu.tsx:653
-msgid "Unable to unmute conversation"
-msgstr ""
-
-#: src/components/status-menu.tsx:654
-msgid "Unable to mute conversation"
-msgstr ""
-
-#: src/components/status-menu.tsx:663
+#: src/components/status-menu/status-moderation-menu.tsx:78
 msgid "Unmute conversation"
 msgstr ""
 
-#: src/components/status-menu.tsx:670
+#: src/components/status-menu/status-moderation-menu.tsx:85
 msgid "Mute conversation"
 msgstr ""
 
-#: src/components/status-menu.tsx:688
+#: src/components/status-menu/status-moderation-menu.tsx:102
 msgid "Post unpinned from profile"
 msgstr ""
 
-#: src/components/status-menu.tsx:689
+#: src/components/status-menu/status-moderation-menu.tsx:103
 msgid "Post pinned to profile"
 msgstr ""
 
-#: src/components/status-menu.tsx:694
-msgid "Unable to unpin post"
-msgstr ""
-
-#: src/components/status-menu.tsx:694
-msgid "Unable to pin post"
-msgstr ""
-
-#: src/components/status-menu.tsx:703
+#: src/components/status-menu/status-moderation-menu.tsx:117
 msgid "Unpin from profile"
 msgstr ""
 
-#: src/components/status-menu.tsx:710
+#: src/components/status-menu/status-moderation-menu.tsx:124
 msgid "Pin to profile"
 msgstr ""
 
-#: src/components/status-menu.tsx:723
+#: src/components/status-menu/status-moderation-menu.tsx:134
 #: src/pages/settings.tsx:312
 msgid "Quote settings"
 msgstr "Quote settings"
 
-#: src/components/status-menu.tsx:756
+#: src/components/status-menu/status-moderation-menu.tsx:165
 msgid "Delete this post?"
 msgstr ""
 
-#: src/components/status-menu.tsx:771
+#: src/components/status-menu/status-moderation-menu.tsx:180
 msgid "Post deleted"
 msgstr ""
 
-#: src/components/status-menu.tsx:774
+#: src/components/status-menu/status-moderation-menu.tsx:183
 msgid "Unable to delete post"
 msgstr ""
 
+#: src/components/status-menu/status-reaction-menu.tsx:53
+msgid "View Quotes"
+msgstr "View Quotes"
+
+#: src/components/status-menu/status-reaction-menu.tsx:65
+msgid "Unwrap quote chain"
+msgstr "Unwrap quote chain"
+
+#: src/components/status-menu/status-reply-menu.tsx:56
+#: src/components/status-menu/status-reply-menu.tsx:70
+msgid "Reply all"
+msgstr "Reply all"
+
+#: src/components/status-menu/status-reply-menu.tsx:59
+msgid "{mentionsCount, plural, other {# mentions}}"
+msgstr "{mentionsCount, plural, other {# mentions}}"
+
+#. placeholder {0}: mentionsCount - 1
+#. placeholder {1}: username || acct
+#: src/components/status-menu/status-reply-menu.tsx:73
+msgid "{0, plural, other {<0>@{1}</0> first, # others below}}"
+msgstr "{0, plural, other {<0>@{1}</0> first, # others below}}"
+
 #. placeholder {0}: username || acct
-#: src/components/status-menu.tsx:798
+#: src/components/status-menu/status-reply-menu.tsx:95
+msgid "Only <0>@{0}</0>"
+msgstr "Only <0>@{0}</0>"
+
+#. placeholder {0}: username || acct
+#: src/components/status-menu/status-report-menu.tsx:37
 msgid "Remove my post from <0>@{0}</0>'s post?"
 msgstr "Remove my post from <0>@{0}</0>'s post?"
 
-#: src/components/status-menu.tsx:821
+#: src/components/status-menu/status-report-menu.tsx:59
 msgid "Quote removed"
 msgstr "Quote removed"
 
-#: src/components/status-menu.tsx:825
+#: src/components/status-menu/status-report-menu.tsx:63
 msgid "Unable to remove quote"
 msgstr "Unable to remove quote"
 
-#: src/components/status-menu.tsx:831
+#: src/components/status-menu/status-report-menu.tsx:69
 msgid "Remove quote…"
 msgstr "Remove quote…"
 
-#: src/components/status-menu.tsx:845
+#: src/components/status-menu/status-report-menu.tsx:83
 msgid "Report post…"
 msgstr ""
+
+#: src/components/status.tsx:115
+msgid "Private posts cannot be quoted"
+msgstr "Private posts cannot be quoted"
+
+#: src/components/status.tsx:116
+msgid "Request to quote"
+msgstr "Request to quote"
+
+#: src/components/status.tsx:117
+msgid "Author will manually review"
+msgstr "Author will manually review"
+
+#: src/components/status.tsx:118
+msgid "Only followers can quote this post"
+msgstr "Only followers can quote this post"
+
+#: src/components/status.tsx:119
+msgid "You are not allowed to quote this post"
+msgstr "You are not allowed to quote this post"
 
 #: src/components/status.tsx:484
 msgid "<0/> <1>boosted</1>"

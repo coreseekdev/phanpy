@@ -1,50 +1,35 @@
-import { msg, plural } from '@lingui/core/macro';
-import { Plural, Trans, useLingui } from '@lingui/react/macro';
+import { msg } from '@lingui/core/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import { MenuItem } from '@szhsin/react-menu';
-import { useContext, useRef, useState } from 'preact/hooks';
-import { useHotkeys } from 'react-hotkeys-hook';
+import { useRef, useState } from 'preact/hooks';
 import { useLongPress } from 'use-long-press';
 
-import { api } from '../utils/api';
 import haptics from '../utils/haptics';
 import niceDateTime from '../utils/nice-date-time';
-import openCompose from '../utils/open-compose';
-import {
-  getPostQuoteApprovalPolicy,
-  supportsNativeQuote,
-} from '../utils/quote-utils';
-import safeBoundingBoxPadding from '../utils/safe-bounding-box-padding';
-import shortenNumber from '../utils/shorten-number';
-import showCompose from '../utils/show-compose';
 import showToast from '../utils/show-toast';
-import { speak, supportsTTS } from '../utils/speech';
-import states, { saveStatus, getStatus } from '../utils/states';
+import states from '../utils/states';
 import supports from '../utils/supports';
-import visibilityIconsMap from '../utils/visibility-icons-map';
 import visibilityText from '../utils/visibility-text';
+import { supportsNativeQuote } from '../utils/quote-utils';
+import { getPostText } from './status-utils';
+import shortenNumber from '../utils/shorten-number';
 
 import Icon from './icon';
-import MenuConfirm from './menu-confirm';
 import MenuLink from './menu-link';
 import SubMenu2 from './submenu2';
 
-import { getPostText } from './status-utils';
+import {
+  StatusReplyMenuContent,
+  StatusReplyMenuItems,
+  StatusBoostMenuItem,
+  StatusReactionMenuItem,
+  StatusTranslateMenuItem,
+  StatusShareMenuItem,
+  StatusModerationMenuItems,
+  StatusReportMenuItems,
+} from './status-menu/index';
 
 const { DEV } = import.meta.env;
-
-const quoteMessages = {
-  quotePrivate: msg`Private posts cannot be quoted`,
-  requestQuote: msg`Request to quote`,
-  quoteManualReview: msg`Author will manually review`,
-  quoteFollowersOnly: msg`Only followers can quote this post`,
-  quoteCannot: msg`You are not allowed to quote this post`,
-};
-
-const quoteApprovalPolicyMessages = {
-  public: msg`Anyone can quote`,
-  followers: msg`Your followers can quote`,
-  nobody: msg`Only you can quote`,
-};
 
 const isIOS =
   window.ontouchstart !== undefined &&
@@ -189,74 +174,15 @@ export function useStatusMenu({
   const createdDateText = createdAtDate && niceDateTime(status.createdAt);
   const editedDateText = editedAtDate && niceDateTime(editedAt);
 
-  const ReplyMenuContent = () => (
-    <>
-      <Icon icon="comment" />
-      <span>
-        {repliesCount > 0
-          ? shortenNumber(repliesCount)
-          : tooManyMentions
-            ? t`Reply…`
-            : t`Reply`}
-      </span>
-    </>
-  );
-
   const replyModeMenuItems = (
-    <>
-      <MenuItem
-        onClick={(e) => {
-          haptics.trigger('light');
-          replyStatus(e, 'all');
-        }}
-      >
-        <small>
-          <Trans>Reply all</Trans>
-          <br />
-          <span class="more-insignificant">
-            <Plural value={mentionsCount} other="# mentions" />
-          </span>
-        </small>
-      </MenuItem>
-      <MenuItem
-        onClick={(e) => {
-          haptics.trigger('light');
-          replyStatus(e, 'author-first');
-        }}
-      >
-        <small>
-          <Trans>Reply all</Trans>
-          <br />
-          <span class="more-insignificant">
-            <Plural
-              value={mentionsCount - 1}
-              other={
-                <Trans comment="Author mention appears first, other mentions appear below with newlines in between">
-                  <span class="bidi-isolate">@{username || acct}</span> first, #
-                  others below
-                </Trans>
-              }
-            />
-          </span>
-        </small>
-      </MenuItem>
-      <MenuItem
-        onClick={(e) => {
-          haptics.trigger('light');
-          replyStatus(e, 'author-only');
-        }}
-      >
-        <small>
-          <Trans>Reply</Trans>
-          <br />
-          <span class="more-insignificant">
-            <Trans>
-              Only <span class="bidi-isolate">@{username || acct}</span>
-            </Trans>
-          </span>
-        </small>
-      </MenuItem>
-    </>
+    <StatusReplyMenuItems
+      repliesCount={repliesCount}
+      tooManyMentions={tooManyMentions}
+      mentionsCount={mentionsCount}
+      username={username}
+      acct={acct}
+      replyStatus={replyStatus}
+    />
   );
 
   const StatusMenuItems = (
@@ -272,7 +198,12 @@ export function useStatusMenu({
                 gap={-8}
                 shift={8}
                 menuClassName="menu-emphasized"
-                label={<ReplyMenuContent />}
+                label={
+                  <StatusReplyMenuContent
+                    repliesCount={repliesCount}
+                    tooManyMentions={tooManyMentions}
+                  />
+                }
               >
                 {replyModeMenuItems}
               </SubMenu2>
@@ -283,98 +214,27 @@ export function useStatusMenu({
                   replyStatus(e);
                 }}
               >
-                <ReplyMenuContent />
+                <StatusReplyMenuContent
+                  repliesCount={repliesCount}
+                  tooManyMentions={tooManyMentions}
+                />
               </MenuItem>
             )}
-            <MenuConfirm
-              subMenu
-              confirmLabel={
-                <>
-                  <Icon icon="rocket" />
-                  <span>{reblogged ? t`Unboost` : t`Boost`}</span>
-                </>
-              }
-              className={`menu-reblog ${reblogged ? 'checked' : ''}`}
-              menuExtras={
-                <>
-                  {supportsNativeQuote() && (
-                    <MenuItem
-                      disabled={quoteDisabled}
-                      onClick={() => {
-                        showCompose({
-                          quoteStatus: status,
-                        });
-                      }}
-                    >
-                      <Icon icon="quote" />
-                      {quoteMetaText ? (
-                        <small>
-                          {quoteText}
-                          <br />
-                          {quoteMetaText}
-                        </small>
-                      ) : (
-                        <span>{quoteText}</span>
-                      )}
-                    </MenuItem>
-                  )}
-                  {(DEV || !supportsNativeQuote()) && (
-                    <MenuItem
-                      onClick={() => {
-                        showCompose({
-                          draftStatus: {
-                            status: `\n${url}`,
-                          },
-                        });
-                      }}
-                    >
-                      <Icon icon="quote" />
-                      <span>
-                        <Trans>Quote with link</Trans>
-                      </span>
-                      {supportsNativeQuote() && DEV && (
-                        <small class="tag collapsed">DEV</small>
-                      )}
-                    </MenuItem>
-                  )}
-                </>
-              }
+            <StatusBoostMenuItem
+              status={status}
+              canBoost={canBoost}
+              canQuote={canQuote}
+              quoteDisabled={quoteDisabled}
+              quoteText={quoteText}
+              quoteMetaText={quoteMetaText}
+              reblogged={reblogged}
+              reblogsCount={reblogsCount}
+              quotesCount={quotesCount}
+              username={username}
+              acct={acct}
               menuFooter={menuFooter}
-              disabled={!canBoost}
-              onClick={async () => {
-                haptics.trigger('light');
-                try {
-                  const done = await confirmBoostStatus();
-                  if (!isSizeLarge && done) {
-                    showToast(
-                      reblogged
-                        ? t`Unboosted @${username || acct}'s post`
-                        : t`Boosted @${username || acct}'s post`,
-                    );
-                  }
-                } catch (e) {}
-              }}
-            >
-              {canQuote ? (
-                <span class="icon">
-                  <Icon icon="rocket" />
-                  <Icon icon="quote" />
-                </span>
-              ) : (
-                <Icon icon="rocket" />
-              )}
-              <span>
-                {reblogsCount > 0 || quotesCount > 0
-                  ? `${reblogsCount > 0 ? shortenNumber(reblogsCount) : ''}${
-                      reblogsCount > 0 && quotesCount > 0 ? '+' : ''
-                    }${quotesCount > 0 ? shortenNumber(quotesCount) : ''}`
-                  : reblogged
-                    ? t`Unboost`
-                    : canQuote
-                      ? t`Boost/Quote…`
-                      : t`Boost…`}
-              </span>
-            </MenuConfirm>
+              confirmBoostStatus={confirmBoostStatus}
+            />
             <MenuItem
               onClick={favouriteStatusNotify}
               className={`menu-favourite ${favourited ? 'checked' : ''}`}
@@ -404,48 +264,15 @@ export function useStatusMenu({
         <div class="menu-divider" />
       )}
       {(isSizeLarge || showActionsBar) && (
-        <>
-          <MenuItem
-            onClick={() => {
-              states.showGenericAccounts = {
-                heading: t`Boosted/Liked by…`,
-                fetchAccounts: fetchBoostedLikedByAccounts,
-                instance,
-                showReactions: true,
-                postID: sKey,
-              };
-            }}
-          >
-            <Icon icon="react" />
-            <span>
-              <Trans>Boosted/Liked by…</Trans>
-            </span>
-          </MenuItem>
-          {supportsNativeQuote() && (
-            <MenuItem
-              onClick={() => {
-                setShowQuotes(true);
-              }}
-            >
-              <Icon icon="quote" />
-              <span>
-                <Trans>View Quotes</Trans>
-              </span>
-            </MenuItem>
-          )}
-          {status.quote?.quotedStatus?.quote && (
-            <MenuItem
-              onClick={() => {
-                setShowQuoteChain(true);
-              }}
-            >
-              <Icon icon="quote" />
-              <span>
-                <Trans>Unwrap quote chain</Trans>
-              </span>
-            </MenuItem>
-          )}
-        </>
+        <StatusReactionMenuItem
+          fetchBoostedLikedByAccounts={fetchBoostedLikedByAccounts}
+          instance={instance}
+          postID={sKey}
+          setShowQuotes={setShowQuotes}
+          setShowQuoteChain={setShowQuoteChain}
+          hasQuote={supportsNativeQuote()}
+          hasQuoteChain={!!status.quote?.quotedStatus?.quote}
+        />
       )}
       {(isSizeLarge ||
         (!mediaFirst &&
@@ -453,49 +280,15 @@ export function useStatusMenu({
         <div class="menu-divider" />
       )}
       {!mediaFirst && (enableTranslate || !language || differentLanguage) && (
-        <div class={supportsTTS ? 'menu-horizontal' : ''}>
-          {enableTranslate ? (
-            <MenuItem
-              disabled={forceTranslate}
-              onClick={() => setForceTranslate(true)}
-            >
-              <Icon icon="translate" />
-              <span>
-                <Trans>Translate</Trans>
-              </span>
-            </MenuItem>
-          ) : (
-            <MenuLink
-              to={`${instance ? `/${instance}` : ''}/s/${id}?translate=1`}
-            >
-              <Icon icon="translate" />
-              <span>
-                <Trans>Translate</Trans>
-              </span>
-            </MenuLink>
-          )}
-          {supportsTTS && (
-            <MenuItem
-              onClick={() => {
-                try {
-                  const postText = getPostText(status, {
-                    hideInlineQuote: supportsNativeQuote(),
-                  });
-                  if (postText) {
-                    speak(postText, language);
-                  }
-                } catch (error) {
-                  console.error('Failed to speak text:', error);
-                }
-              }}
-            >
-              <Icon icon="speak" />
-              <span>
-                <Trans>Speak</Trans>
-              </span>
-            </MenuItem>
-          )}
-        </div>
+        <StatusTranslateMenuItem
+          status={status}
+          id={id}
+          instance={instance}
+          language={language}
+          enableTranslate={enableTranslate}
+          forceTranslate={forceTranslate}
+          setForceTranslate={setForceTranslate}
+        />
       )}
       {isSizeLarge && (
         <MenuItem
@@ -565,286 +358,40 @@ export function useStatusMenu({
           </MenuItem>
         </>
       )}
-      <MenuItem href={url} target="_blank">
-        <Icon icon="external" />
-        <small
-          class="menu-double-lines should-cloak"
-          style={{
-            maxWidth: '16em',
-          }}
-        >
-          {nicePostURL(url)}
-        </small>
-      </MenuItem>
-      <div class="menu-horizontal">
-        <MenuItem
-          onClick={() => {
-            // Copy url to clipboard
-            try {
-              navigator.clipboard.writeText(url);
-              showToast(t`Link copied`);
-            } catch (e) {
-              console.error(e);
-              showToast(t`Unable to copy link`);
-            }
-          }}
-        >
-          <Icon icon="link" />
-          <span>
-            <Trans>Copy</Trans>
-          </span>
-        </MenuItem>
-        {isPublic &&
-          navigator?.share &&
-          navigator?.canShare?.({
-            url,
-          }) && (
-            <MenuItem
-              onClick={() => {
-                try {
-                  navigator.share({
-                    url,
-                  });
-                } catch (e) {
-                  console.error(e);
-                  alert(t`Sharing doesn't seem to work.`);
-                }
-              }}
-            >
-              <Icon icon="share" />
-              <span>
-                <Trans>Share…</Trans>
-              </span>
-            </MenuItem>
-          )}
-      </div>
-      {isPublic && isSizeLarge && (
-        <MenuItem
-          onClick={() => {
-            setShowEmbed(true);
-          }}
-        >
-          <Icon icon="code" />
-          <span>
-            <Trans>Embed post</Trans>
-          </span>
-        </MenuItem>
-      )}
+      <StatusShareMenuItem
+        url={url}
+        isPublic={isPublic}
+        isSizeLarge={isSizeLarge}
+        setShowEmbed={setShowEmbed}
+      />
       {authenticated && (
         <>
           {(isSelf || mentionSelf) && <div class="menu-divider" />}
           {(isSelf || mentionSelf) && (
-            <MenuItem
-              onClick={async () => {
-                haptics.trigger('light');
-                try {
-                  const { masto } = api({ instance });
-                  const newStatus = await masto.v1.statuses
-                    .$select(id)
-                    [muted ? 'unmute' : 'mute']();
-                  saveStatus(newStatus, instance);
-                  showToast(
-                    muted ? t`Conversation unmuted` : t`Conversation muted`,
-                  );
-                } catch (e) {
-                  console.error(e);
-                  showToast(
-                    muted
-                      ? t`Unable to unmute conversation`
-                      : t`Unable to mute conversation`,
-                  );
-                }
-              }}
-            >
-              {muted ? (
-                <>
-                  <Icon icon="unmute" />
-                  <span>
-                    <Trans>Unmute conversation</Trans>
-                  </span>
-                </>
-              ) : (
-                <>
-                  <Icon icon="mute" />
-                  <span>
-                    <Trans>Mute conversation</Trans>
-                  </span>
-                </>
-              )}
-            </MenuItem>
-          )}
-          {isSelf && ['public', 'unlisted', 'private'].includes(visibility) && (
-            <MenuItem
-              onClick={async () => {
-                haptics.trigger('light');
-                try {
-                  const { masto } = api({ instance });
-                  const newStatus = await masto.v1.statuses
-                    .$select(id)
-                    [pinned ? 'unpin' : 'pin']();
-                  saveStatus(newStatus, instance);
-                  showToast(
-                    pinned
-                      ? t`Post unpinned from profile`
-                      : t`Post pinned to profile`,
-                  );
-                } catch (e) {
-                  console.error(e);
-                  showToast(
-                    pinned ? t`Unable to unpin post` : t`Unable to pin post`,
-                  );
-                }
-              }}
-            >
-              {pinned ? (
-                <>
-                  <Icon icon="unpin" />
-                  <span>
-                    <Trans>Unpin from profile</Trans>
-                  </span>
-                </>
-              ) : (
-                <>
-                  <Icon icon="pin" />
-                  <span>
-                    <Trans>Pin to profile</Trans>
-                  </span>
-                </>
-              )}
-            </MenuItem>
-          )}
-          {isSelf && (
-            <>
-              {supportsNativeQuote() &&
-                !['private', 'direct'].includes(visibility) && (
-                  <MenuItem onClick={() => setShowQuoteSettings(true)}>
-                    <Icon icon="quote2" />
-                    <small>
-                      <Trans>Quote settings</Trans>
-                      <br />
-                      <span class="more-insignificant">
-                        {_(
-                          quoteApprovalPolicyMessages[postQuoteApprovalPolicy],
-                        )}
-                      </span>
-                    </small>
-                  </MenuItem>
-                )}
-              <div class="menu-horizontal">
-                {supports('@mastodon/post-edit') && (
-                  <MenuItem
-                    onClick={() => {
-                      showCompose({
-                        editStatus: status,
-                        quoteStatus: status.quote?.quotedStatus,
-                      });
-                    }}
-                  >
-                    <Icon icon="pencil" />
-                    <span>
-                      <Trans>Edit</Trans>
-                    </span>
-                  </MenuItem>
-                )}
-                {isSizeLarge && (
-                  <MenuConfirm
-                    subMenu
-                    confirmLabel={
-                      <>
-                        <Icon icon="trash" />
-                        <span>
-                          <Trans>Delete this post?</Trans>
-                        </span>
-                      </>
-                    }
-                    itemProps={{
-                      className: 'danger',
-                    }}
-                    menuItemClassName="danger"
-                    onClick={() => {
-                      (async () => {
-                        try {
-                          const { masto } = api({ instance });
-                          await masto.v1.statuses.$select(id).remove();
-                          const cachedStatus = getStatus(id, instance);
-                          cachedStatus._deleted = true;
-                          showToast(t`Post deleted`);
-                        } catch (e) {
-                          console.error(e);
-                          showToast(t`Unable to delete post`);
-                        }
-                      })();
-                    }}
-                  >
-                    <Icon icon="trash" />
-                    <span>
-                      <Trans>Delete…</Trans>
-                    </span>
-                  </MenuConfirm>
-                )}
-              </div>
-            </>
+            <StatusModerationMenuItems
+              status={status}
+              instance={instance}
+              id={id}
+              username={username}
+              acct={acct}
+              visibility={visibility}
+              muted={muted}
+              pinned={pinned}
+              isSizeLarge={isSizeLarge}
+              postQuoteApprovalPolicy={postQuoteApprovalPolicy}
+              setShowQuoteSettings={setShowQuoteSettings}
+            />
           )}
           {!isSelf && isSizeLarge && (
             <>
               <div class="menu-divider" />
-              {isQuotingMyPost && (
-                <MenuConfirm
-                  subMenu
-                  confirmLabel={
-                    <>
-                      <Icon icon="quote" />
-                      <span>
-                        <Trans>
-                          Remove my post from{' '}
-                          <span class="bidi-isolate">@{username || acct}</span>
-                          's post?
-                        </Trans>
-                      </span>
-                    </>
-                  }
-                  itemProps={{
-                    className: 'danger',
-                  }}
-                  menuItemClassName="danger"
-                  onClick={() => {
-                    haptics.trigger('light');
-                    (async () => {
-                      try {
-                        // POST /api/v1/statuses/:id/quotes/:quoting_status_id/revoke
-                        const quotedStatusID = status.quote.quotedStatus.id;
-                        const { masto } = api({ instance });
-                        await masto.v1.statuses
-                          .$select(quotedStatusID)
-                          .quotes.$select(id)
-                          .revoke.create();
-                        showToast(t`Quote removed`);
-                        states.reloadStatusPage++;
-                      } catch (e) {
-                        console.error(e);
-                        showToast(t`Unable to remove quote`);
-                      }
-                    })();
-                  }}
-                >
-                  <Icon icon="quote" />
-                  <Trans>Remove quote…</Trans>
-                </MenuConfirm>
-              )}
-              <MenuItem
-                className="danger"
-                onClick={() => {
-                  states.showReportModal = {
-                    account: status.account,
-                    post: status,
-                  };
-                }}
-              >
-                <Icon icon="flag" />
-                <span>
-                  <Trans>Report post…</Trans>
-                </span>
-              </MenuItem>
+              <StatusReportMenuItems
+                status={status}
+                instance={instance}
+                username={username}
+                acct={acct}
+                isQuotingMyPost={isQuotingMyPost}
+              />
             </>
           )}
         </>
@@ -895,28 +442,4 @@ export function useStatusMenu({
     setIsContextMenuOpen,
     setContextMenuProps,
   };
-}
-
-function nicePostURL(url) {
-  if (!url) return;
-  const urlObj = URL.parse(url);
-  if (!urlObj) return;
-  const { host, pathname } = urlObj;
-  const path = pathname.replace(/\/$/, '');
-  const [_, username, restPath] = path.match(/\/(@[^\/]+)\/(.*)/) || [];
-  const punycode = require('punycode/');
-  return (
-    <>
-      {punycode.toUnicode(host)}
-      {username ? (
-        <>
-          /{username}
-          <wbr />
-          <span class="more-insignificant">/{restPath}</span>
-        </>
-      ) : (
-        <span class="more-insignificant">{path}</span>
-      )}
-    </>
-  );
 }
