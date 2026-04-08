@@ -10,6 +10,7 @@ import useTruncated from '../utils/useTruncated';
 import EmojiText from './emoji-text';
 import Icon from './icon';
 import RelativeTime from './relative-time';
+import PollResults from './poll-results';
 import { usePollOptions } from './usePollOptions';
 import { usePollVoting } from './usePollVoting';
 import { calculatePollVotesCount, calculateRoundPrecision } from './poll-utils';
@@ -92,88 +93,20 @@ export default function Poll({
       }`}
     >
       {resultsView ? (
-        <>
-          <div class="poll-options" ref={ref}>
-            {options.slice(0, visibleOptionsCount).map((option: any, i: number) => {
-              const { title, votesCount: optionVotesCount } = option;
-              const ratio = pollVotesCount
-                ? optionVotesCount / pollVotesCount
-                : 0;
-              const percentage = ratio
-                ? ratio.toLocaleString(i18n.locale || undefined, {
-                    style: 'percent',
-                    maximumFractionDigits: roundPrecision,
-                  })
-                : '0%';
-
-              const isLeading =
-                optionVotesCount > 0 &&
-                optionVotesCount ===
-                  Math.max(...options.map((o: any) => o.votesCount));
-              return (
-                <div
-                  key={`${i}-${title}`}
-                  class={`poll-option poll-result ${
-                    isLeading ? 'poll-option-leading' : ''
-                  }`}
-                  style={{
-                    '--percentage': `${ratio * 100}%`,
-                  }}
-                >
-                  <div class="poll-option-title">
-                    <span>
-                      <EmojiText text={title} emojis={emojis} />
-                    </span>
-                  </div>
-                  <div
-                    class="poll-option-votes"
-                    title={plural(optionVotesCount, {
-                      one: `# vote`,
-                      other: `# votes`,
-                    })}
-                  >
-                    {voted && ownVotes.includes(i) && (
-                      <>
-                        <Icon icon="check-circle" alt={t`Voted`} />{' '}
-                      </>
-                    )}
-                    <span class="poll-option-votes-percentage">
-                      {percentage}
-                    </span>
-                  </div>
-                </div>
-              );
-            })}
-            {visibleOptionsCount < options.length && (
-              <div ref={loadMoreRef} style={{ minHeight: '1em' }} />
-            )}
-          </div>
-          {!expired && !voted && (
-            <div class="poll-actions">
-              <button
-                class="poll-hide-results-button plain2"
-                disabled={uiState === 'loading'}
-                onClick={(e: Event) => {
-                  e.preventDefault();
-                  setShowResults(false);
-                }}
-              >
-                <Icon icon="arrow-left" size="s" /> <Trans>Hide results</Trans>
-              </button>{' '}
-              <div class="poll-info">
-                {showPollInfo && (
-                  <small class="insignificant">
-                    <Plural
-                      value={options.length}
-                      one={`# choice`}
-                      other={`# choices`}
-                    />
-                  </small>
-                )}
-              </div>
-            </div>
-          )}
-        </>
+        <PollResults
+          options={options}
+          emojis={emojis}
+          pollVotesCount={pollVotesCount}
+          roundPrecision={roundPrecision}
+          voted={voted}
+          ownVotes={ownVotes}
+          visibleOptionsCount={visibleOptionsCount}
+          loadMoreRef={loadMoreRef}
+          expired={expired}
+          showPollInfo={showPollInfo}
+          uiState={uiState}
+          onHideResults={() => setShowResults(false)}
+        />
       ) : (
         <form onSubmit={handleVote}>
           <div class="poll-options" ref={ref}>
