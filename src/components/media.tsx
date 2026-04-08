@@ -13,8 +13,17 @@ import {
 import QuickPinchZoom, { make3dTransformValue } from 'react-quick-pinch-zoom';
 
 import formatDuration from '../utils/format-duration';
-import mem from '../utils/mem';
 import states from '../utils/states';
+
+import {
+  getSafeViewTransitionName,
+  getURLObj,
+  isMediaCaptionLong as isMediaCaptionLongUtil,
+  isStreamingVideoSupported,
+} from '../utils/media-utils';
+
+// Re-export for backward compatibility
+export const isMediaCaptionLong = isMediaCaptionLongUtil;
 
 import Icon from './icon';
 import Link from './link';
@@ -33,29 +42,6 @@ video = Video clip
 audio = Audio track
 */
 
-const MEDIA_CAPTION_LIMIT = 140;
-const MEDIA_CAPTION_LIMIT_LONGER = 280;
-export const isMediaCaptionLong = mem((caption?: string | null) =>
-  caption?.length
-    ? caption.length > MEDIA_CAPTION_LIMIT ||
-      /[\n\r].*[\n\r]/.test(caption.trim())
-    : false,
-);
-
-// https://caniuse.com/http-live-streaming
-const isStreamingVideoSupported = (() => {
-  try {
-    const video = document.createElement('video');
-    if (!video.canPlayType) return false;
-    return (
-      video.canPlayType('application/vnd.apple.mpegurl') !== '' ||
-      video.canPlayType('application/x-mpegURL') !== '' ||
-      video.canPlayType('audio/mpegurl') !== ''
-    );
-  } catch (e) {
-    return false;
-  }
-})();
 
 interface MediaProps {
   class?: string;
@@ -775,20 +761,6 @@ function Media({
       </Figure>
     );
   }
-}
-
-function getURLObj(url: string) {
-  return URL.parse(url, location.origin);
-}
-
-export function getSafeViewTransitionName(inputString: string) {
-  let safeName = inputString.replace(/[^a-zA-Z0-9_-]/g, '-');
-
-  if (safeName.match(/^[0-9-]/)) {
-    safeName = 'vt-' + safeName;
-  }
-
-  return safeName;
 }
 
 export default memo(Media, (oldProps, newProps) => {
