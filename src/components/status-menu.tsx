@@ -886,6 +886,7 @@ export function useStatusMenu({
 
   return {
     StatusMenuItems,
+    replyModeMenuItems,
     contextMenuRef,
     isContextMenuOpen,
     contextMenuProps,

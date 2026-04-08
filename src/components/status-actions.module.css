@@ -1,0 +1,145 @@
+/* EMOJI REACTIONS */
+
+.emoji-reactions {
+  cursor: default;
+  margin-inline-start: calc(-50px - 16px);
+}
+
+.emoji-reaction {
+  /* Styles inherited from .tag class */
+}
+
+/* ACTIONS */
+
+.actions {
+  display: flex;
+  gap: 8px;
+  padding-top: 4px;
+  padding-bottom: 16px;
+  margin-inline-start: calc(-50px - 16px);
+  color: var(--text-insignificant-color);
+  border-top: var(--hairline-width) solid var(--outline-color);
+  margin-top: 8px;
+}
+
+.actions.disabled {
+  pointer-events: none;
+  opacity: 0.5;
+}
+
+.action {
+  /* Base action styles */
+}
+
+.action.has-count {
+  flex: 1;
+}
+
+.action.has-counts {
+  flex: 1.5;
+}
+
+.action > button {
+  min-height: 40px;
+  min-width: 40px;
+  padding: 0 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.action > button.plain {
+  color: inherit;
+  border: 1.5px solid transparent;
+  backdrop-filter: none;
+}
+
+@media (hover: hover) {
+  .action > button.plain:not(:disabled):hover {
+    color: var(--link-color);
+    background-color: var(--button-plain-bg-hover-color);
+  }
+
+  .action > button.plain.reblog-button:not(:disabled):hover {
+    color: var(--reblog-color);
+  }
+
+  .action > button.plain.favourite-button:hover {
+    color: var(--favourite-color);
+  }
+}
+
+.action > button.plain.reblog-button.checked {
+  color: var(--reblog-color);
+  border-color: var(--reblog-color);
+}
+
+@keyframes reblogged {
+  5% {
+    transform: translate(-2px, -2px);
+  }
+  10% {
+    transform: translate(2px, 2px);
+  }
+  15% {
+    transform: translate(0, 0);
+  }
+  100% {
+    transform: translate(30px, -30px);
+    opacity: 0;
+  }
+}
+
+.action > button.plain.reblog-button.checked .icon {
+  animation: reblogged 1s ease-in-out;
+}
+
+.action > button.plain.favourite-button.checked {
+  color: var(--favourite-color);
+  border-color: var(--favourite-color);
+}
+
+@keyframes hearted {
+  15% {
+    transform: scale(1.25) translateY(-1px);
+  }
+  30% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.5) translateY(-2px);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.action > button.plain.favourite-button.checked .icon {
+  animation: hearted 1s ease-out;
+}
+
+.action > button.plain.bookmark-button.checked {
+  color: var(--link-color);
+  border-color: var(--link-color);
+}
+
+@keyframes bookmarked {
+  25% {
+    transform: translateY(-10px) rotate(10deg);
+    opacity: 0.5;
+  }
+  50% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  75% {
+    transform: translateY(-15px) rotate(-10deg);
+    opacity: 0.5;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.action > button.plain.bookmark-button.checked .icon {
+  animation: bookmarked 1s ease-in-out;
+}

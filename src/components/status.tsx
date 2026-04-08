@@ -81,6 +81,7 @@ import EditedAtModal from './edited-at-modal';
 import FilteredStatus from './filtered-status';
 import { QuoteStatus, QuoteStatuses } from './quote-status';
 import StatusContent from './status-content';
+import { StatusActions } from './status-actions';
 import { useStatusMenu } from './status-menu';
 import {
   memFetchAccount,
@@ -946,6 +947,7 @@ function Status({
 
   const {
     StatusMenuItems,
+    replyModeMenuItems,
     contextMenuRef,
     isContextMenuOpen,
     contextMenuProps,
@@ -1770,257 +1772,54 @@ function Status({
                   </>
                 )}
               </div>
-              {!!emojiReactions?.length && (
-                <div class="emoji-reactions">
-                  {emojiReactions.map((emojiReaction) => {
-                    const { name, count, me, url, staticUrl } = emojiReaction;
-                    if (url) {
-                      // Some servers return url and staticUrl
-                      return (
-                        <span
-                          class={`emoji-reaction tag ${
-                            me ? '' : 'insignificant'
-                          }`}
-                        >
-                          <CustomEmoji
-                            alt={name}
-                            url={url}
-                            staticUrl={staticUrl}
-                          />{' '}
-                          {count}
-                        </span>
-                      );
-                    }
-                    const isShortCode = /^:.+?:$/.test(name);
-                    if (isShortCode) {
-                      const emoji = emojis.find(
-                        (e) =>
-                          e.shortcode ===
-                          name.replace(/^:/, '').replace(/:$/, ''),
-                      );
-                      if (emoji) {
-                        return (
-                          <span
-                            class={`emoji-reaction tag ${
-                              me ? '' : 'insignificant'
-                            }`}
-                          >
-                            <CustomEmoji
-                              alt={name}
-                              url={emoji.url}
-                              staticUrl={emoji.staticUrl}
-                            />{' '}
-                            {count}
-                          </span>
-                        );
-                      }
-                    }
-                    return (
-                      <span
-                        class={`emoji-reaction tag ${
-                          me ? '' : 'insignificant'
-                        }`}
-                      >
-                        {name} {count}
-                      </span>
-                    );
-                  })}
-                </div>
-              )}
-              <div class={`actions ${_deleted ? 'disabled' : ''}`}>
-                <div class="action has-count">
-                  {tooManyMentions ? (
-                    <Menu2
-                      openTrigger="clickOnly"
-                      direction="bottom"
-                      overflow="auto"
-                      gap={-8}
-                      shift={8}
-                      menuClassName="menu-emphasized"
-                      menuButton={
-                        <StatusButton
-                          title={t`Reply`}
-                          alt={t`Comments`}
-                          class="reply-button"
-                          icon="comment"
-                          count={repliesCount}
-                        />
-                      }
-                    >
-                      {replyModeMenuItems}
-                    </Menu2>
-                  ) : (
-                    <StatusButton
-                      title={t`Reply`}
-                      alt={t`Comments`}
-                      class="reply-button"
-                      icon="comment"
-                      count={repliesCount}
-                      onClick={(e) => {
-                        haptics.trigger('light');
-                        replyStatus(e);
-                      }}
-                    />
-                  )}
-                </div>
-                {/* <div class="action has-count">
-                <StatusButton
-                  checked={reblogged}
-                  title={['Boost', 'Unboost']}
-                  alt={['Boost', 'Boosted']}
-                  class="reblog-button"
-                  icon="rocket"
-                  count={reblogsCount}
-                  onClick={boostStatus}
-                  disabled={!canBoost}
-                />
-              </div> */}
-                <div
-                  class={`action ${canQuote && reblogsCount > 0 && quotesCount > 0 ? 'has-counts' : 'has-count'}`}
-                >
-                  <MenuConfirm
-                    disabled={!canBoost}
-                    onClick={() => {
-                      haptics.trigger('light');
-                      return confirmBoostStatus();
-                    }}
-                    confirmLabel={
-                      <>
-                        <Icon icon="rocket" />
-                        <span class="menu-grow">
-                          {reblogged ? t`Unboost` : t`Boost`}
-                        </span>
-                        {reblogsCount > 0 && (
-                          <small class="more-insignificant">
-                            {shortenNumber(reblogsCount)}
-                          </small>
-                        )}
-                      </>
-                    }
-                    menuExtras={
-                      <>
-                        {supportsNativeQuote() && (
-                          <MenuItem
-                            disabled={quoteDisabled}
-                            onClick={() => {
-                              showCompose({
-                                quoteStatus: status,
-                              });
-                            }}
-                          >
-                            <Icon icon="quote" />
-                            {quoteMetaText ? (
-                              <small>
-                                {quoteText}
-                                <br />
-                                {quoteMetaText}
-                              </small>
-                            ) : (
-                              <span class="menu-grow">{quoteText}</span>
-                            )}
-                            {quotesCount > 0 && (
-                              <small class="more-insignificant">
-                                {shortenNumber(quotesCount)}
-                              </small>
-                            )}
-                          </MenuItem>
-                        )}
-                        {(DEV || !supportsNativeQuote()) && (
-                          <MenuItem
-                            onClick={() => {
-                              showCompose({
-                                draftStatus: {
-                                  status: `\n${url}`,
-                                },
-                              });
-                            }}
-                          >
-                            <Icon icon="quote" />
-                            <span>
-                              <Trans>Quote with link</Trans>
-                            </span>
-                            {supportsNativeQuote() && DEV && (
-                              <small class="tag collapsed">DEV</small>
-                            )}
-                          </MenuItem>
-                        )}
-                      </>
-                    }
-                    menuFooter={menuFooter}
-                  >
-                    <StatusButton
-                      checked={reblogged}
-                      title={[
-                        canQuote ? t`Boost/Quote…` : t`Boost…`,
-                        t`Unboost`,
-                      ]}
-                      alt={[t`Boost`, t`Boosted`]}
-                      class="reblog-button"
-                      icon={
-                        reblogsCount <= 0 && quotesCount > 0
-                          ? 'quote'
-                          : 'rocket'
-                      }
-                      count={reblogsCount}
-                      extraCount={quotesCount}
-                      // onClick={boostStatus}
-                      disabled={!canBoost}
-                    />
-                  </MenuConfirm>
-                </div>
-                <div class="action has-count">
-                  <StatusButton
-                    checked={favourited}
-                    title={[t`Like`, t`Unlike`]}
-                    alt={[t`Like`, t`Liked`]}
-                    class="favourite-button"
-                    icon="heart"
-                    count={favouritesCount}
-                    onClick={(e) => {
-                      haptics.trigger('light');
-                      favouriteStatus(e);
-                    }}
-                  />
-                </div>
-                {supports('@mastodon/post-bookmark') && (
-                  <div class="action">
-                    <StatusButton
-                      checked={bookmarked}
-                      title={[t`Bookmark`, t`Unbookmark`]}
-                      alt={[t`Bookmark`, t`Bookmarked`]}
-                      class="bookmark-button"
-                      icon="bookmark"
-                      onClick={(e) => {
-                        haptics.trigger('light');
-                        bookmarkStatus(e);
-                      }}
-                    />
-                  </div>
-                )}
-                <Menu2
-                  portal={{
-                    target:
-                      document.querySelector('.status-deck') || document.body,
-                  }}
-                  align="end"
-                  gap={4}
-                  overflow="auto"
-                  viewScroll="close"
-                  menuButton={
-                    <div class="action">
-                      <button
-                        type="button"
-                        title={t`More`}
-                        class="plain more-button"
-                      >
-                        <Icon icon="more2" size="l" alt={t`More`} />
-                      </button>
-                    </div>
-                  }
-                >
-                  {StatusMenuItems}{' '}
-                </Menu2>
-              </div>
+              <StatusActions
+                status={status}
+                instance={instance}
+                size={size}
+                readOnly={readOnly}
+                quoted={quoted}
+                enableCommentHint={enableCommentHint}
+                replyStatus={replyStatus}
+                confirmBoostStatus={confirmBoostStatus}
+                favouriteStatus={favouriteStatus}
+                bookmarkStatus={bookmarkStatus}
+                authenticated={authenticated}
+                sameInstance={sameInstance}
+                currentAccount={currentAccount}
+                isSelf={isSelf}
+                isPublic={isPublic}
+                canBoost={canBoost}
+                canQuote={canQuote}
+                quoteDisabled={quoteDisabled}
+                quoteText={quoteText}
+                quoteMetaText={quoteMetaText}
+                reblogsCount={reblogsCount}
+                favouritesCount={favouritesCount}
+                quotesCount={quotesCount}
+                repliesCount={repliesCount}
+                mentionsCount={mentionsCount}
+                reblogged={reblogged}
+                favourited={favourited}
+                bookmarked={bookmarked}
+                muted={muted}
+                pinned={pinned}
+                editedAt={editedAt}
+                visibility={visibility}
+                _deleted={_deleted}
+                tooManyMentions={tooManyMentions}
+                unauthInteractionErrorMessage={unauthInteractionErrorMessage}
+                menuFooter={menuFooter}
+                sKey={sKey}
+                username={username}
+                acct={acct}
+                url={url}
+                id={id}
+                emojis={emojis}
+                emojiReactions={emojiReactions}
+                isSizeLarge={isSizeLarge}
+                replyModeMenuItems={replyModeMenuItems}
+                StatusMenuItems={StatusMenuItems}
+              />
             </>
           )}
         </div>
