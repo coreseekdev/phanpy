@@ -22,6 +22,7 @@ import type {
   MaxError,
   MediaAttachmentProps,
 } from './media-attachment/types';
+import { useMediaValidation } from './media-attachment/use-media-validation';
 
 const { PHANPY_IMG_ALT_API_URL: IMG_ALT_API_URL } = import.meta.env;
 
@@ -65,77 +66,20 @@ function MediaAttachment({
 
   console.log({ attachment });
 
-  const checkMaxError = !!fileSize;
-  const configuration = checkMaxError ? getCurrentInstanceConfiguration() : {};
-  const mediaAttachments = (configuration?.mediaAttachments || {}) as Record<string, number>;
+  const configuration = getCurrentInstanceConfiguration();
   const {
+    maxError,
+    setMaxError,
+    imageMatrix,
+    setImageMatrix,
+    videoMatrix,
+    setVideoMatrix,
+    checkMaxError,
     imageSizeLimit,
     imageMatrixLimit,
     videoSizeLimit,
     videoMatrixLimit,
-  } = mediaAttachments;
-
-  const [maxError, setMaxError] = useState<MaxError | null>(() => {
-    if (!checkMaxError) return null;
-    if (
-      type.startsWith('image') &&
-      imageSizeLimit &&
-      fileSize! > imageSizeLimit
-    ) {
-      return {
-        type: 'imageSizeLimit',
-        details: {
-          imageSize: fileSize!,
-          imageSizeLimit,
-        },
-      };
-    } else if (
-      type.startsWith('video') &&
-      videoSizeLimit &&
-      fileSize! > videoSizeLimit
-    ) {
-      return {
-        type: 'videoSizeLimit',
-        details: {
-          videoSize: fileSize!,
-          videoSizeLimit,
-        },
-      };
-    }
-    return null;
-  });
-
-  const [imageMatrix, setImageMatrix] = useState<MatrixInfo>({});
-  useEffect(() => {
-    if (!checkMaxError || !imageMatrixLimit) return;
-    if (imageMatrix?.matrix! > imageMatrixLimit) {
-      setMaxError({
-        type: 'imageMatrixLimit',
-        details: {
-          imageMatrix: imageMatrix?.matrix,
-          imageMatrixLimit,
-          width: imageMatrix?.width,
-          height: imageMatrix?.height,
-        },
-      });
-    }
-  }, [imageMatrix, imageMatrixLimit, checkMaxError]);
-
-  const [videoMatrix, setVideoMatrix] = useState<MatrixInfo>({});
-  useEffect(() => {
-    if (!checkMaxError || !videoMatrixLimit) return;
-    if (videoMatrix?.matrix! > videoMatrixLimit) {
-      setMaxError({
-        type: 'videoMatrixLimit',
-        details: {
-          videoMatrix: videoMatrix?.matrix,
-          videoMatrixLimit,
-          width: videoMatrix?.width,
-          height: videoMatrix?.height,
-        },
-      });
-    }
-  }, [videoMatrix, videoMatrixLimit, checkMaxError]);
+  } = useMediaValidation(attachment, configuration);
 
   const [description, setDescription] = useState(attachment.description);
 
