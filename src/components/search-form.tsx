@@ -1,17 +1,16 @@
-import { Trans, useLingui } from '@lingui/react/macro';
+import { useLingui } from '@lingui/react/macro';
 import { forwardRef } from 'preact/compat';
-import { useImperativeHandle, useMemo, useRef, useState } from 'preact/hooks';
+import { useImperativeHandle, useRef, useState } from 'preact/hooks';
 import { useSearchParams } from 'react-router-dom';
 
 import { api } from '../utils/api';
 import { addToSearchHistory } from '../utils/search-history';
-import { generateSearchItemData } from '../utils/search';
 import { handleKeyboardNavigation } from '../utils/keyboard-navigation';
 
-import Icon from './icon';
-import Link from './link';
 import useSearchHistory from '../hooks/useSearchHistory';
 import useSearchSuggestions from '../hooks/useSearchSuggestions';
+import SearchHistoryList from './search-history-list';
+import SearchSuggestionsList from './search-suggestions-list';
 
 interface SearchFormProps {
   hidden?: boolean;
@@ -140,70 +139,20 @@ const SearchForm = forwardRef<any, SearchFormProps>((props, ref) => {
       <div class="search-popover" hidden={!searchMenuOpen}>
         {/* Search History - show when no query */}
         {!query && searchHistory.length > 0 && (
-          <div class="search-popover-recent-searches">
-            <div class="search-popover-header">
-              <Icon icon="history" size="s" />
-              <Trans>Recent searches</Trans>
-            </div>
-            {searchHistory.map((historyItem: any, i: number) => {
-              const { label, to, icon } = generateSearchItemData(
-                historyItem.query,
-                historyItem.queryType,
-                instance,
-              );
-
-              return (
-                <Link
-                  key={`${historyItem.query}-${historyItem.queryType}-${historyItem.timestamp}`}
-                  to={to}
-                  class={`search-popover-item ${i === 0 ? 'focus' : ''}`}
-                  onClick={(e: any) => {
-                    addToSearchHistory(
-                      historyItem.query,
-                      historyItem.queryType,
-                    );
-                    props?.onSubmit?.(e);
-                  }}
-                >
-                  <Icon icon={icon} class="more-insignificant" />
-                  <span>{label}</span>
-                </Link>
-              );
-            })}
-            <Link
-              to="/search"
-              class="search-popover-item search-history-see-all"
-            >
-              <Icon icon="more2" class="more-insignificant" />
-              <span>
-                <Trans>See all</Trans>
-              </span>
-            </Link>
-          </div>
+          <SearchHistoryList
+            searchHistory={searchHistory}
+            instance={instance}
+            onSubmit={props?.onSubmit}
+          />
         )}
 
         {/* Search Suggestions - show when there's a query */}
-        {searchSuggestionsData.map(
-          ({ label, to, icon, queryType, isRecentSearch, historyItem }: any, i: number) => (
-            <Link
-              key={
-                isRecentSearch
-                  ? `recent-${historyItem.query}-${historyItem.queryType}-${historyItem.timestamp}`
-                  : `suggestion-${queryType || 'general'}-${i}`
-              }
-              to={to}
-              class={`search-popover-item ${isRecentSearch ? 'search-popover-item-recent' : ''} ${i === 0 ? 'focus' : ''}`}
-              onClick={(e: any) => {
-                if (!isRecentSearch) {
-                  addToSearchHistory(query, queryType);
-                }
-                props?.onSubmit?.(e);
-              }}
-            >
-              <Icon icon={icon} class="more-insignificant" />
-              <span>{label}</span>
-            </Link>
-          ),
+        {searchSuggestionsData.length > 0 && (
+          <SearchSuggestionsList
+            searchSuggestionsData={searchSuggestionsData}
+            query={query}
+            onSubmit={props?.onSubmit}
+          />
         )}
       </div>
     </form>

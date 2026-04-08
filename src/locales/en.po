@@ -1119,7 +1119,7 @@ msgstr ""
 
 #: src/components/keyboard-shortcuts-help.tsx:165
 #: src/components/nav-menu/explore-menu-items.tsx:16
-#: src/components/search-form.tsx:97
+#: src/components/search-form.tsx:96
 #: src/components/shortcut-form.tsx:34
 #: src/components/shortcuts-settings.tsx:50
 #: src/components/shortcuts-settings.tsx:179
@@ -1983,7 +1983,7 @@ msgid "Cleared recent searches"
 msgstr "Cleared recent searches"
 
 #: src/components/recent-searches.tsx:53
-#: src/components/search-form.tsx:146
+#: src/components/search-history-list.tsx:31
 msgid "Recent searches"
 msgstr "Recent searches"
 
@@ -2297,7 +2297,7 @@ msgstr ""
 msgid "Send Report <0>+ Block profile</0>"
 msgstr ""
 
-#: src/components/search-form.tsx:179
+#: src/components/search-history-list.tsx:58
 #: src/pages/home.tsx:266
 msgid "See all"
 msgstr ""
