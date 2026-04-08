@@ -25,7 +25,7 @@ import {
 } from '../utils/quote-utils';
 import RTF from '../utils/relative-time-format';
 import showToast from '../utils/show-toast';
-import states, { saveStatus } from '../utils/states';
+import states from '../utils/states';
 import store from '../utils/store';
 import {
   getAPIVersions,
@@ -67,6 +67,8 @@ import ScheduledAtField, {
 } from './ScheduledAtField';
 import Status from './status';
 import TextExpander from './text-expander';
+
+import { useComposeFormSubmit } from '../hooks/use-compose-form-submit';
 
 const supportedLanguagesMap = supportedLanguages.reduce((acc, l) => {
   const [code, common, native] = l;
@@ -247,6 +249,25 @@ function Compose({
   const currentQuoteStatus = quoteCleared
     ? null
     : localQuoteStatus || quoteStatus;
+
+  const { onSubmit } = useComposeFormSubmit({
+    visibility,
+    sensitive,
+    sensitiveMedia,
+    language,
+    mediaAttachments,
+    poll,
+    quoteStatus: currentQuoteStatus,
+    replyToStatus,
+    editStatus,
+    scheduledAt,
+    quoteApprovalPolicy,
+    UID,
+    instance,
+    configuration,
+    onClose,
+    setUIState,
+  });
 
   // Quote eligibility logic duplicated from status.jsx
   const checkQuoteEligibility = (status) => {
@@ -1277,226 +1298,7 @@ function Compose({
               );
             }
           }}
-          onSubmit={(e) => {
-            e.preventDefault();
-
-            const formData = new FormData(e.target);
-            const entries = Object.fromEntries(formData.entries());
-            console.log('ENTRIES', entries);
-            let {
-              status,
-              visibility,
-              sensitive,
-              sensitiveMedia,
-              spoilerText,
-              scheduledAt,
-              quoteApprovalPolicy,
-            } = entries;
-
-            // Pre-cleanup
-            // checkboxes return "on" if checked
-            sensitive = sensitive === 'on';
-            sensitiveMedia = sensitiveMedia === 'on';
-
-            // Convert datetime-local input value to RFC3339 Date string value
-            scheduledAt = scheduledAt
-              ? new Date(scheduledAt).toISOString()
-              : undefined;
-
-            // Validation
-            /* Let the backend validate this
-          if (stringLength(status) > maxCharacters) {
-            alert(`Status is too long! Max characters: ${maxCharacters}`);
-            return;
-          }
-          if (
-            sensitive &&
-            stringLength(status) + stringLength(spoilerText) > maxCharacters
-          ) {
-            alert(
-              `Status and content warning is too long! Max characters: ${maxCharacters}`,
-            );
-            return;
-          }
-          */
-            if (poll) {
-              if (poll.options.length < 2) {
-                alert(t`Poll must have at least 2 options`);
-                return;
-              }
-              if (poll.options.some((option) => option === '')) {
-                alert(t`Some poll choices are empty`);
-                return;
-              }
-            }
-            // TODO: check for URLs and use `charactersReservedPerUrl` to calculate max characters
-
-            if (mediaAttachments.length > 0) {
-              // If there are media attachments, check if they have no descriptions
-              const hasNoDescriptions = mediaAttachments.some(
-                (media) => !media.description?.trim?.(),
-              );
-              if (hasNoDescriptions) {
-                const yes = confirm(
-                  t`Some media have no descriptions. Continue?`,
-                );
-                if (!yes) return;
-              }
-            }
-
-            // Post-cleanup
-            spoilerText = (sensitive && spoilerText) || undefined;
-            status = status === '' ? undefined : status;
-
-            // states.composerState.minimized = true;
-            states.composerState.publishing = true;
-            setUIState('loading');
-            (async () => {
-              try {
-                console.log('MEDIA ATTACHMENTS', mediaAttachments);
-                if (mediaAttachments.length > 0) {
-                  // Upload media attachments first
-                  const mediaPromises = mediaAttachments.map((attachment) => {
-                    const { fileData, fileName, file, type, description, id } =
-                      attachment;
-                    console.log('UPLOADING', attachment);
-                    if (id) {
-                      // If already uploaded
-                      return attachment;
-                    } else {
-                      // Reconstruct File from fileData, or fall back to legacy file object
-                      const fileObj = fileData
-                        ? new File([fileData], fileName || 'upload', { type })
-                        : file;
-                      const params = removeNullUndefined({
-                        file: fileObj,
-                        description,
-                      });
-                      return masto.v2.media.create(params).then((res) => {
-                        if (res.id) {
-                          attachment.id = res.id;
-                        }
-                        return res;
-                      });
-                    }
-                  });
-                  const results = await Promise.allSettled(mediaPromises);
-
-                  // If any failed, return
-                  if (
-                    results.some((result) => {
-                      return result.status === 'rejected' || !result.value?.id;
-                    })
-                  ) {
-                    states.composerState.publishing = false;
-                    states.composerState.publishingError = true;
-                    setUIState('error');
-                    // Alert all the reasons
-                    results.forEach((result) => {
-                      if (result.status === 'rejected') {
-                        console.error(result);
-                        alert(result.reason || t`Attachment #${i} failed`);
-                      }
-                    });
-                    return;
-                  }
-
-                  console.log({ results, mediaAttachments });
-                }
-
-                /* NOTE:
-                Using snakecase here because masto.js's `isObject` returns false for `params`, ONLY happens when opening in pop-out window. This is maybe due to `window.masto` variable being passed from the parent window. The check that failed is `x.constructor === Object`, so maybe the `Object` in new window is different than parent window's?
-                Code: https://github.com/neet/masto.js/blob/dd0d649067b6a2b6e60fbb0a96597c373a255b00/src/serializers/is-object.ts#L2
-
-                // TODO: Note above is no longer true in Masto.js v6. Revisit this.
-              */
-                let params = {
-                  status,
-                  // spoilerText,
-                  spoiler_text: spoilerText,
-                  language,
-                  sensitive: sensitive || sensitiveMedia,
-                  poll,
-                  // mediaIds: mediaAttachments.map((attachment) => attachment.id),
-                  media_ids: mediaAttachments.map(
-                    (attachment) => attachment.id,
-                  ),
-                };
-                if (editStatus) {
-                  if (supportsNativeQuote()) {
-                    params.quote_approval_policy = quoteApprovalPolicy;
-                  }
-                  if (
-                    supports('@mastodon') ||
-                    supports('@gotosocial/edit-media-attributes')
-                  ) {
-                    params.media_attributes = mediaAttachments.map(
-                      (attachment) => {
-                        return {
-                          id: attachment.id,
-                          description: attachment.description,
-                          // focus
-                          // thumbnail
-                        };
-                      },
-                    );
-                  }
-                } else {
-                  if (supportsNativeQuote() && currentQuoteStatus?.id) {
-                    params.quoted_status_id = currentQuoteStatus.id;
-                    params.quote_approval_policy = quoteApprovalPolicy;
-                  }
-                  params.visibility = visibility;
-                  // params.inReplyToId = replyToStatus?.id || undefined;
-                  params.in_reply_to_id = replyToStatus?.id || undefined;
-                  params.scheduled_at = scheduledAt;
-                }
-                params = removeNullUndefined(params);
-                console.log('POST', params);
-
-                let newStatus;
-                if (editStatus) {
-                  newStatus = await masto.v1.statuses
-                    .$select(editStatus.id)
-                    .update(params);
-                  saveStatus(newStatus, instance, {
-                    skipThreading: true,
-                  });
-                } else {
-                  try {
-                    newStatus = await masto.v1.statuses.create(params, {
-                      requestInit: {
-                        headers: {
-                          'Idempotency-Key': UID.current,
-                        },
-                      },
-                    });
-                  } catch (_) {
-                    // If idempotency key fails, try again without it
-                    newStatus = await masto.v1.statuses.create(params);
-                  }
-                }
-                states.composerState.minimized = false;
-                states.composerState.publishing = false;
-                setUIState('default');
-
-                // Close
-                onClose({
-                  // type: post, reply, edit
-                  type: editStatus ? 'edit' : replyToStatus ? 'reply' : 'post',
-                  newStatus,
-                  instance,
-                  scheduledAt,
-                });
-              } catch (e) {
-                states.composerState.publishing = false;
-                states.composerState.publishingError = true;
-                console.error(e);
-                alert(e?.reason || e);
-                setUIState('error');
-              }
-            })();
-          }}
+          onSubmit={onSubmit}
         >
           <div>
             <div class={`compose-cw-container ${sensitive ? '' : 'collapsed'}`}>
@@ -2238,15 +2040,6 @@ function Compose({
       )}
     </div>
   );
-}
-
-function removeNullUndefined(obj: Record<string, unknown>): Record<string, unknown> {
-  for (let key in obj) {
-    if (obj[key] === null || obj[key] === undefined) {
-      delete obj[key];
-    }
-  }
-  return obj;
 }
 
 export default Compose;
