@@ -1,0 +1,145 @@
+.header-banner {
+  vertical-align: top;
+  aspect-ratio: 6 / 1;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+  /* mask fade out bottom of banner */
+  mask-image: linear-gradient(
+    to bottom,
+    hsl(0, 0%, 0%) 0%,
+    hsla(0, 0%, 0%, 0.987) 14%,
+    hsla(0, 0%, 0%, 0.951) 26.2%,
+    hsla(0, 0%, 0%, 0.896) 36.8%,
+    hsla(0, 0%, 0%, 0.825) 45.9%,
+    hsla(0, 0%, 0%, 0.741) 53.7%,
+    hsla(0, 0%, 0%, 0.648) 60.4%,
+    hsla(0, 0%, 0%, 0.55) 66.2%,
+    hsla(0, 0%, 0%, 0.45) 71.2%,
+    hsla(0, 0%, 0%, 0.352) 75.6%,
+    hsla(0, 0%, 0%, 0.259) 79.6%,
+    hsla(0, 0%, 0%, 0.175) 83.4%,
+    hsla(0, 0%, 0%, 0.104) 87.2%,
+    hsla(0, 0%, 0%, 0.049) 91.1%,
+    hsla(0, 0%, 0%, 0.013) 95.3%,
+    hsla(0, 0%, 0%, 0) 100%
+  );
+  margin-bottom: calc(-1 * var(--banner-overlap, 44px));
+  user-select: none;
+  -webkit-user-drag: none;
+  opacity: 0;
+  transition: opacity 0.3s ease-out;
+}
+
+.header-banner.loaded {
+  opacity: 1;
+}
+
+.sheet .header-banner {
+  border-start-start-radius: 16px;
+  border-start-end-radius: 16px;
+}
+
+.header-banner.header-is-avatar {
+  mask-image: linear-gradient(
+    to bottom,
+    hsl(0, 0%, 0%) 0%,
+    hsla(0, 0%, 0%, 0.987) 8.1%,
+    hsla(0, 0%, 0%, 0.951) 15.5%,
+    hsla(0, 0%, 0%, 0.896) 22.5%,
+    hsla(0, 0%, 0%, 0.825) 29%,
+    hsla(0, 0%, 0%, 0.741) 35.3%,
+    hsla(0, 0%, 0%, 0.648) 41.2%,
+    hsla(0, 0%, 0%, 0.55) 47.1%,
+    hsla(0, 0%, 0%, 0.45) 52.9%,
+    hsla(0, 0%, 0%, 0.352) 58.8%,
+    hsla(0, 0%, 0%, 0.259) 64.7%,
+    hsla(0, 0%, 0%, 0.175) 71%,
+    hsla(0, 0%, 0%, 0.104) 77.5%,
+    hsla(0, 0%, 0%, 0.049) 84.5%,
+    hsla(0, 0%, 0%, 0.013) 91.9%,
+    hsla(0, 0%, 0%, 0) 100%
+  );
+  filter: blur(32px) saturate(3) opacity(0.5);
+  pointer-events: none;
+}
+
+.header-banner:hover {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: position-object 10s ease-in-out 2s 5;
+    animation-duration: var(--anim-duration, 10s);
+  }
+}
+
+.header-banner:active {
+  mask-image: none;
+
+  & + header {
+    background-image: none;
+  }
+
+  & + header .avatar-container + * {
+    transition: opacity 0.3s ease-in-out;
+    opacity: 0 !important;
+  }
+
+  &,
+  & + header .avatar-container {
+    transition: filter 0.3s ease-in-out;
+    filter: none !important;
+  }
+
+  & + header .avatar img {
+    transition: border-radius 0.3s ease-in-out;
+    border-radius: 8px;
+  }
+}
+
+@media (min-height: 480px) {
+  .header-banner:not(.header-is-avatar) {
+    aspect-ratio: 3 / 1;
+  }
+}
+
+.header {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-shadow:
+    -8px 0 12px -6px var(--bg-color),
+    8px 0 12px -6px var(--bg-color),
+    -8px 0 24px var(--header-color-3, --bg-color),
+    8px 0 24px var(--header-color-4, --bg-color);
+  animation: fade-in 0.3s both ease-in-out 0.1s;
+
+  .avatar-container {
+    filter: drop-shadow(-2px 0 4px var(--header-color-3, --bg-color))
+      drop-shadow(2px 0 4px var(--header-color-4, --bg-color));
+  }
+
+  .avatar:not(.has-alpha) img {
+    border-radius: inherit;
+  }
+}
+
+@media (min-width: 40em) {
+  .timeline-start .header .account-block {
+    font-size: 175%;
+    line-height: 1.1;
+    letter-spacing: -0.5px;
+    mix-blend-mode: multiply;
+    gap: 12px;
+
+    .avatar-container {
+      filter: drop-shadow(-8px 0 8px var(--header-color-3, --bg-color))
+        drop-shadow(8px 0 8px var(--header-color-4, --bg-color));
+    }
+
+    .avatar {
+      width: 112px !important;
+      height: 112px !important;
+    }
+  }
+}

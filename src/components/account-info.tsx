@@ -3,7 +3,6 @@ import styles from './account-info.module.css';
 import type { Account, AccountCredentials, Status } from 'masto';
 import { msg, plural } from '@lingui/core/macro';
 import { Plural, Trans, useLingui } from '@lingui/react/macro';
-import { MenuDivider, MenuItem } from '@szhsin/react-menu';
 import {
   useCallback,
   useEffect,
@@ -30,14 +29,14 @@ import {
 import supports from '../utils/supports';
 
 import AccountBlock from './account-block';
-import AccountHandleInfo from './account-handle-info';
+import AccountBanner from './account-banner';
+import AccountStats from './account-stats';
 import Avatar from './avatar';
 import EditProfileSheet from './edit-profile-sheet';
 import EmojiText from './emoji-text';
 import Endorsements from './endorsements';
 import Icon from './icon';
 import Link from './link';
-import Menu2 from './menu2';
 import Modal from './modal';
 import RelatedActions from './related-actions';
 
@@ -51,72 +50,6 @@ function fetchFamiliarFollowers(currentID: string, masto: ReturnType<typeof api>
   });
 }
 const memFetchFamiliarFollowers = pmem(fetchFamiliarFollowers, {
-  expires: ACCOUNT_INFO_MAX_AGE,
-});
-
-interface PostingStats {
-  total: number;
-  originals: number;
-  replies: number;
-  boosts: number;
-  quotes: number;
-  daysSinceLastPost?: number;
-}
-
-async function fetchPostingStats(accountID: string, masto: ReturnType<typeof api>['masto']): Promise<PostingStats> {
-  const fetchStatuses = masto.v1.accounts
-    .$select(accountID)
-    .statuses.list({
-      limit: 20,
-    })
-    .values()
-    .next();
-
-  const { value: statuses } = await fetchStatuses;
-  console.log('fetched statuses', statuses);
-  const stats: PostingStats = {
-    total: statuses.length,
-    originals: 0,
-    replies: 0,
-    boosts: 0,
-    quotes: 0,
-  };
-  // Categories statuses by type
-  // - Original posts (not replies to others)
-  // - Threads (self-replies + 1st original post)
-  // - Boosts (reblogs)
-  // - Replies (not-self replies)
-  // - Quotes
-  statuses.forEach((status) => {
-    if (status.reblog) {
-      stats.boosts++;
-    } else if (
-      !!status.inReplyToId &&
-      status.inReplyToAccountId !== status.account.id // Not self-reply
-    ) {
-      stats.replies++;
-    } else if (
-      supportsNativeQuote() &&
-      (status.quote?.id || status.quote?.quotedStatus?.id)
-    ) {
-      stats.quotes++;
-    } else {
-      stats.originals++;
-    }
-  });
-
-  // Count days since last post
-  if (statuses.length) {
-    stats.daysSinceLastPost = Math.ceil(
-      (Date.now() - Date.parse(statuses[statuses.length - 1].createdAt)) /
-        86400000,
-    );
-  }
-
-  console.log('posting stats', stats);
-  return stats;
-}
-const memFetchPostingStats = pmem(fetchPostingStats, {
   expires: ACCOUNT_INFO_MAX_AGE,
 });
 
@@ -204,8 +137,6 @@ function AccountInfo({
     followersCount,
     followingCount,
     group,
-    // header,
-    // headerStatic,
     id,
     lastStatusAt,
     locked,
@@ -218,17 +149,6 @@ function AccountInfo({
     roles,
     hideCollections,
   } = info || ({} as Account);
-  let headerIsAvatar = false;
-  let { header, headerStatic } = (info || {}) as Account;
-  if (!header || /missing\.png$/.test(header)) {
-    if (avatar && !/missing\.png$/.test(avatar)) {
-      header = avatar;
-      headerIsAvatar = true;
-      if (avatarStatic && !/missing\.png$/.test(avatarStatic)) {
-        headerStatic = avatarStatic;
-      }
-    }
-  }
 
   const isSelf = useMemo(() => id === getCurrentAccountID(), [id]);
 
@@ -259,8 +179,6 @@ function AccountInfo({
   }, [isSelf, info, instance]);
 
   const accountInstance = getDomain(url);
-
-  const [headerCornerColors, setHeaderCornerColors] = useState<string[]>([]);
 
   const followersIterator = useRef<AsyncGenerator<Account> | null>(null);
   const familiarFollowersCache = useRef<Account[]>([]);
@@ -331,9 +249,6 @@ function AccountInfo({
   const accountLink = instance ? `/${instance}/a/${id}` : `/a/${id}`;
 
   const [familiarFollowers, setFamiliarFollowers] = useState<Account[]>([]);
-  const [postingStats, setPostingStats] = useState<PostingStats | undefined>();
-  const [postingStatsUIState, setPostingStatsUIState] = useState('default');
-  const hasPostingStats = !!postingStats?.total;
 
   const renderFamiliarFollowers = async (currentID: string) => {
     try {
@@ -398,12 +313,6 @@ function AccountInfo({
       <div
         tabIndex="-1"
         class={`${styles['account-container']} ${uiState === 'loading' ? styles.skeleton : ''}`}
-        style={{
-          '--header-color-1': headerCornerColors[0],
-          '--header-color-2': headerCornerColors[1],
-          '--header-color-3': headerCornerColors[2],
-          '--header-color-4': headerCornerColors[3],
-        }}
       >
         {uiState === 'error' && (
           <div class="ui-state">
@@ -493,235 +402,11 @@ function AccountInfo({
                   />
                 </div>
               )}
-              {!!header && !/missing\.png$/.test(header) && (
-                <img
-                  src={header}
-                  alt=""
-                  class={`${styles['header-banner']} ${
-                    headerIsAvatar ? styles['header-is-avatar'] : ''
-                  }`}
-                  onError={(e) => {
-                    if (e.target.crossOrigin) {
-                      if (e.target.src !== headerStatic) {
-                        e.target.src = headerStatic;
-                      } else {
-                        e.target.removeAttribute('crossorigin');
-                        e.target.src = header;
-                      }
-                    } else if (e.target.src !== headerStatic) {
-                      e.target.src = headerStatic;
-                    } else {
-                      e.target.remove();
-                    }
-                  }}
-                  crossOrigin="anonymous"
-                  onLoad={(e) => {
-                    e.target.classList.add(styles.loaded);
-                    const { width, height } = e.target;
-                    // 25px per second (rough estimate)
-                    // Clamp between 10s and 120s
-                    e.target.style.setProperty(
-                      '--anim-duration',
-                      `${Math.min(
-                        Math.max(Math.max(width, height) / 25, 10),
-                        120,
-                      )}s`,
-                    );
-                    try {
-                      // Get color from four corners of image
-                      const canvas = window.OffscreenCanvas
-                        ? new OffscreenCanvas(1, 1)
-                        : document.createElement('canvas');
-                      const ctx = canvas.getContext('2d', {
-                        willReadFrequently: true,
-                      }) as CanvasRenderingContext2D;
-                      canvas.width = width;
-                      canvas.height = height;
-                      ctx.imageSmoothingEnabled = false;
-                      ctx.drawImage(e.target, 0, 0);
-                      // Get 10x10 pixels from corners, get average color from each
-                      const pixelDimension = 10;
-                      const colors = [
-                        ctx.getImageData(0, 0, pixelDimension, pixelDimension)
-                          .data,
-                        ctx.getImageData(
-                          e.target.width - pixelDimension,
-                          0,
-                          pixelDimension,
-                          pixelDimension,
-                        ).data,
-                        ctx.getImageData(
-                          0,
-                          e.target.height - pixelDimension,
-                          pixelDimension,
-                          pixelDimension,
-                        ).data,
-                        ctx.getImageData(
-                          e.target.width - pixelDimension,
-                          e.target.height - pixelDimension,
-                          pixelDimension,
-                          pixelDimension,
-                        ).data,
-                      ].map((data) => {
-                        let r = 0;
-                        let g = 0;
-                        let b = 0;
-                        let a = 0;
-                        for (let i = 0; i < data.length; i += 4) {
-                          r += data[i];
-                          g += data[i + 1];
-                          b += data[i + 2];
-                          a += data[i + 3];
-                        }
-                        const dataLength = data.length / 4;
-                        return [
-                          r / dataLength,
-                          g / dataLength,
-                          b / dataLength,
-                          a / dataLength,
-                        ];
-                      });
-                      const rgbColors = colors.map((color) => {
-                        const [r, g, b, a] = lightenRGB(color);
-                        return `rgba(${r}, ${g}, ${b}, ${a})`;
-                      });
-                      setHeaderCornerColors(rgbColors);
-                      console.log({ colors, rgbColors });
-                    } catch (e) {
-                      // Silently fail
-                    }
-                  }}
-                />
-              )}
-              <header>
-                {standalone ? (
-                  <Menu2
-                    shift={
-                      window.matchMedia('(min-width: calc(40em))').matches
-                        ? 114
-                        : 64
-                    }
-                    menuButton={
-                      <div>
-                        <AccountBlock
-                          account={info}
-                          instance={instance}
-                          avatarSize="xxxl"
-                          onClick={() => {}}
-                        />
-                      </div>
-                    }
-                  >
-                    <div class="szh-menu__header">
-                      <AccountHandleInfo acct={acct} instance={instance!} />
-                    </div>
-                    <MenuItem
-                      onClick={() => {
-                        const handleWithInstance = acct.includes('@')
-                          ? `@${acct}`
-                          : `@${acct}@${instance}`;
-                        try {
-                          navigator.clipboard.writeText(handleWithInstance);
-                          showToast(t`Handle copied`);
-                        } catch (e) {
-                          console.error(e);
-                          showToast(t`Unable to copy handle`);
-                        }
-                      }}
-                    >
-                      <Icon icon="link" />
-                      <span>
-                        <Trans>Copy handle</Trans>
-                      </span>
-                    </MenuItem>
-                    <MenuItem
-                      onClick={() => {
-                        states.showQrCodeModal = {
-                          text: url,
-                          arena: avatarStatic,
-                          backgroundMask: headerStatic,
-                          caption: acct.includes('@')
-                            ? acct
-                            : `${acct}@${instance}`,
-                          onScannerClick: handleScannerClick,
-                        };
-                      }}
-                    >
-                      <Icon icon="qrcode" />
-                      <span>
-                        <Trans>QR code</Trans>
-                      </span>
-                    </MenuItem>
-                    <MenuItem href={url} target="_blank">
-                      <Icon icon="external" />
-                      <span>
-                        <Trans>Go to original profile page</Trans>
-                      </span>
-                    </MenuItem>
-                    <MenuDivider />
-                    <MenuItem
-                      onClick={() => {
-                        states.showMediaModal = {
-                          mediaAttachments: [
-                            {
-                              type: 'image',
-                              url: avatarStatic,
-                            },
-                          ],
-                        };
-                      }}
-                    >
-                      <Icon icon="user" />
-                      <span>
-                        <Trans>View profile image</Trans>
-                      </span>
-                    </MenuItem>
-                    {!!headerStatic && !headerIsAvatar && (
-                      <MenuItem
-                        onClick={() => {
-                          states.showMediaModal = {
-                            mediaAttachments: [
-                              {
-                                type: 'image',
-                                url: headerStatic,
-                              },
-                            ],
-                          };
-                        }}
-                      >
-                        <Icon icon="media" />
-                        <span>
-                          <Trans>View profile header</Trans>
-                        </span>
-                      </MenuItem>
-                    )}
-                    {currentAuthenticated &&
-                      isSelf &&
-                      supports('@mastodon/profile-edit') && (
-                        <>
-                          <MenuDivider />
-                          <MenuItem
-                            onClick={() => {
-                              setShowEditProfile(true);
-                            }}
-                          >
-                            <Icon icon="pencil" />
-                            <span>
-                              <Trans>Edit profile</Trans>
-                            </span>
-                          </MenuItem>
-                        </>
-                      )}
-                  </Menu2>
-                ) : (
-                  <AccountBlock
-                    account={info}
-                    instance={instance}
-                    avatarSize="xxxl"
-                    internal
-                  />
-                )}
-              </header>
+              <AccountBanner
+                account={info}
+                instance={instance!}
+                standalone={standalone}
+              />
               <div class={styles['faux-header-bg']} aria-hidden="true" />
               <main>
                 {!!memorial && (
@@ -1137,7 +822,7 @@ function AccountInfo({
 
 const FAMILIAR_FOLLOWERS_LIMIT = 3;
 
-function lightenRGB([r, g, b]: number[]): number[] {
+export function lightenRGB([r, g, b]: number[]): number[] {
   const luminence = 0.2126 * r + 0.7152 * g + 0.0722 * b;
   console.log('luminence', luminence);
   let alpha;

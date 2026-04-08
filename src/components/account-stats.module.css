@@ -1,0 +1,316 @@
+.account-metadata-box {
+  overflow: hidden;
+  border-radius: 16px;
+  display: block;
+  text-decoration: none;
+
+  & > * {
+    margin-bottom: 2px;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  &:has(+ .account-metadata-box) {
+    border-end-start-radius: 4px;
+    border-end-end-radius: 4px;
+  }
+
+  + .account-metadata-box {
+    border-start-start-radius: 4px;
+    border-start-end-radius: 4px;
+    border-end-start-radius: 16px;
+    border-end-end-radius: 16px;
+  }
+}
+
+.stats {
+  display: flex;
+  column-gap: 24px;
+  row-gap: 8px;
+  font-size: 90%;
+  background-color: var(--bg-faded-color);
+  padding: 12px;
+  line-height: 1.25;
+  overflow-x: auto !important;
+  justify-content: flex-start;
+  position: relative;
+
+  [tabindex='0']:is(:hover, :focus) {
+    color: var(--text-color);
+    cursor: pointer;
+    text-decoration-color: var(--text-insignificant-color);
+  }
+
+  .stats-avatars-bunch {
+    animation: appear 1s both ease-in-out;
+
+    > *:not(:first-child) {
+      margin: 0;
+      margin-inline-start: -4px;
+    }
+  }
+}
+
+.timeline-start .stats {
+  flex-wrap: wrap;
+}
+
+.stats > * {
+  flex-shrink: 0;
+  display: flex;
+  gap: 0.5em;
+}
+
+.stats a:not(.insignificant) {
+  color: inherit;
+}
+
+.stats a:hover {
+  color: inherit;
+}
+
+.posting-stats {
+  font-size: 90%;
+  color: var(--text-insignificant-color);
+  background-color: var(--bg-faded-color);
+  padding: 8px 12px;
+
+  a:is(:hover, :focus-within) & {
+    background-color: var(--link-bg-hover-color);
+  }
+
+  --pattern-color: rgba(255, 255, 255, 0.35);
+  @media (prefers-color-scheme: dark) {
+    --pattern-color: rgba(0, 0, 0, 0.35);
+  }
+
+  > div:first-child {
+    animation: appear-smooth 0.3s both ease-in-out 0.3s;
+  }
+}
+
+.posting-stats-bar {
+  --gap: var(--hairline-width);
+  --posting-stats-size: 8px;
+  height: var(--posting-stats-size);
+  border-radius: var(--posting-stats-size);
+  overflow: hidden;
+  margin: 8px 0;
+  display: flex;
+  gap: var(--gap);
+  box-shadow: 0 0 0 1px var(--bg-color);
+  background-color: var(--bg-color);
+  position: relative;
+  animation: woop-in 0.1s var(--timing-function) 0.4s both;
+}
+
+.posting-stats-bar-section {
+  width: var(--percentage);
+}
+
+.posting-stats-bar-originals {
+  --stripe-width: 3px;
+  --stripe-gap: 4px;
+  --original-color: var(--link-color);
+  background-color: var(--original-color);
+  background-image: repeating-linear-gradient(
+    45deg,
+    var(--pattern-color) 0px,
+    var(--pattern-color) var(--stripe-width),
+    transparent var(--stripe-width),
+    transparent calc(var(--stripe-width) + var(--stripe-gap))
+  );
+}
+
+.posting-stats-bar-replies {
+  --dot-size: 2px;
+  --dot-spacing: 10px;
+  --dot-offset-x: 0px;
+  --dot-offset-y: 1.5px;
+  background-color: var(--reply-to-color);
+  background-image:
+    radial-gradient(
+      circle,
+      var(--pattern-color) var(--dot-size),
+      transparent var(--dot-size)
+    ),
+    radial-gradient(
+      circle,
+      var(--pattern-color) var(--dot-size),
+      transparent var(--dot-size)
+    );
+  background-size: var(--dot-spacing) var(--dot-spacing);
+  background-position:
+    var(--dot-offset-x) var(--dot-offset-y),
+    calc(var(--dot-spacing) / 2 + var(--dot-offset-x))
+      calc(var(--dot-spacing) / 2 + var(--dot-offset-y));
+}
+
+.posting-stats-bar-quotes {
+  --checker-size: 8px;
+  background-color: var(--quote-color);
+  background-image:
+    linear-gradient(
+      45deg,
+      var(--pattern-color) 25%,
+      transparent 25%,
+      transparent 75%,
+      var(--pattern-color) 75%
+    ),
+    linear-gradient(
+      45deg,
+      var(--pattern-color) 25%,
+      transparent 25%,
+      transparent 75%,
+      var(--pattern-color) 75%
+    );
+  background-size: var(--checker-size) var(--checker-size);
+  background-position:
+    0 0,
+    calc(var(--checker-size) / 2) calc(var(--checker-size) / 2);
+}
+
+.posting-stats-bar-boosts {
+  --grid-line-width: 1px;
+  --grid-spacing: 3px;
+  background-color: var(--reblog-color);
+  background-image:
+    repeating-linear-gradient(
+      45deg,
+      var(--pattern-color) 0px,
+      var(--pattern-color) var(--grid-line-width),
+      transparent var(--grid-line-width),
+      transparent calc(var(--grid-line-width) + var(--grid-spacing))
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      var(--pattern-color) 0px,
+      var(--pattern-color) var(--grid-line-width),
+      transparent var(--grid-line-width),
+      transparent calc(var(--grid-line-width) + var(--grid-spacing))
+    );
+}
+
+.posting-stats-legends {
+  font-size: 12px;
+  text-transform: uppercase;
+
+  > span {
+    animation: appear-smooth 0.5s both ease-in-out 0.25s;
+
+    &:nth-child(2) {
+      animation-delay: 0.3s;
+    }
+    &:nth-child(3) {
+      animation-delay: 0.35s;
+    }
+    &:nth-child(n + 4) {
+      animation-delay: 0.4s;
+    }
+  }
+}
+
+.posting-stats-legend-item {
+  --posting-stats-size: 8px;
+  display: inline-block;
+  width: calc(var(--posting-stats-size) * 2);
+  height: var(--posting-stats-size);
+  border-radius: var(--posting-stats-size);
+  vertical-align: middle;
+  margin: 0 4px 2px;
+  box-shadow: 0 0 0 1px var(--bg-color);
+}
+
+.posting-stats-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  color: inherit;
+  background-color: var(--bg-faded-color);
+  padding: 8px 12px;
+  font-size: 90%;
+  color: var(--text-insignificant-color);
+  line-height: 1;
+  vertical-align: text-top;
+  border-radius: 4px;
+
+  &:is(:hover, :focus-within) {
+    color: var(--text-color);
+    background-color: var(--link-bg-hover-color);
+    filter: none !important;
+  }
+
+  .loader-container {
+    margin: 0;
+    opacity: 0.5;
+    transform: scale(0.75);
+  }
+}
+
+@keyframes wobble {
+  0% {
+    transform: rotate(-4deg);
+  }
+  100% {
+    transform: rotate(4deg);
+  }
+}
+
+@keyframes loading-spin {
+  0% {
+    transform: rotate(0deg) scale(0.75);
+  }
+  100% {
+    transform: rotate(360deg) scale(0.75);
+  }
+}
+
+.posting-stats-icon {
+  --gap: var(--hairline-width);
+  --posting-stats-size: 8px;
+  --original-color: var(--link-color);
+  display: inline-block;
+  width: 20px;
+  height: 6px;
+  filter: opacity(0.75);
+  border-radius: var(--posting-stats-size);
+  box-shadow: 0 0 0 1px var(--bg-color);
+  overflow: hidden;
+  animation: wobble 2s linear both infinite alternate;
+  background-image: linear-gradient(
+    to right,
+    var(--original-color) 0%,
+    var(--original-color) calc(25% - var(--gap) / 2),
+    transparent calc(25% - var(--gap) / 2),
+    transparent calc(25% + var(--gap) / 2),
+    var(--reply-to-color) calc(25% + var(--gap) / 2),
+    var(--reply-to-color) calc(50% - var(--gap) / 2),
+    transparent calc(50% - var(--gap) / 2),
+    transparent calc(50% + var(--gap) / 2),
+    var(--quote-color) calc(50% + var(--gap) / 2),
+    var(--quote-color) calc(75% - var(--gap) / 2),
+    transparent calc(75% - var(--gap) / 2),
+    transparent calc(75% + var(--gap) / 2),
+    var(--reblog-color) calc(75% + var(--gap) / 2),
+    var(--reblog-color) 100%
+  );
+
+  &.loading {
+    animation: loading-spin 0.35s linear both infinite !important;
+  }
+}
+
+@keyframes woop-in {
+  0% {
+    opacity: 0;
+    border-radius: 50%;
+    transform: translateY(-200%) scale(0.3, 0.9);
+  }
+  100% {
+    opacity: 1;
+    border-radius: 999px;
+    transform: translateY(0) scale(1);
+  }
+}
