@@ -5,56 +5,12 @@ import { useSearchParams } from 'react-router-dom';
 
 import { api } from '../utils/api';
 import { addToSearchHistory } from '../utils/search-history';
+import { generateSearchItemData } from '../utils/search';
 
 import Icon from './icon';
 import Link from './link';
 import useSearchHistory from '../hooks/useSearchHistory';
-
-// Helper function to generate search item data (label and URL)
-export const generateSearchItemData = (query: string, queryType: string | null, instance: string) => {
-  let label: any, to: string, icon: string;
-
-  if (queryType === 'statuses') {
-    label = (
-      <Trans>
-        Posts with <q>{query}</q>
-      </Trans>
-    );
-    to = `/search?q=${encodeURIComponent(query)}&type=statuses`;
-    icon = 'document';
-  } else if (queryType === 'accounts') {
-    label = (
-      <Trans>
-        Accounts with <q>{query}</q>
-      </Trans>
-    );
-    to = `/search?q=${encodeURIComponent(query)}&type=accounts`;
-    icon = 'group';
-  } else if (queryType === 'hashtags') {
-    const [, hashSymbol = '#', hashtagText = query] =
-      query.match(/^([#＃])?(.*)$/) || [];
-    const hashtag = `${hashSymbol}${hashtagText}`;
-    label = (
-      <Trans>
-        Posts tagged with <mark>{hashtag}</mark>
-      </Trans>
-    );
-    to = `/${instance}/t/${hashtagText}`;
-    icon = 'hashtag';
-  } else {
-    // Default/general search
-    label = (
-      <Trans>
-        {query}{' '}
-        <small class="insignificant">‒ accounts, hashtags &amp; posts</small>
-      </Trans>
-    );
-    to = `/search?q=${encodeURIComponent(query)}`;
-    icon = 'search';
-  }
-
-  return { label, to, icon };
-};
+import useSearchSuggestions from '../hooks/useSearchSuggestions';
 
 interface SearchFormProps {
   hidden?: boolean;
@@ -91,86 +47,12 @@ const SearchForm = forwardRef<any, SearchFormProps>((props, ref) => {
     deps: [props?.hidden],
   });
 
-  const searchSuggestionsData = useMemo(() => {
-    if (!query) return [];
-
-    const matchingHistory = searchHistory
-      .filter((historyItem: any) => {
-        // Filter out exact matches with current query
-        if (historyItem.query === query) return false;
-        // Check if history item contains the current query (case insensitive)
-        return historyItem.query.toLowerCase().includes(query.toLowerCase());
-      })
-      .slice(0, 2); // Max 2 recent searches
-
-    const recentSearchItems = matchingHistory.map((historyItem: any) => ({
-      ...generateSearchItemData(
-        historyItem.query,
-        historyItem.queryType,
-        instance,
-      ),
-      queryType: historyItem.queryType,
-      isRecentSearch: true,
-      historyItem,
-    }));
-
-    const allItems: any[] = [
-      // General search
-      {
-        ...generateSearchItemData(query, null, instance),
-        top: !type && !/\s/.test(query),
-        hidden: !!type,
-      },
-      // Recent searches
-      ...recentSearchItems,
-      // Posts search
-      {
-        ...generateSearchItemData(query, 'statuses', instance),
-        hidden: /^https?:/.test(query),
-        top: /\s/.test(query),
-        queryType: 'statuses',
-      },
-      // Hashtag search
-      {
-        ...generateSearchItemData(query, 'hashtags', instance),
-        hidden:
-          /^[@＠]/.test(query) || /^https?:/.test(query) || /\s/.test(query),
-        top: /^[#＃]/.test(query),
-        type: 'link',
-        queryType: 'hashtags',
-      },
-      // URL lookup (unique case)
-      {
-        label: (
-          <Trans>
-            Look up <mark>{query}</mark>
-          </Trans>
-        ),
-        to: `/${query}`,
-        hidden: !/^https?:/.test(query),
-        top: /^https?:/.test(query),
-        type: 'link',
-        icon: 'arrow-right',
-      },
-      // Accounts search
-      {
-        ...generateSearchItemData(query, 'accounts', instance),
-        queryType: 'accounts',
-      },
-    ];
-
-    return allItems
-      .sort((a, b) => {
-        if (type) {
-          if (a.queryType === type) return -1;
-          if (b.queryType === type) return 1;
-        }
-        if (a.top && !b.top) return -1;
-        if (!a.top && b.top) return 1;
-        return 0;
-      })
-      .filter(({ hidden }) => !hidden);
-  }, [query, type, instance]);
+  const searchSuggestionsData = useSearchSuggestions({
+    query,
+    type,
+    instance,
+    searchHistory,
+  });
 
   return (
     <form

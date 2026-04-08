@@ -13,7 +13,7 @@ import showToast from '../utils/show-toast';
 
 import Icon from './icon';
 import Link from './link';
-import { generateSearchItemData } from './search-form';
+import { generateSearchItemData } from '../utils/search';
 
 interface RecentSearchesProps {
   onItemClick?: (e: any) => void;
