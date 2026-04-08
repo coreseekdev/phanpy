@@ -35,6 +35,7 @@ import StatusCarousel from './status-carousel';
 import TimelineStatusCompact from './timeline-status-compact';
 import TimelineHeader from './timeline/timeline-header';
 import TimelineLoading from './timeline/timeline-loading';
+import TimelineEmpty from './timeline/timeline-empty';
 import { useJHotkeys, useKHotkeys, useOHotkeys } from './timeline-hooks';
 
 interface TimelineProps {
@@ -443,7 +444,7 @@ function Timeline({
             <TimelineLoading view={view} mediaFirst={mediaFirst} />
           ) : (
             uiState !== 'error' &&
-            uiState !== 'start' && <p class="ui-state">{emptyText}</p>
+            uiState !== 'start' && <TimelineEmpty emptyText={emptyText} />
           )}
           {uiState === 'error' && (
             <p class="ui-state">
