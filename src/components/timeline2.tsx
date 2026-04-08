@@ -2,22 +2,13 @@ import styles from './timeline2.module.css';
 
 import { Trans, useLingui } from '@lingui/react/macro';
 import {
-  useCallback,
   useEffect,
-  useLayoutEffect,
   useRef,
   useState,
 } from 'preact/hooks';
 
 import { api } from '../utils/api';
 import FilterContext from '../utils/filter-context';
-import states from '../utils/states';
-import store from '../utils/store';
-import {
-  dedupeBoosts,
-  filterHiddenStatuses,
-  groupContext,
-} from '../utils/timeline-utils';
 import usePageVisibility from '../utils/usePageVisibility';
 
 import Icon from './icon';
@@ -39,9 +30,6 @@ import { useTimelineScrollRestoration } from './use-timeline-scroll-restoration'
 import { useTimelineScrollTracking } from './use-timeline-scroll-tracking';
 import { useTimelineUpdates } from './use-timeline-updates';
 
-// Batch size (Mastodon API limit is around 20-40)
-const BATCH_SIZE = 20;
-const TIMELINE_LIMIT = 50;
 const CACHE_AGE = 1000 * 60 * 15; // 15 minutes
 
 interface Timeline2Props {
