@@ -12,7 +12,7 @@ import { useDebouncedCallback, useThrottledCallback } from 'use-debounce';
 
 import { api } from '../utils/api';
 import FilterContext from '../utils/filter-context';
-import states, { saveStatus, statusKey } from '../utils/states';
+import states from '../utils/states';
 import store from '../utils/store';
 import {
   dedupeBoosts,
@@ -37,6 +37,7 @@ import {
   useOHotkeys,
 } from './timeline-hooks';
 import { useTimelineCache } from './use-timeline-cache';
+import { useTimelineHydration } from './use-timeline-hydration';
 
 // Batch size (Mastodon API limit is around 20-40)
 const BATCH_SIZE = 20;
@@ -124,72 +125,12 @@ function Timeline2({
   }, []);
 
   // Hydrate cached statuses on mount and when page becomes visible
-  const hydrateCache = useCallback(() => {
-    const cached = cachedData.current;
-    if (!cached?.items?.length) return;
-    const cacheAge = cached.updatedAt
-      ? Date.now() - cached.updatedAt
-      : Infinity;
-    if (cacheAge <= CACHE_AGE) return;
-
-    const statusIds = [];
-    cached.items.forEach((item) => {
-      if (item.items) {
-        item.items.forEach((subItem) => {
-          statusIds.push(subItem.id);
-        });
-      } else {
-        statusIds.push(item.id);
-      }
-    });
-
-    if (statusIds.length === 0) return;
-
-    const deletedStatuses = [];
-    (async () => {
-      try {
-        // Process in batches
-        for (let i = 0; i < statusIds.length; i += BATCH_SIZE) {
-          const batchIds = statusIds.slice(i, i + BATCH_SIZE);
-          try {
-            const hydratedStatuses = await masto.v1.statuses.list({
-              id: batchIds,
-            });
-            const returnedIds = new Set(
-              hydratedStatuses?.map((s) => s.id) || [],
-            );
-            // Track deleted statuses (not in returnedIds)
-            batchIds.forEach((id) => {
-              if (!returnedIds.has(id)) {
-                deletedStatuses.push(id);
-              }
-            });
-            if (hydratedStatuses?.length) {
-              hydratedStatuses.forEach((status) => {
-                saveStatus(status, instance, { sync: true });
-              });
-            }
-          } catch (e) {
-            console.error('Failed to hydrate batch:', e);
-          }
-        }
-
-        // Mark deleted statuses
-        deletedStatuses.forEach((id) => {
-          const key = statusKey(id, instance);
-          if (states.statuses[key]) {
-            states.statuses[key]._deleted = true;
-          }
-        });
-        console.log('🔍 Hydrated', {
-          statusIds,
-          deletedStatuses,
-        });
-      } catch (e) {
-        console.error('Failed to hydrate statuses:', e);
-      }
-    })();
-  }, [instance, masto]);
+  const { hydrateCache } = useTimelineHydration({
+    instance,
+    cacheAge,
+    cachedData,
+    cacheAgeThreshold: CACHE_AGE,
+  });
 
   useEffect(() => {
     hydrateCache();
