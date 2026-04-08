@@ -20,7 +20,6 @@ import {
   groupContext,
   getScrollAnchor,
 } from '../utils/timeline-utils';
-import useInterval from '../utils/useInterval';
 import usePageVisibility from '../utils/usePageVisibility';
 import useScrollFn from '../utils/useScrollFn';
 
@@ -39,6 +38,7 @@ import { useTimelineCache } from './use-timeline-cache';
 import { useTimelineHydration } from './use-timeline-hydration';
 import { useTimelineItems } from './use-timeline-items';
 import { useTimelineScrollAnchor } from './use-timeline-scroll-anchor';
+import { useTimelineUpdates } from './use-timeline-updates';
 
 // Batch size (Mastodon API limit is around 20-40)
 const BATCH_SIZE = 20;
@@ -228,34 +228,29 @@ function Timeline2({
   //   loadItems();
   // }, [clearWhenRefresh, refresh]);
 
-  const checkUpdates = useCallback(async () => {
-    if (!minID.current) return;
-    const hasUpdates = await checkForUpdates({
-      minID: minID.current,
-    });
-    setShowNewer(hasUpdates);
-  }, [checkForUpdates]);
+  const { checkUpdates, lastHiddenTime } = useTimelineUpdates({
+    checkForUpdates,
+    minID,
+    checkForUpdatesInterval,
+    enabled: visible && !showNewer,
+  });
 
-  const lastHiddenTime = useRef();
   usePageVisibility(
     (visible) => {
       if (firstLoad.current) return;
       if (visible) {
         const timeDiff = Date.now() - lastHiddenTime.current;
         if (!lastHiddenTime.current || timeDiff > 1000 * 3) {
-          checkUpdates();
+          checkUpdates().then((hasUpdates) => {
+            if (hasUpdates) setShowNewer(true);
+          });
         }
       } else {
         lastHiddenTime.current = Date.now();
       }
       setVisible(visible);
     },
-    [checkUpdates],
-  );
-
-  useInterval(
-    checkUpdates,
-    visible && !showNewer ? checkForUpdatesInterval : null,
+    [checkUpdates, lastHiddenTime],
   );
 
   useLayoutEffect(() => {
