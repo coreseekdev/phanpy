@@ -4,14 +4,12 @@ import { Fragment } from 'preact';
 import { memo } from 'preact/compat';
 import type { ComponentChildren, JSX } from 'preact';
 
-import { api } from '../utils/api';
 import { getInstanceURL } from '../utils/protocol';
 import shortenNumber from '../utils/shorten-number';
 import states, { statusKey } from '../utils/states';
 import { getCurrentAccountID } from '../utils/store-utils';
 import useTruncated from '../utils/useTruncated';
 
-import Avatar from './avatar';
 import FollowRequestButtons from './follow-request-buttons';
 import Icon from './icon';
 import Link from './link';
@@ -21,6 +19,7 @@ import NOTIFICATION_ICONS from './notification/notification-icons';
 import notificationTextContent from './notification/notification-text-content';
 import { SEVERED_RELATIONSHIPS_TEXT, MODERATION_WARNING_TEXT } from './notification/notification-text-constants';
 import { analyzeNotificationTypes, determinePollType, calculateNotificationCount, checkIsFiltered } from './notification/notification-utils';
+import { NotificationAvatars, SampleNotificationAvatars } from './notification/notification-avatars';
 
 const AVATARS_LIMIT = 30;
 
@@ -154,71 +153,6 @@ function Notification({
   const formattedCreatedAt =
     notification.createdAt && new Date(notification.createdAt).toLocaleString();
 
-  const genericAccountsHeading: string =
-    {
-      'favourite+reblog': t`Boosted/Liked by…`,
-      favourite: t`Liked by…`,
-      reblog: t`Boosted by…`,
-      follow: t`Followed by…`,
-    }[type] || t`Accounts`;
-  const showRemoteAccounts =
-    (type === 'favourite+reblog' ||
-      type === 'favourite' ||
-      type === 'reblog' ||
-      type === 'admin.sign_up') &&
-    expandAccounts === 'remote';
-  const handleOpenGenericAccounts = () => {
-    if (showRemoteAccounts) {
-      states.showGenericAccounts = {
-        heading: genericAccountsHeading,
-        accounts: _accounts,
-        fetchAccounts: async () => {
-          const keyAccounts = await Promise.allSettled(
-            _groupKeys.map(async (gKey: string) => {
-              const iterator = masto.v2.notifications
-                .$select(gKey)
-                .accounts.list()
-                .values();
-              return [gKey, (await iterator.next()).value];
-            }),
-          );
-          const accs: any[] = [];
-          for (const keyAccount of keyAccounts) {
-            const [key, keyAccountsList] = (keyAccount as any).value;
-            const theType = /^favourite/.test(key as string)
-              ? 'favourite'
-              : /^reblog/.test(key as string)
-                ? 'reblog'
-                : null;
-            for (const acc of keyAccountsList) {
-              const theAccount = accs.find((a) => a.id === acc.id);
-              if (theAccount && theType) {
-                theAccount._types.push(theType);
-              } else {
-                if (theType) acc._types = [theType];
-                accs.push(acc);
-              }
-            }
-          }
-          return {
-            done: true,
-            value: accs,
-          };
-        },
-        showReactions: type === 'favourite+reblog',
-        postID: statusKey(actualStatusID, instance),
-      };
-    } else {
-      states.showGenericAccounts = {
-        heading: genericAccountsHeading,
-        accounts: _accounts,
-        showReactions: type === 'favourite+reblog',
-        excludeRelationshipAttrs: type === 'follow' ? ['followedBy'] : [],
-        postID: statusKey(actualStatusID, instance),
-      };
-    }
-  };
-
   console.debug('RENDER Notification', notification.id);
 
   if (status?.filtered && checkIsFiltered(status, currentAccount, isSelf)) {
@@ -314,109 +248,23 @@ function Notification({
           </>
         )}
         {_accounts?.length > 1 && (
-          <p class="avatars-stack">
-            {_accounts.slice(0, AVATARS_LIMIT).map((account: any) => (
-              <Fragment key={account.id}>
-                <a
-                  key={account.id}
-                  href={account.url}
-                  rel="noopener"
-                  class="account-avatar-stack"
-                  onClick={(e: MouseEvent) => {
-                    e.preventDefault();
-                    states.showAccount = account;
-                  }}
-                >
-                  <Avatar
-                    url={account.avatarStatic}
-                    size={
-                      _accounts.length <= 10
-                        ? 'xxl'
-                        : _accounts.length < 20
-                          ? 'xl'
-                          : 'l'
-                    }
-                    key={account.id}
-                    alt={`${account.displayName} @${account.acct}`}
-                    squircle={account?.bot}
-                  />
-                  {type === 'favourite+reblog' && (
-                    <div class="account-sub-icons">
-                      {account._types.map((theType: string) => (
-                        <Icon
-                          icon={NOTIFICATION_ICONS[theType]}
-                          size="s"
-                          class={`${theType}-icon`}
-                        />
-                      ))}
-                    </div>
-                  )}
-                </a>{' '}
-              </Fragment>
-            ))}
-            {showRemoteAccounts ? (
-              <button
-                type="button"
-                class="small plain"
-                data-group-keys={_groupKeys?.join(' ')}
-                onClick={handleOpenGenericAccounts}
-              >
-                +
-                {(type === 'favourite' ||
-                  type === 'reblog' ||
-                  type === 'admin.sign_up') &&
-                  notificationsCount - _accounts.length}
-                <Icon icon="chevron-down" />
-              </button>
-            ) : (
-              <button
-                type="button"
-                class="small plain"
-                onClick={handleOpenGenericAccounts}
-              >
-                {_accounts.length > AVATARS_LIMIT &&
-                  `+${_accounts.length - AVATARS_LIMIT}`}
-                <Icon icon="chevron-down" />
-              </button>
-            )}
-          </p>
+          <NotificationAvatars
+            _accounts={_accounts}
+            _groupKeys={_groupKeys}
+            type={type}
+            instance={instance}
+            statusID={actualStatusID}
+            notificationsCount={notificationsCount}
+            sampleAccounts={sampleAccounts}
+          />
         )}
         {!_accounts?.length && sampleAccounts?.length > 1 && (
-          <p class="avatars-stack">
-            {sampleAccounts.map((account: any) => (
-              <Fragment key={account.id}>
-                <a
-                  key={account.id}
-                  href={account.url}
-                  rel="noopener"
-                  class="account-avatar-stack"
-                  onClick={(e: MouseEvent) => {
-                    e.preventDefault();
-                    states.showAccount = account;
-                  }}
-                >
-                  <Avatar
-                    url={account.avatarStatic}
-                    size="xxl"
-                    key={account.id}
-                    alt={`${account.displayName} @${account.acct}`}
-                    squircle={account?.bot}
-                  />
-                </a>{' '}
-              </Fragment>
-            ))}
-            {notificationsCount > sampleAccounts.length && status?.id && (
-              <Link
-                to={
-                  instance ? `/${instance}/s/${status.id}` : `/s/${status.id}`
-                }
-                class="button small plain centered"
-              >
-                +{notificationsCount - sampleAccounts.length}
-                <Icon icon="chevron-right" />
-              </Link>
-            )}
-          </p>
+          <SampleNotificationAvatars
+            sampleAccounts={sampleAccounts}
+            instance={instance}
+            statusID={status?.id}
+            notificationsCount={notificationsCount}
+          />
         )}
         {_statuses?.length > 1 && (
           <ul class="notification-group-statuses">
