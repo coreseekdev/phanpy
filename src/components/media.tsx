@@ -1,6 +1,5 @@
 import { Trans, useLingui } from '@lingui/react/macro';
 import { getBlurHashAverageColor } from 'fast-blurhash';
-import { Fragment } from 'preact';
 import { memo } from 'preact/compat';
 import type { ComponentChildren, JSX } from 'preact';
 import {
@@ -29,6 +28,7 @@ import Icon from './icon';
 import Link from './link';
 
 import AltBadge from './alt-badge';
+import MediaFigure from './media-figure';
 
 const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
 
@@ -226,31 +226,6 @@ function Media({
   ) {
     showInlineDesc = true;
   }
-  const Figure: any = !showInlineDesc
-    ? Fragment
-    : (props: { children?: ComponentChildren; [key: string]: unknown }) => {
-        const { children, ...restProps } = props;
-        return (
-          <figure {...restProps}>
-            {children}
-            <figcaption
-              class="media-caption"
-              lang={lang}
-              dir="auto"
-              onClick={(e: MouseEvent) => {
-                e.preventDefault();
-                e.stopPropagation();
-                states.showMediaAlt = {
-                  alt: description,
-                  lang,
-                };
-              }}
-            >
-              {description}
-            </figcaption>
-          </figure>
-        );
-      };
 
   const postViewState = () =>
     window.matchMedia('(min-width: calc(40em + 350px))').matches
@@ -315,7 +290,7 @@ function Media({
     }, [mediaURL]);
 
     return (
-      <Figure>
+      <MediaFigure caption={showInlineDesc ? description : null} lang={lang}>
         <Parent
           ref={parentRef}
           class={`media media-image ${className}`}
@@ -467,7 +442,7 @@ function Media({
             </a>
           </div>
         )}
-      </Figure>
+      </MediaFigure>
     );
   } else if (
     type === 'gifv' ||
@@ -524,7 +499,7 @@ function Media({
     `;
 
     return (
-      <Figure>
+      <MediaFigure caption={showInlineDesc ? description : null} lang={lang}>
         <Parent
           ref={parentRef}
           class={`media ${className} media-${isGIF ? 'gif' : 'video'} ${
@@ -696,12 +671,12 @@ function Media({
             <AltBadge alt={description} lang={lang} index={altIndex} />
           )}
         </Parent>
-      </Figure>
+      </MediaFigure>
     );
   } else if (type === 'audio' || isAudioMaybe) {
     const formattedDuration = formatDuration(original.duration);
     return (
-      <Figure>
+      <MediaFigure caption={showInlineDesc ? description : null} lang={lang}>
         <Parent
           class={`media media-audio ${className}`}
           data-formatted-duration={
@@ -758,7 +733,7 @@ function Media({
             </>
           )}
         </Parent>
-      </Figure>
+      </MediaFigure>
     );
   }
 }
