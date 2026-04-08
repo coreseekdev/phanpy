@@ -1119,7 +1119,7 @@ msgstr ""
 
 #: src/components/keyboard-shortcuts-help.tsx:165
 #: src/components/nav-menu/explore-menu-items.tsx:16
-#: src/components/search-form.tsx:213
+#: src/components/search-form.tsx:214
 #: src/components/shortcut-form.tsx:34
 #: src/components/shortcuts-settings.tsx:50
 #: src/components/shortcuts-settings.tsx:179
@@ -1739,75 +1739,71 @@ msgstr ""
 msgid "Open"
 msgstr "Open"
 
-#: src/components/poll.tsx:148
-msgid "{optionVotesCount, plural, one {# vote} other {# votes}}"
-msgstr "{optionVotesCount, plural, one {# vote} other {# votes}}"
-
-#: src/components/poll.tsx:155
-msgid "Voted"
-msgstr "Voted"
-
-#: src/components/poll.tsx:179
-#: src/components/poll.tsx:378
-#: src/components/poll.tsx:382
-msgid "Hide results"
-msgstr "Hide results"
-
 #. placeholder {0}: options.length
-#: src/components/poll.tsx:184
-#: src/components/poll.tsx:279
-#: src/components/poll.tsx:295
+#: src/components/poll-meta.tsx:46
+#: src/components/poll-results.tsx:105
+#: src/components/poll.tsx:160
 msgid "{0, plural, one {# choice} other {# choices}}"
 msgstr "{0, plural, one {# choice} other {# choices}}"
 
-#: src/components/poll.tsx:210
-msgid "Unable to vote in poll"
-msgstr "Unable to vote in poll"
-
-#: src/components/poll.tsx:268
-msgid "Vote"
-msgstr "Vote"
-
 #. placeholder {0}: shortenNumber(votesCount)
 #. placeholder {1}: shortenNumber(votesCount)
-#: src/components/poll.tsx:305
+#: src/components/poll-meta.tsx:56
 msgid "{votesCount, plural, one {<0>{0}</0> vote} other {<1>{1}</1> votes}}"
 msgstr "{votesCount, plural, one {<0>{0}</0> vote} other {<1>{1}</1> votes}}"
 
 #. placeholder {0}: shortenNumber(votersCount)
 #. placeholder {1}: shortenNumber(votersCount)
-#: src/components/poll.tsx:326
+#: src/components/poll-meta.tsx:77
 msgid "{votersCount, plural, one {<0>{0}</0> voter} other {<1>{1}</1> voters}}"
 msgstr "{votersCount, plural, one {<0>{0}</0> voter} other {<1>{1}</1> voters}}"
 
-#: src/components/poll.tsx:352
+#: src/components/poll-meta.tsx:101
 msgid "Ended <0/>"
 msgstr "Ended <0/>"
 
-#: src/components/poll.tsx:357
+#: src/components/poll-meta.tsx:106
 msgid "Ended"
 msgstr "Ended"
 
-#: src/components/poll.tsx:361
+#: src/components/poll-meta.tsx:110
 msgid "Ending <0/>"
 msgstr "Ending <0/>"
 
-#: src/components/poll.tsx:366
+#: src/components/poll-meta.tsx:115
 msgid "Ending"
 msgstr "Ending"
 
-#: src/components/poll.tsx:378
-#: src/components/poll.tsx:382
+#: src/components/poll-meta.tsx:127
+#: src/components/poll-meta.tsx:131
+#: src/components/poll-results.tsx:100
+msgid "Hide results"
+msgstr "Hide results"
+
+#: src/components/poll-meta.tsx:127
+#: src/components/poll-meta.tsx:131
 msgid "Show results"
 msgstr "Show results"
 
-#: src/components/poll.tsx:400
-#: src/components/poll.tsx:402
+#: src/components/poll-meta.tsx:144
+#: src/components/poll-meta.tsx:146
 #: src/pages/scheduled-posts.tsx:100
 #: src/pages/status.tsx:1562
 #: src/pages/status.tsx:1585
 msgid "Refresh"
 msgstr ""
+
+#: src/components/poll-results.tsx:71
+msgid "{optionVotesCount, plural, one {# vote} other {# votes}}"
+msgstr "{optionVotesCount, plural, one {# vote} other {# votes}}"
+
+#: src/components/poll-results.tsx:78
+msgid "Voted"
+msgstr "Voted"
+
+#: src/components/poll.tsx:149
+msgid "Vote"
+msgstr "Vote"
 
 #: src/components/post-embed-modal.tsx:206
 #: src/components/status-menu/status-share-menu.tsx:86
@@ -1987,7 +1983,7 @@ msgid "Cleared recent searches"
 msgstr "Cleared recent searches"
 
 #: src/components/recent-searches.tsx:53
-#: src/components/search-form.tsx:338
+#: src/components/search-form.tsx:339
 msgid "Recent searches"
 msgstr "Recent searches"
 
@@ -2301,27 +2297,27 @@ msgstr ""
 msgid "Send Report <0>+ Block profile</0>"
 msgstr ""
 
-#: src/components/search-form.tsx:18
+#: src/components/search-form.tsx:19
 msgid "Posts with <0>{query}</0>"
 msgstr ""
 
-#: src/components/search-form.tsx:26
+#: src/components/search-form.tsx:27
 msgid "Accounts with <0>{query}</0>"
 msgstr ""
 
-#: src/components/search-form.tsx:37
+#: src/components/search-form.tsx:38
 msgid "Posts tagged with <0>{hashtag}</0>"
 msgstr "Posts tagged with <0>{hashtag}</0>"
 
-#: src/components/search-form.tsx:46
+#: src/components/search-form.tsx:47
 msgid "{query} <0>‒ accounts, hashtags & posts</0>"
 msgstr ""
 
-#: src/components/search-form.tsx:144
+#: src/components/search-form.tsx:145
 msgid "Look up <0>{query}</0>"
 msgstr ""
 
-#: src/components/search-form.tsx:371
+#: src/components/search-form.tsx:372
 #: src/pages/home.tsx:266
 msgid "See all"
 msgstr ""

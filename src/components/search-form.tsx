@@ -4,10 +4,11 @@ import { useImperativeHandle, useMemo, useRef, useState } from 'preact/hooks';
 import { useSearchParams } from 'react-router-dom';
 
 import { api } from '../utils/api';
-import { addToSearchHistory, getSearchHistory } from '../utils/search-history';
+import { addToSearchHistory } from '../utils/search-history';
 
 import Icon from './icon';
 import Link from './link';
+import useSearchHistory from '../hooks/useSearchHistory';
 
 // Helper function to generate search item data (label and URL)
 export const generateSearchItemData = (query: string, queryType: string | null, instance: string) => {
@@ -85,10 +86,10 @@ const SearchForm = forwardRef<any, SearchFormProps>((props, ref) => {
     },
   }));
 
-  const searchHistory = useMemo(
-    () => getSearchHistory({ limit: 5 }),
-    [props?.hidden],
-  );
+  const searchHistory = useSearchHistory({
+    limit: 5,
+    deps: [props?.hidden],
+  });
 
   const searchSuggestionsData = useMemo(() => {
     if (!query) return [];
