@@ -678,44 +678,6 @@ function Status({
     );
   }, [createdAtDate]);
 
-  // const boostStatus = async () => {
-  //   if (!sameInstance || !authenticated) {
-  //     alert(unauthInteractionErrorMessage);
-  //     return false;
-  //   }
-  //   try {
-  //     if (!reblogged) {
-  //       let confirmText = 'Boost this post?';
-  //       if (mediaNoDesc) {
-  //         confirmText += '\n\n⚠️ Some media have no descriptions.';
-  //       }
-  //       const yes = confirm(confirmText);
-  //       if (!yes) {
-  //         return false;
-  //       }
-  //     }
-  //     // Optimistic
-  //     states.statuses[sKey] = {
-  //       ...status,
-  //       reblogged: !reblogged,
-  //       reblogsCount: reblogsCount + (reblogged ? -1 : 1),
-  //     };
-  //     if (reblogged) {
-  //       const newStatus = await masto.v1.statuses.$select(id).unreblog();
-  //       saveStatus(newStatus, instance);
-  //       return true;
-  //     } else {
-  //       const newStatus = await masto.v1.statuses.$select(id).reblog();
-  //       saveStatus(newStatus, instance);
-  //       return true;
-  //     }
-  //   } catch (e) {
-  //     console.error(e);
-  //     // Revert optimistism
-  //     states.statuses[sKey] = status;
-  //     return false;
-  //   }
-  // };
   const confirmBoostStatus = async () => {
     if (!sameInstance || !authenticated) {
       alert(unauthInteractionErrorMessage);
@@ -826,13 +788,6 @@ function Status({
     } catch (e) {}
   };
 
-  // const differentLanguage =
-  //   !!language &&
-  //   language !== targetLanguage &&
-  //   !localeMatch([language], [targetLanguage]) &&
-  //   !contentTranslationHideLanguages.find(
-  //     (l) => language === l || localeMatch([language], [l]),
-  //   );
   const contentTranslationHideLanguages =
     snapStates.settings.contentTranslationHideLanguages || [];
   const [differentLanguage, setDifferentLanguage] = useState(
@@ -1019,6 +974,103 @@ function Status({
     isSizeLarge,
   });
 
+  // Group common props for sub-components to reduce prop drilling
+  const commonProps = {
+    status,
+    instance,
+    size,
+    readOnly,
+    quoted,
+    previewMode,
+    authenticated,
+    sameInstance,
+    sKey,
+    id,
+    url,
+    username,
+    acct,
+    emojis,
+    isSizeLarge,
+  };
+
+  const actionProps = {
+    ...commonProps,
+    enableCommentHint,
+    replyStatus,
+    confirmBoostStatus,
+    favouriteStatus,
+    bookmarkStatus,
+    currentAccount,
+    isSelf,
+    isPublic,
+    canBoost,
+    canQuote,
+    quoteDisabled,
+    quoteText,
+    quoteMetaText,
+    reblogsCount,
+    favouritesCount,
+    quotesCount,
+    repliesCount,
+    mentionsCount,
+    reblogged,
+    favourited,
+    bookmarked,
+    muted,
+    pinned,
+    editedAt,
+    visibility,
+    _deleted,
+    tooManyMentions,
+    unauthInteractionErrorMessage,
+    menuFooter,
+    emojiReactions,
+    replyModeMenuItems,
+    StatusMenuItems,
+  };
+
+  const headerProps = {
+    ...commonProps,
+    showReplyParent,
+    withinContext,
+    onStatusLinkClick,
+    isContextMenuOpen,
+    contextMenuProps,
+    setContextMenuProps,
+    setIsContextMenuOpen,
+    inReplyToAccount,
+    inReplyToId,
+    mentions,
+    spoilerText,
+    visibility,
+    createdAt,
+    editedAt,
+    isThread,
+    showCommentHint,
+    showCommentCount,
+    quoteDomain,
+  };
+
+  const contentProps = {
+    ...commonProps,
+    enableTranslate,
+    forceTranslate: forceTranslate || inlineTranslate,
+    languageAutoDetected,
+    language,
+    mediaFirst,
+    withinContext,
+    spoilerText,
+    sensitive,
+    content,
+    poll,
+    mediaAttachments,
+    card,
+    quote,
+    tags,
+    filterInfo,
+    onMediaClick,
+  };
+
   const hotkeysEnabled = !readOnly && !previewMode && !quoted;
   const rRef = useHotkeys(
     'r, shift+r',
@@ -1193,27 +1245,6 @@ function Status({
         <sup>{indices.map((i) => i + 1).join(' ')}</sup> {media.description}
       </div>
     ));
-
-    // return displayedMediaAttachments.map(
-    //   (media, i) =>
-    //     !!media.description && (
-    //       <div
-    //         key={media.id}
-    //         data-caption-index={i + 1}
-    //         onClick={(e) => {
-    //           e.preventDefault();
-    //           e.stopPropagation();
-    //           states.showMediaAlt = {
-    //             alt: media.description,
-    //             lang: language,
-    //           };
-    //         }}
-    //         title={media.description}
-    //       >
-    //         <sup>{i + 1}</sup> {media.description}
-    //       </div>
-    //     ),
-    // );
   }, [showMultipleMediaCaptions, displayedMediaAttachments, language]);
 
   const isThread = useMemo(() => {
@@ -1484,65 +1515,8 @@ function Status({
           </a>
         )}
         <div class="container">
-          <StatusHeader
-            status={status}
-            instance={instance}
-            size={size}
-            readOnly={readOnly}
-            showReplyParent={showReplyParent}
-            withinContext={withinContext}
-            quoted={quoted}
-            previewMode={previewMode}
-            onStatusLinkClick={onStatusLinkClick}
-            isContextMenuOpen={isContextMenuOpen}
-            contextMenuProps={contextMenuProps}
-            setContextMenuProps={setContextMenuProps}
-            setIsContextMenuOpen={setIsContextMenuOpen}
-            sKey={sKey}
-            inReplyToAccount={inReplyToAccount}
-            inReplyToId={inReplyToId}
-            mentions={mentions}
-            spoilerText={spoilerText}
-            visibility={visibility}
-            createdAt={createdAt}
-            editedAt={editedAt}
-            url={url}
-            isSizeLarge={isSizeLarge}
-            isThread={isThread}
-            showCommentHint={showCommentHint}
-            showCommentCount={showCommentCount}
-            repliesCount={repliesCount}
-            _deleted={_deleted}
-            quoteDomain={quoteDomain}
-          />
-          <StatusContent
-            status={status}
-            instance={instance}
-            size={size}
-            readOnly={readOnly}
-            enableTranslate={enableTranslate}
-            forceTranslate={forceTranslate || inlineTranslate}
-            languageAutoDetected={languageAutoDetected}
-            language={language}
-            mediaFirst={mediaFirst}
-            previewMode={previewMode}
-            withinContext={withinContext}
-            spoilerText={spoilerText}
-            sensitive={sensitive}
-            content={content}
-            poll={poll}
-            mediaAttachments={mediaAttachments}
-            emojis={emojis}
-            card={card}
-            quote={quote}
-            tags={tags}
-            filterInfo={filterInfo}
-            authenticated={authenticated}
-            sameInstance={sameInstance}
-            onMediaClick={onMediaClick}
-            quoted={quoted}
-            id={id}
-          />
+          <StatusHeader {...headerProps} />
+          <StatusContent {...contentProps} />
           {!isSizeLarge && (showCommentCount || showQuoteCount) && (
             <div class="content-comment-hint insignificant">
               {showCommentCount && (
@@ -1610,54 +1584,7 @@ function Status({
                   </>
                 )}
               </div>
-              <StatusActions
-                status={status}
-                instance={instance}
-                size={size}
-                readOnly={readOnly}
-                quoted={quoted}
-                enableCommentHint={enableCommentHint}
-                replyStatus={replyStatus}
-                confirmBoostStatus={confirmBoostStatus}
-                favouriteStatus={favouriteStatus}
-                bookmarkStatus={bookmarkStatus}
-                authenticated={authenticated}
-                sameInstance={sameInstance}
-                currentAccount={currentAccount}
-                isSelf={isSelf}
-                isPublic={isPublic}
-                canBoost={canBoost}
-                canQuote={canQuote}
-                quoteDisabled={quoteDisabled}
-                quoteText={quoteText}
-                quoteMetaText={quoteMetaText}
-                reblogsCount={reblogsCount}
-                favouritesCount={favouritesCount}
-                quotesCount={quotesCount}
-                repliesCount={repliesCount}
-                mentionsCount={mentionsCount}
-                reblogged={reblogged}
-                favourited={favourited}
-                bookmarked={bookmarked}
-                muted={muted}
-                pinned={pinned}
-                editedAt={editedAt}
-                visibility={visibility}
-                _deleted={_deleted}
-                tooManyMentions={tooManyMentions}
-                unauthInteractionErrorMessage={unauthInteractionErrorMessage}
-                menuFooter={menuFooter}
-                sKey={sKey}
-                username={username}
-                acct={acct}
-                url={url}
-                id={id}
-                emojis={emojis}
-                emojiReactions={emojiReactions}
-                isSizeLarge={isSizeLarge}
-                replyModeMenuItems={replyModeMenuItems}
-                StatusMenuItems={StatusMenuItems}
-              />
+              <StatusActions {...actionProps} />
             </>
           )}
         </div>
