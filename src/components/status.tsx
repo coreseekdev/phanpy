@@ -92,6 +92,7 @@ import {
 } from './status-utils';
 import { useStatusHotkeys } from '../hooks/useStatusHotkeys';
 import { useStatusModals, StatusModals } from '../hooks/useStatusModals';
+import { useStatusActions } from '../hooks/useStatusActions';
 
 const SHOW_COMMENT_COUNT_LIMIT = 280;
 const INLINE_TRANSLATE_LIMIT = 140;
@@ -586,8 +587,6 @@ function Status({
     0,
   );
 
-  const unauthInteractionErrorMessage = t`Sorry, your current logged-in server can't interact with this post from another server.`;
-
   const textWeight = useCallback(
     () =>
       Math.max(
@@ -645,23 +644,36 @@ function Status({
 
   const postQuoteApprovalPolicy = getPostQuoteApprovalPolicy(quoteApproval);
 
-  const replyStatus = (e, replyMode = 'all') => {
-    if (!sameInstance || !authenticated) {
-      return alert(unauthInteractionErrorMessage);
-    }
-    // syntheticEvent comes from MenuItem
-    if (e?.shiftKey || e?.syntheticEvent?.shiftKey) {
-      const newWin = openCompose({
-        replyToStatus: status,
-        replyMode,
-      });
-      if (newWin) return;
-    }
-    showCompose({
-      replyToStatus: status,
-      replyMode,
-    });
-  };
+  // Extract action handlers to custom hook
+  const {
+    replyStatus,
+    confirmBoostStatus,
+    favouriteStatus,
+    favouriteStatusNotify,
+    bookmarkStatus,
+    bookmarkStatusNotify,
+    unauthInteractionErrorMessage,
+  } = useStatusActions({
+    status,
+    instance,
+    authenticated,
+    sameInstance,
+    currentAccount,
+    isSelf,
+    isPublic,
+    canBoost,
+    username,
+    acct,
+    id,
+    sKey,
+    reblogged,
+    favourited,
+    bookmarked,
+    reblogsCount,
+    favouritesCount,
+    isSizeLarge,
+    t,
+  });
 
   // Check if media has no descriptions
   const mediaNoDesc = useMemo(() => {
@@ -675,116 +687,6 @@ function Status({
       (new Date() - createdAtDate) / (1000 * 60 * 60 * 24 * 30),
     );
   }, [createdAtDate]);
-
-  const confirmBoostStatus = async () => {
-    if (!sameInstance || !authenticated) {
-      alert(unauthInteractionErrorMessage);
-      return false;
-    }
-    try {
-      // Optimistic
-      states.statuses[sKey] = {
-        ...status,
-        reblogged: !reblogged,
-        reblogsCount: reblogsCount + (reblogged ? -1 : 1),
-      };
-      if (reblogged) {
-        const newStatus = await masto.v1.statuses.$select(id).unreblog();
-        saveStatus(newStatus, instance);
-      } else {
-        const newStatus = await masto.v1.statuses.$select(id).reblog();
-        saveStatus(newStatus, instance);
-      }
-      return true;
-    } catch (e) {
-      console.error(e);
-      // Revert optimistism
-      states.statuses[sKey] = status;
-      return false;
-    }
-  };
-
-  const favouriteStatus = async () => {
-    if (!sameInstance || !authenticated) {
-      alert(unauthInteractionErrorMessage);
-      return false;
-    }
-    try {
-      // Optimistic
-      states.statuses[sKey] = {
-        ...status,
-        favourited: !favourited,
-        favouritesCount: favouritesCount + (favourited ? -1 : 1),
-      };
-      if (favourited) {
-        const newStatus = await masto.v1.statuses.$select(id).unfavourite();
-        saveStatus(newStatus, instance);
-      } else {
-        const newStatus = await masto.v1.statuses.$select(id).favourite();
-        saveStatus(newStatus, instance);
-      }
-      return true;
-    } catch (e) {
-      console.error(e);
-      // Revert optimistism
-      states.statuses[sKey] = status;
-      return false;
-    }
-  };
-  const favouriteStatusNotify = async () => {
-    haptics.trigger('light');
-    try {
-      const done = await favouriteStatus();
-      if (!isSizeLarge && done) {
-        showToast(
-          favourited
-            ? t`Unliked @${username || acct}'s post`
-            : t`Liked @${username || acct}'s post`,
-        );
-      }
-    } catch (e) {}
-  };
-
-  const bookmarkStatus = async () => {
-    if (!supports('@mastodon/post-bookmark')) return;
-    if (!sameInstance || !authenticated) {
-      alert(unauthInteractionErrorMessage);
-      return false;
-    }
-    try {
-      // Optimistic
-      states.statuses[sKey] = {
-        ...status,
-        bookmarked: !bookmarked,
-      };
-      if (bookmarked) {
-        const newStatus = await masto.v1.statuses.$select(id).unbookmark();
-        saveStatus(newStatus, instance);
-      } else {
-        const newStatus = await masto.v1.statuses.$select(id).bookmark();
-        saveStatus(newStatus, instance);
-      }
-      return true;
-    } catch (e) {
-      console.error(e);
-      // Revert optimistism
-      states.statuses[sKey] = status;
-      return false;
-    }
-  };
-  const bookmarkStatusNotify = async () => {
-    haptics.trigger('light');
-    try {
-      const done = await bookmarkStatus();
-      if (!isSizeLarge && done) {
-        showToast(
-          bookmarked
-            ? t`Unbookmarked @${username || acct}'s post`
-            : t`Bookmarked @${username || acct}'s post`,
-        );
-      }
-    } catch (e) {}
-  };
 
   const contentTranslationHideLanguages =
     snapStates.settings.contentTranslationHideLanguages || [];
@@ -970,6 +872,7 @@ function Status({
     sKey,
     statusRef,
     isSizeLarge,
+    unauthInteractionErrorMessage,
   });
 
   // Group common props for sub-components to reduce prop drilling
