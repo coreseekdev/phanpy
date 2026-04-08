@@ -11,6 +11,7 @@ import useTruncated from '../utils/useTruncated';
 import EmojiText from './emoji-text';
 import Icon from './icon';
 import RelativeTime from './relative-time';
+import { usePollOptions } from './usePollOptions';
 import { calculatePollVotesCount, calculateRoundPrecision } from './poll-utils';
 
 const POLL_OPTIONS_BATCH_SIZE = 40;
@@ -32,10 +33,6 @@ export default function Poll({
 }: PollProps) {
   const { t } = useLingui();
   const [uiState, setUIState] = useState<string>('default');
-  const [visibleOptionsCount, setVisibleOptionsCount] = useState(
-    POLL_OPTIONS_BATCH_SIZE,
-  );
-  const loadMoreRef = useRef<HTMLDivElement>(null);
   const {
     expired,
     expiresAt,
@@ -62,31 +59,12 @@ export default function Poll({
 
   const resultsView =
     (showResults && optionsHaveVoteCounts) || voted || expired;
+
+  const { visibleOptionsCount, loadMoreRef } = usePollOptions({
+    options,
+    resultsView,
+  });
   const [selectedOptions, setSelectedOptions] = useState<number[] | number | null>(multiple ? [] : null);
-
-  useEffect(() => {
-    if (!loadMoreRef.current) return;
-    if (visibleOptionsCount >= options.length) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting) {
-          setVisibleOptionsCount((prev) =>
-            Math.min(prev + POLL_OPTIONS_BATCH_SIZE, options.length),
-          );
-        }
-      },
-      { threshold: 0.1 },
-    );
-
-    observer.observe(loadMoreRef.current);
-
-    return () => observer.disconnect();
-  }, [visibleOptionsCount, options.length]);
-
-  useEffect(() => {
-    setVisibleOptionsCount(POLL_OPTIONS_BATCH_SIZE);
-  }, [resultsView, options.length]);
 
   const voteOptionsSelectionCount = multiple
     ? (selectedOptions as number[]).length
