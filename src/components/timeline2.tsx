@@ -8,7 +8,6 @@ import {
   useRef,
   useState,
 } from 'preact/hooks';
-import { useThrottledCallback } from 'use-debounce';
 
 import { api } from '../utils/api';
 import FilterContext from '../utils/filter-context';
@@ -18,10 +17,8 @@ import {
   dedupeBoosts,
   filterHiddenStatuses,
   groupContext,
-  getScrollAnchor,
 } from '../utils/timeline-utils';
 import usePageVisibility from '../utils/usePageVisibility';
-import useScrollFn from '../utils/useScrollFn';
 
 import Icon from './icon';
 import Link from './link';
@@ -39,6 +36,7 @@ import { useTimelineHydration } from './use-timeline-hydration';
 import { useTimelineItems } from './use-timeline-items';
 import { useTimelineScrollAnchor } from './use-timeline-scroll-anchor';
 import { useTimelineScrollRestoration } from './use-timeline-scroll-restoration';
+import { useTimelineScrollTracking } from './use-timeline-scroll-tracking';
 import { useTimelineUpdates } from './use-timeline-updates';
 
 // Batch size (Mastodon API limit is around 20-40)
@@ -156,49 +154,18 @@ function Timeline2({
 
   const headerRef = useRef<HTMLElement>(null);
 
+  const { resetScrollDirection } = useTimelineScrollTracking({
+    id,
+    scrollableRef,
+    items,
+    headerRef,
+  });
+
   // Cache items whenever they change
   useEffect(() => {
     if (firstLoad.current) return;
     saveCache({ items, showNewer, showOlder });
   }, [items, showNewer, showOlder, saveCache]);
-
-  // Throttled scroll handler to cache scroll position
-  const cacheScrollAnchor = useThrottledCallback(() => {
-    if (!scrollableRef.current || items.length === 0) return;
-
-    const scrollAnchor = getScrollAnchor(scrollableRef.current);
-    if (scrollAnchor) {
-      const cacheKey = `timeline2-${id}`;
-      const cached = store.account.get(cacheKey) || {};
-      store.account.set(cacheKey, {
-        ...cached,
-        scrollAnchor,
-      });
-    }
-  }, 500);
-
-  const scrollFnCallback = useCallback(
-    ({ scrollDirection, nearReachStart }) => {
-      if (headerRef.current) {
-        console.log('🔍 scrollFnCallback', {
-          scrollDirection,
-          nearReachStart,
-        });
-        headerRef.current.hidden = scrollDirection === 'end' && !nearReachStart;
-      }
-      // Cache scroll position on scroll
-      cacheScrollAnchor();
-    },
-    [cacheScrollAnchor],
-  );
-  const { resetScrollDirection } = useScrollFn(
-    {
-      scrollableRef,
-      distanceFromEnd: 2,
-      scrollThresholdStart: 44,
-    },
-    scrollFnCallback,
-  );
 
   // Restore from cache or load fresh items on mount
   useEffect(() => {
