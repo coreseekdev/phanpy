@@ -1,7 +1,7 @@
 import styles from './compose.module.css';
 
 import type { Status } from 'masto';
-import { msg, plural } from '@lingui/core/macro';
+import { msg } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { MenuDivider, MenuItem } from '@szhsin/react-menu';
 import { deepEqual } from 'fast-equals';
@@ -19,10 +19,7 @@ import localeMatch from '../utils/locale-match';
 import localeCode2Text from '../utils/localeCode2Text';
 import mem from '../utils/mem';
 import openCompose from '../utils/open-compose';
-import {
-  getPostQuoteApprovalPolicy,
-  supportsNativeQuote,
-} from '../utils/quote-utils';
+import { getPostQuoteApprovalPolicy } from '../utils/quote-utils';
 import RTF from '../utils/relative-time-format';
 import showToast from '../utils/show-toast';
 import states from '../utils/states';
@@ -35,7 +32,6 @@ import {
 } from '../utils/store-utils';
 import stringLength from '../utils/string-length';
 import supports from '../utils/supports';
-import unfurlMastodonLink from '../utils/unfurl-link';
 import urlRegexObj from '../utils/url-regex';
 import useCloseWatcher from '../utils/useCloseWatcher';
 import useInterval from '../utils/useInterval';
@@ -69,6 +65,7 @@ import Status from './status';
 import TextExpander from './text-expander';
 
 import { useComposeFormSubmit } from '../hooks/use-compose-form-submit';
+import { useComposeMedia } from '../hooks/use-compose-media';
 
 const supportedLanguagesMap = supportedLanguages.reduce((acc, l) => {
   const [code, common, native] = l;
@@ -133,22 +130,6 @@ const ADD_LABELS = {
 };
 
 const DEFAULT_SCHEDULED_AT = Math.max(10 * 60 * 1000, MIN_SCHEDULED_AT); // 10 mins
-
-function isMimeTypeSupported(fileType: string, supportedMimeTypes?: string[]): boolean {
-  if (!supportedMimeTypes) return true;
-  if (supportedMimeTypes.includes(fileType)) return true;
-
-  // If type is not supported, try to find a supported type with the same subtype
-  // E.g. application/ogg -> audio/ogg
-  const [suffixType, subtype] = fileType.split('/');
-  const subTypeMap = {};
-  supportedMimeTypes.forEach((mimeType) => {
-    const [t, st] = mimeType.split('/');
-    subTypeMap[st] = t;
-  });
-
-  return !!subTypeMap[subtype];
-}
 
 function fixLanguage(language: string | null | undefined): string | null {
   if (!language || typeof language !== 'string') return null;
@@ -232,17 +213,37 @@ function Compose({
   const [visibility, setVisibility] = useState('public');
   const [quoteApprovalPolicy, setQuoteApprovalPolicy] = useState('public');
   const [sensitive, setSensitive] = useState(false);
-  const [sensitiveMedia, setSensitiveMedia] = useState(false);
   const [language, setLanguage] = useState(
     store.session.get('currentLanguage') || DEFAULT_LANG,
   );
   const prevLanguage = useRef(language);
-  const [mediaAttachments, setMediaAttachments] = useState([]);
   const [poll, setPoll] = useState(null);
   const [scheduledAt, setScheduledAt] = useState(null);
   const [quoteSuggestion, setQuoteSuggestion] = useState(null);
   const [localQuoteStatus, setLocalQuoteStatus] = useState(quoteStatus);
   const [quoteCleared, setQuoteCleared] = useState(false);
+
+  const {
+    mediaAttachments,
+    sensitiveMedia,
+    setSensitiveMedia,
+    processFiles,
+    handlePastedLink,
+    removeMedia,
+    updateMediaDescription,
+    setMediaAttachments,
+  } = useComposeMedia({
+    instance,
+    maxMediaAttachments,
+    configuration,
+    editStatus,
+    currentQuoteStatus,
+    quoteStatus,
+    visibility,
+    poll,
+    setQuoteSuggestion,
+    setLocalQuoteStatus,
+  });
 
   const prefs = getPreferences();
 
@@ -268,127 +269,6 @@ function Compose({
     onClose,
     setUIState,
   });
-
-  // Quote eligibility logic duplicated from status.jsx
-  const checkQuoteEligibility = (status) => {
-    if (!supportsNativeQuote()) return false;
-
-    const { visibility, quoteApproval, account } = status;
-    const isSelf = currentAccountInfo && currentAccountInfo.id === account.id;
-    const isPublic = ['public', 'unlisted'].includes(visibility);
-    const isMineAndPrivate = isSelf && visibility === 'private';
-
-    const isQuoteAutomaticallyAccepted =
-      quoteApproval?.currentUser === 'automatic' &&
-      (isPublic || isMineAndPrivate);
-    const isQuoteManuallyAccepted =
-      quoteApproval?.currentUser === 'manual' && (isPublic || isMineAndPrivate);
-
-    if (!isPublic && !isSelf) {
-      return false;
-    } else if (isQuoteAutomaticallyAccepted) {
-      return true;
-    } else if (isQuoteManuallyAccepted) {
-      return true;
-    } else {
-      return false;
-    }
-  };
-
-  const processFiles = async (files) => {
-    const supportedFiles = [];
-    const unsupportedFiles = [];
-    for (const file of files || []) {
-      if (!isMimeTypeSupported(file.type, supportedMimeTypes)) {
-        unsupportedFiles.push(file);
-      } else {
-        supportedFiles.push(file);
-      }
-    }
-
-    if (unsupportedFiles.length > 0) {
-      alert(
-        plural(unsupportedFiles.length, {
-          one: `File ${unsupportedFiles[0].name} is not supported.`,
-          other: `Files ${lf.format(
-            unsupportedFiles.map((f) => f.name),
-          )} are not supported.`,
-        }),
-      );
-    }
-
-    if (supportedFiles.length > 0) {
-      // Auto-cut-off files to avoid exceeding maxMediaAttachments
-      let allowedFiles = supportedFiles;
-      if (maxMediaAttachments !== undefined) {
-        const max = maxMediaAttachments - mediaAttachments.length;
-        if (max <= 0) {
-          alert(
-            plural(maxMediaAttachments, {
-              one: 'You can only attach up to 1 file.',
-              other: 'You can only attach up to # files.',
-            }),
-          );
-          return;
-        }
-        allowedFiles = allowedFiles.slice(0, max);
-      }
-      return Promise.all(
-        allowedFiles.map(async (file) => ({
-          fileData: await file.arrayBuffer(),
-          fileName: file.name,
-          type: file.type,
-          size: file.size,
-          url: URL.createObjectURL(file),
-          id: null,
-          description: null,
-        })),
-      );
-    }
-    return null;
-  };
-
-  const handlePastedLink = async (url) => {
-    // Handle QP links
-    if (supportsNativeQuote()) {
-      // Quotes cannot coexist with media attachments or polls
-      if (mediaAttachments.length > 0 || poll) {
-        return;
-      }
-
-      // Cannot add/remove/replace current quote when editing
-      if (editStatus) {
-        return;
-      }
-
-      // Don't show quote suggestion when visibility is 'direct'
-      if (visibility === 'direct') {
-        return;
-      }
-
-      try {
-        const unfurledData = await unfurlMastodonLink(instance, url);
-        if (unfurledData?.id) {
-          const status =
-            states.statuses[`${unfurledData.instance}/${unfurledData.id}`];
-          if (status && checkQuoteEligibility(status)) {
-            // Don't show suggestion if it's the same as current quote
-            if (currentQuoteStatus?.id === status.id) {
-              return;
-            }
-
-            setQuoteSuggestion({
-              status,
-              instance: unfurledData.instance,
-              url: unfurledData.originalURL,
-            });
-          }
-        }
-      } catch (error) {
-        console.error(error);
-      }
-    }
-  };
 
   const oninputTextarea = () => {
     if (!textareaRef.current) return;
@@ -1413,19 +1293,10 @@ function Compose({
                     supportedMimeTypes={supportedMimeTypes}
                     descriptionLimit={descriptionLimit}
                     onDescriptionChange={(value) => {
-                      setMediaAttachments((attachments) => {
-                        const newAttachments = [...attachments];
-                        newAttachments[i] = {
-                          ...newAttachments[i],
-                          description: value,
-                        };
-                        return newAttachments;
-                      });
+                      updateMediaDescription(i, value);
                     }}
                     onRemove={() => {
-                      setMediaAttachments((attachments) => {
-                        return attachments.filter((_, j) => j !== i);
-                      });
+                      removeMedia(i);
                     }}
                   />
                 );
