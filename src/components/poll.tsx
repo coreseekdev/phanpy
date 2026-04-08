@@ -11,6 +11,7 @@ import useTruncated from '../utils/useTruncated';
 import EmojiText from './emoji-text';
 import Icon from './icon';
 import RelativeTime from './relative-time';
+import { calculatePollVotesCount, calculateRoundPrecision } from './poll-utils';
 
 const POLL_OPTIONS_BATCH_SIZE = 40;
 
@@ -49,16 +50,12 @@ export default function Poll({
   } = poll;
   const expiresAtDate = !!expiresAt && new Date(expiresAt);
 
-  const pollVotesCount = multiple ? votersCount || votesCount : votesCount;
-  let roundPrecision = 0;
-
-  if (pollVotesCount <= 1000) {
-    roundPrecision = 0;
-  } else if (pollVotesCount <= 10000) {
-    roundPrecision = 1;
-  } else if (pollVotesCount <= 100000) {
-    roundPrecision = 2;
-  }
+  const pollVotesCount = calculatePollVotesCount({
+    multiple,
+    votersCount,
+    votesCount,
+  });
+  const roundPrecision = calculateRoundPrecision(pollVotesCount);
 
   const [showResults, setShowResults] = useState(false);
   const optionsHaveVoteCounts = options.every((o: any) => o.votesCount !== null);
