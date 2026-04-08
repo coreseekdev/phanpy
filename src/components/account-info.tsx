@@ -443,16 +443,17 @@ function AccountInfo({
                       ))}
                     </div>
                   )}
-                  <AccountStats
-                    account={info}
-                    instance={instance}
-                    authenticated={authenticated}
-                    standalone={standalone}
-                    fetchFollowers={fetchFollowers}
-                    fetchFollowing={fetchFollowing}
-                    isSelf={isSelf}
-                    familiarFollowers={familiarFollowers}
-                  />
+                </div>
+                <AccountStats
+                  account={info}
+                  instance={instance}
+                  authenticated={authenticated}
+                  standalone={standalone}
+                  fetchFollowers={fetchFollowers}
+                  fetchFollowing={fetchFollowing}
+                  isSelf={isSelf}
+                  familiarFollowers={familiarFollowers}
+                />
               </main>
               <footer>
                 <RelatedActions
