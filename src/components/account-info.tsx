@@ -1,8 +1,8 @@
 import styles from './account-info.module.css';
 
 import type { Account, AccountCredentials, Status } from 'masto';
-import { msg, plural } from '@lingui/core/macro';
-import { Plural, Trans, useLingui } from '@lingui/react/macro';
+import { msg } from '@lingui/core/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import {
   useCallback,
   useEffect,
@@ -15,10 +15,7 @@ import { api } from '../utils/api';
 import enhanceContent from '../utils/enhance-content';
 import getDomain from '../utils/get-domain';
 import handleContentLinks from '../utils/handle-content-links';
-import niceDateTime from '../utils/nice-date-time';
 import pmem from '../utils/pmem';
-import { supportsNativeQuote } from '../utils/quote-utils';
-import shortenNumber from '../utils/shorten-number';
 import showToast from '../utils/show-toast';
 import states, { hideAllModals } from '../utils/states';
 import {
@@ -31,7 +28,6 @@ import supports from '../utils/supports';
 import AccountBlock from './account-block';
 import AccountBanner from './account-banner';
 import AccountStats from './account-stats';
-import Avatar from './avatar';
 import EditProfileSheet from './edit-profile-sheet';
 import EmojiText from './emoji-text';
 import Endorsements from './endorsements';
@@ -265,30 +261,13 @@ function AccountInfo({
     }
   };
 
-  const renderPostingStats = async () => {
-    if (!id) return;
-    setPostingStatsUIState('loading');
-    try {
-      const stats = await memFetchPostingStats(id, masto);
-      setPostingStats(stats);
-      setPostingStatsUIState('default');
-    } catch (e) {
-      console.error(e);
-      setPostingStatsUIState('error');
-    }
-  };
-
   const onRelationshipChange = useCallback(
     ({ relationship, currentID }: { relationship: Record<string, unknown>; currentID: string }) => {
       if (!relationship.following) {
         renderFamiliarFollowers(currentID);
-        if (!standalone && statusesCount > 0) {
-          // Only render posting stats if not standalone and has posts
-          renderPostingStats();
-        }
       }
     },
-    [standalone, id, statusesCount],
+    [id],
   );
 
   const onProfileUpdate = useCallback(
@@ -464,315 +443,16 @@ function AccountInfo({
                       ))}
                     </div>
                   )}
-                  <div class={styles.stats}>
-                    <LinkOrDiv
-                      tabIndex={0}
-                      to={accountLink}
-                      onClick={() => {
-                        setTimeout(() => {
-                          states.showGenericAccounts = {
-                            id: 'followers',
-                            heading: t`Followers`,
-                            fetchAccounts: fetchFollowers,
-                            instance,
-                            excludeRelationshipAttrs: isSelf
-                              ? ['followedBy']
-                              : [],
-                            blankCopy: hideCollections
-                              ? t`This user has chosen to not make this information available.`
-                              : undefined,
-                          };
-                        }, 0);
-                      }}
-                    >
-                      {!!familiarFollowers.length && (
-                        <span class="shazam-container-horizontal">
-                          <span class={`shazam-container-inner ${styles['stats-avatars-bunch']}`}>
-                            {familiarFollowers.map((follower) => (
-                              <Avatar
-                                url={follower.avatarStatic}
-                                size="s"
-                                alt={`${follower.displayName} @${follower.acct}`}
-                                squircle={follower?.bot}
-                              />
-                            ))}
-                          </span>
-                        </span>
-                      )}
-                      <Plural
-                        value={followersCount}
-                        one={
-                          <Trans>
-                            <span title={followersCount}>
-                              {shortenNumber(followersCount)}
-                            </span>{' '}
-                            Follower
-                          </Trans>
-                        }
-                        other={
-                          <Trans>
-                            <span title={followersCount}>
-                              {shortenNumber(followersCount)}
-                            </span>{' '}
-                            Followers
-                          </Trans>
-                        }
-                      />
-                    </LinkOrDiv>
-                    <LinkOrDiv
-                      class="insignificant"
-                      tabIndex={0}
-                      to={accountLink}
-                      onClick={() => {
-                        setTimeout(() => {
-                          states.showGenericAccounts = {
-                            heading: t({
-                              id: 'following.stats',
-                              message: 'Following',
-                            }),
-                            fetchAccounts: fetchFollowing,
-                            instance,
-                            excludeRelationshipAttrs: isSelf
-                              ? ['following']
-                              : [],
-                            blankCopy: hideCollections
-                              ? t`This user has chosen to not make this information available.`
-                              : undefined,
-                          };
-                        }, 0);
-                      }}
-                    >
-                      <Plural
-                        value={followingCount}
-                        other={
-                          <Trans>
-                            <span title={followingCount}>
-                              {shortenNumber(followingCount)}
-                            </span>{' '}
-                            Following
-                          </Trans>
-                        }
-                      />
-                      <br />
-                    </LinkOrDiv>
-                    <LinkOrDiv
-                      class="insignificant"
-                      to={accountLink}
-                    >
-                      <Plural
-                        value={statusesCount}
-                        one={
-                          <Trans>
-                            <span title={statusesCount}>
-                              {shortenNumber(statusesCount)}
-                            </span>{' '}
-                            Post
-                          </Trans>
-                        }
-                        other={
-                          <Trans>
-                            <span title={statusesCount}>
-                              {shortenNumber(statusesCount)}
-                            </span>{' '}
-                            Posts
-                          </Trans>
-                        }
-                      />
-                    </LinkOrDiv>
-                    {!!createdAt && (
-                      <div class="insignificant">
-                        <Trans>
-                          Joined{' '}
-                          <time datetime={createdAt}>
-                            {niceDateTime(createdAt, {
-                              hideTime: true,
-                            })}
-                          </time>
-                        </Trans>
-                      </div>
-                    )}
-                  </div>
-                </div>
-                {!!postingStats && (
-                  <LinkOrDiv
-                    to={accountLink}
-                    class={styles['account-metadata-box']}
-                    onClick={
-                      import.meta.env.DEV && standalone
-                        ? () => {
-                            setPostingStats(undefined);
-                          }
-                        : undefined
-                    }
-                  >
-                    <div class="shazam-container">
-                      <div class="shazam-container-inner">
-                        {hasPostingStats ? (
-                          <div
-                            class={styles['posting-stats']}
-                            title={
-                              supportsNativeQuote()
-                                ? t`${(
-                                    postingStats.originals / postingStats.total
-                                  ).toLocaleString(i18n.locale || undefined, {
-                                    style: 'percent',
-                                  })} original posts, ${(
-                                    postingStats.replies / postingStats.total
-                                  ).toLocaleString(i18n.locale || undefined, {
-                                    style: 'percent',
-                                  })} replies, ${(
-                                    postingStats.quotes / postingStats.total
-                                  ).toLocaleString(i18n.locale || undefined, {
-                                    style: 'percent',
-                                  })} quotes, ${(
-                                    postingStats.boosts / postingStats.total
-                                  ).toLocaleString(i18n.locale || undefined, {
-                                    style: 'percent',
-                                  })} boosts`
-                                : t`${(
-                                    postingStats.originals / postingStats.total
-                                  ).toLocaleString(i18n.locale || undefined, {
-                                    style: 'percent',
-                                  })} original posts, ${(
-                                    postingStats.replies / postingStats.total
-                                  ).toLocaleString(i18n.locale || undefined, {
-                                    style: 'percent',
-                                  })} replies, ${(
-                                    postingStats.boosts / postingStats.total
-                                  ).toLocaleString(i18n.locale || undefined, {
-                                    style: 'percent',
-                                  })} boosts`
-                            }
-                          >
-                            <div>
-                              {postingStats.daysSinceLastPost < 365
-                                ? plural(postingStats.total, {
-                                    one: plural(
-                                      postingStats.daysSinceLastPost!,
-                                      {
-                                        one: `Last 1 post in the past 1 day`,
-                                        other: `Last 1 post in the past ${postingStats.daysSinceLastPost} days`,
-                                      },
-                                    ),
-                                    other: plural(
-                                      postingStats.daysSinceLastPost!,
-                                      {
-                                        one: `Last ${postingStats.total} posts in the past 1 day`,
-                                        other: `Last ${postingStats.total} posts in the past ${postingStats.daysSinceLastPost} days`,
-                                      },
-                                    ),
-                                  })
-                                : plural(postingStats.total, {
-                                    one: 'Last 1 post in the past year(s)',
-                                    other: `Last ${postingStats.total} posts in the past year(s)`,
-                                  })}
-                            </div>
-                            <div class={styles['posting-stats-bar']}>
-                              {postingStats.originals > 0 && (
-                                <div
-                                  class={`${styles['posting-stats-bar-section']} ${styles['posting-stats-bar-originals']}`}
-                                  style={{
-                                    '--percentage': `${
-                                      (postingStats.originals /
-                                        postingStats.total) *
-                                      100
-                                    }%`,
-                                  }}
-                                />
-                              )}
-                              {postingStats.replies > 0 && (
-                                <div
-                                  class={`${styles['posting-stats-bar-section']} ${styles['posting-stats-bar-replies']}`}
-                                  style={{
-                                    '--percentage': `${
-                                      (postingStats.replies /
-                                        postingStats.total) *
-                                      100
-                                    }%`,
-                                  }}
-                                />
-                              )}
-                              {postingStats.quotes > 0 && (
-                                <div
-                                  class={`${styles['posting-stats-bar-section']} ${styles['posting-stats-bar-quotes']}`}
-                                  style={{
-                                    '--percentage': `${
-                                      (postingStats.quotes /
-                                        postingStats.total) *
-                                      100
-                                    }%`,
-                                  }}
-                                />
-                              )}
-                              {postingStats.boosts > 0 && (
-                                <div
-                                  class={`${styles['posting-stats-bar-section']} ${styles['posting-stats-bar-boosts']}`}
-                                  style={{
-                                    '--percentage': `${
-                                      (postingStats.boosts /
-                                        postingStats.total) *
-                                      100
-                                    }%`,
-                                  }}
-                                />
-                              )}
-                            </div>
-                            <div class={styles['posting-stats-legends']}>
-                              <span class="ib">
-                                <span class={`${styles['posting-stats-legend-item']} ${styles['posting-stats-bar-originals']}`} />{' '}
-                                <Trans>Original</Trans>
-                              </span>{' '}
-                              <span class="ib">
-                                <span class={`${styles['posting-stats-legend-item']} ${styles['posting-stats-bar-replies']}`} />{' '}
-                                <Trans>Replies</Trans>
-                              </span>{' '}
-                              {supportsNativeQuote() && (
-                                <span class="ib">
-                                  <span class={`${styles['posting-stats-legend-item']} ${styles['posting-stats-bar-quotes']}`} />{' '}
-                                  <Trans>Quotes</Trans>
-                                </span>
-                              )}
-                              <span class="ib">
-                                <span class={`${styles['posting-stats-legend-item']} ${styles['posting-stats-bar-boosts']}`} />{' '}
-                                <Trans>Boosts</Trans>
-                              </span>
-                            </div>
-                          </div>
-                        ) : (
-                          <div class={styles['posting-stats']}>
-                            <Trans>Post stats unavailable.</Trans>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  </LinkOrDiv>
-                )}
-                {!moved && (
-                  <div class={styles['account-metadata-box']}>
-                    <div
-                      class="shazam-container no-animation"
-                      hidden={!!postingStats}
-                    >
-                      <div class="shazam-container-inner">
-                        <button
-                          type="button"
-                          class={styles['posting-stats-button']}
-                          disabled={postingStatsUIState === 'loading'}
-                          onClick={() => {
-                            renderPostingStats();
-                          }}
-                        >
-                          <div
-                            class={`${styles['posting-stats-icon']} ${
-                              postingStatsUIState === 'loading' ? styles.loading : ''
-                            }`}
-                          />
-                          <Trans>View post stats</Trans>{' '}
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                )}
+                  <AccountStats
+                    account={info}
+                    instance={instance}
+                    authenticated={authenticated}
+                    standalone={standalone}
+                    fetchFollowers={fetchFollowers}
+                    fetchFollowing={fetchFollowing}
+                    isSelf={isSelf}
+                    familiarFollowers={familiarFollowers}
+                  />
               </main>
               <footer>
                 <RelatedActions

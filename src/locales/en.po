@@ -13,6 +13,40 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
+#: src/components/account-banner.tsx:189
+#: src/components/related-actions.tsx:542
+msgid "Handle copied"
+msgstr "Handle copied"
+
+#: src/components/account-banner.tsx:192
+#: src/components/related-actions.tsx:545
+msgid "Unable to copy handle"
+msgstr "Unable to copy handle"
+
+#: src/components/account-banner.tsx:198
+#: src/components/related-actions.tsx:551
+msgid "Copy handle"
+msgstr ""
+
+#: src/components/account-banner.tsx:216
+#: src/components/related-actions.tsx:267
+#: src/components/related-actions.tsx:616
+#: src/components/shortcut-import-export.tsx:362
+msgid "QR code"
+msgstr "QR code"
+
+#: src/components/account-banner.tsx:222
+msgid "Go to original profile page"
+msgstr ""
+
+#: src/components/account-banner.tsx:240
+msgid "View profile image"
+msgstr "View profile image"
+
+#: src/components/account-banner.tsx:258
+msgid "View profile header"
+msgstr "View profile header"
+
 #: src/components/account-block.tsx:162
 msgid "Locked"
 msgstr ""
@@ -28,12 +62,12 @@ msgid "Last posted: {0}"
 msgstr ""
 
 #: src/components/account-block.tsx:189
-#: src/components/account-info.tsx:734
+#: src/components/account-info.tsx:402
 msgid "Automated"
 msgstr ""
 
 #: src/components/account-block.tsx:196
-#: src/components/account-info.tsx:739
+#: src/components/account-info.tsx:407
 #: src/components/status.tsx:460
 msgid "Group"
 msgstr ""
@@ -62,14 +96,16 @@ msgid "{followersCount, plural, one {# follower} other {# followers}}"
 msgstr ""
 
 #: src/components/account-block.tsx:235
-#: src/components/account-info.tsx:769
+#: src/components/account-info.tsx:437
 msgid "Verified"
 msgstr ""
 
 #. placeholder {0}: niceDateTime(createdAt, { hideTime: true, })
 #. placeholder {0}: niceDateTime(createdAt, { hideTime: true, })
+#. placeholder {0}: niceDateTime(createdAt, { hideTime: true, })
 #: src/components/account-block.tsx:250
-#: src/components/account-info.tsx:899
+#: src/components/account-info.tsx:567
+#: src/components/account-stats.tsx:254
 msgid "Joined <0>{0}</0>"
 msgstr ""
 
@@ -82,7 +118,8 @@ msgid "server domain name"
 msgstr ""
 
 #: src/components/account-info-mini.tsx:63
-#: src/components/account-info.tsx:790
+#: src/components/account-info.tsx:458
+#: src/components/account-stats.tsx:149
 #: src/components/compose.tsx:1617
 #: src/pages/settings.tsx:305
 #: src/utils/visibility-text.tsx:7
@@ -91,136 +128,114 @@ msgstr "Followers"
 
 #: src/components/account-info-mini.tsx:67
 #: src/components/account-info-mini.tsx:106
-#: src/components/account-info.tsx:797
-#: src/components/account-info.tsx:854
+#: src/components/account-info.tsx:465
+#: src/components/account-info.tsx:522
+#: src/components/account-stats.tsx:156
+#: src/components/account-stats.tsx:212
 msgid "This user has chosen to not make this information available."
 msgstr "This user has chosen to not make this information available."
 
 #. placeholder {0}: shortenNumber(followersCount)
 #. placeholder {1}: shortenNumber(followersCount)
 #: src/components/account-info-mini.tsx:73
-#: src/components/account-info.tsx:817
+#: src/components/account-info.tsx:485
 msgid "{followersCount, plural, one {<0>{0}</0> Follower} other {<1>{1}</1> Followers}}"
 msgstr "{followersCount, plural, one {<0>{0}</0> Follower} other {<1>{1}</1> Followers}}"
 
 #. js-lingui-explicit-id
 #: src/components/account-info-mini.tsx:99
-#: src/components/account-info.tsx:844
+#: src/components/account-info.tsx:512
+#: src/components/account-stats.tsx:202
 msgid "following.stats"
 msgstr "Following"
 
 #. placeholder {0}: shortenNumber(followingCount)
 #: src/components/account-info-mini.tsx:112
-#: src/components/account-info.tsx:860
+#: src/components/account-info.tsx:528
 msgid "{followingCount, plural, other {<0>{0}</0> Following}}"
 msgstr "{followingCount, plural, other {<0>{0}</0> Following}}"
 
 #. placeholder {0}: shortenNumber(statusesCount)
 #. placeholder {1}: shortenNumber(statusesCount)
 #: src/components/account-info-mini.tsx:125
-#: src/components/account-info.tsx:877
+#: src/components/account-info.tsx:545
 msgid "{statusesCount, plural, one {<0>{0}</0> Post} other {<1>{1}</1> Posts}}"
 msgstr "{statusesCount, plural, one {<0>{0}</0> Post} other {<1>{1}</1> Posts}}"
 
-#: src/components/account-info.tsx:134
+#: src/components/account-info.tsx:67
 msgid "View profile"
 msgstr "View profile"
 
-#: src/components/account-info.tsx:411
+#: src/components/account-info.tsx:303
 msgid "Unable to load account."
 msgstr "Unable to load account."
 
-#: src/components/account-info.tsx:426
+#: src/components/account-info.tsx:318
 msgid "Go to account page"
 msgstr "Go to account page"
 
-#: src/components/account-info.tsx:481
+#: src/components/account-info.tsx:373
 msgid "<0>{displayName}</0> has indicated that their new account is now:"
 msgstr "<0>{displayName}</0> has indicated that their new account is now:"
 
-#: src/components/account-info.tsx:625
-#: src/components/related-actions.tsx:542
-msgid "Handle copied"
-msgstr "Handle copied"
-
-#: src/components/account-info.tsx:628
-#: src/components/related-actions.tsx:545
-msgid "Unable to copy handle"
-msgstr "Unable to copy handle"
-
-#: src/components/account-info.tsx:634
-#: src/components/related-actions.tsx:551
-msgid "Copy handle"
-msgstr ""
-
-#: src/components/account-info.tsx:652
-#: src/components/related-actions.tsx:267
-#: src/components/related-actions.tsx:616
-#: src/components/shortcut-import-export.tsx:362
-msgid "QR code"
-msgstr "QR code"
-
-#: src/components/account-info.tsx:658
-msgid "Go to original profile page"
-msgstr ""
-
-#: src/components/account-info.tsx:676
-msgid "View profile image"
-msgstr "View profile image"
-
-#: src/components/account-info.tsx:694
-msgid "View profile header"
-msgstr "View profile header"
-
-#: src/components/account-info.tsx:710
-#: src/components/edit-profile-sheet.tsx:107
-#: src/components/related-actions.tsx:869
-msgid "Edit profile"
-msgstr ""
-
-#: src/components/account-info.tsx:729
+#: src/components/account-info.tsx:397
 msgid "In Memoriam"
 msgstr ""
 
 #. placeholder {0}: ( postingStats.originals / postingStats.total ).toLocaleString(i18n.locale || undefined, { style: 'percent', })
+#. placeholder {0}: ( postingStats.originals / postingStats.total ).toLocaleString(i18n.locale || undefined, { style: 'percent', })
+#. placeholder {1}: ( postingStats.replies / postingStats.total ).toLocaleString(i18n.locale || undefined, { style: 'percent', })
 #. placeholder {1}: ( postingStats.replies / postingStats.total ).toLocaleString(i18n.locale || undefined, { style: 'percent', })
 #. placeholder {2}: ( postingStats.quotes / postingStats.total ).toLocaleString(i18n.locale || undefined, { style: 'percent', })
+#. placeholder {2}: ( postingStats.quotes / postingStats.total ).toLocaleString(i18n.locale || undefined, { style: 'percent', })
 #. placeholder {3}: ( postingStats.boosts / postingStats.total ).toLocaleString(i18n.locale || undefined, { style: 'percent', })
-#: src/components/account-info.tsx:930
+#. placeholder {3}: ( postingStats.boosts / postingStats.total ).toLocaleString(i18n.locale || undefined, { style: 'percent', })
+#: src/components/account-info.tsx:598
+#: src/components/account-stats.tsx:283
 msgid "{0} original posts, {1} replies, {2} quotes, {3} boosts"
 msgstr "{0} original posts, {1} replies, {2} quotes, {3} boosts"
 
 #. placeholder {0}: ( postingStats.originals / postingStats.total ).toLocaleString(i18n.locale || undefined, { style: 'percent', })
+#. placeholder {0}: ( postingStats.originals / postingStats.total ).toLocaleString(i18n.locale || undefined, { style: 'percent', })
+#. placeholder {1}: ( postingStats.replies / postingStats.total ).toLocaleString(i18n.locale || undefined, { style: 'percent', })
 #. placeholder {1}: ( postingStats.replies / postingStats.total ).toLocaleString(i18n.locale || undefined, { style: 'percent', })
 #. placeholder {2}: ( postingStats.boosts / postingStats.total ).toLocaleString(i18n.locale || undefined, { style: 'percent', })
-#: src/components/account-info.tsx:947
+#. placeholder {2}: ( postingStats.boosts / postingStats.total ).toLocaleString(i18n.locale || undefined, { style: 'percent', })
+#: src/components/account-info.tsx:615
+#: src/components/account-stats.tsx:300
 msgid "{0} original posts, {1} replies, {2} boosts"
 msgstr "{0} original posts, {1} replies, {2} boosts"
 
 #. placeholder {0}: postingStats.total
+#. placeholder {1}: postingStats.daysSinceLastPost
 #. placeholder {1}: postingStats.daysSinceLastPost!
 #. placeholder {2}: postingStats.daysSinceLastPost
+#. placeholder {3}: postingStats.daysSinceLastPost
 #. placeholder {3}: postingStats.daysSinceLastPost!
 #. placeholder {4}: postingStats.total
 #. placeholder {5}: postingStats.total
 #. placeholder {6}: postingStats.daysSinceLastPost
-#: src/components/account-info.tsx:964
+#: src/components/account-info.tsx:632
+#: src/components/account-stats.tsx:317
 msgid "{0, plural, one {{1, plural, one {Last 1 post in the past 1 day} other {Last 1 post in the past {2} days}}} other {{3, plural, one {Last {4} posts in the past 1 day} other {Last {5} posts in the past {6} days}}}}"
 msgstr "{0, plural, one {{1, plural, one {Last 1 post in the past 1 day} other {Last 1 post in the past {2} days}}} other {{3, plural, one {Last {4} posts in the past 1 day} other {Last {5} posts in the past {6} days}}}}"
 
 #. placeholder {0}: postingStats.total
 #. placeholder {1}: postingStats.total
-#: src/components/account-info.tsx:980
+#: src/components/account-info.tsx:648
+#: src/components/account-stats.tsx:333
 msgid "{0, plural, one {Last 1 post in the past year(s)} other {Last {1} posts in the past year(s)}}"
 msgstr "{0, plural, one {Last 1 post in the past year(s)} other {Last {1} posts in the past year(s)}}"
 
-#: src/components/account-info.tsx:1038
+#: src/components/account-info.tsx:706
+#: src/components/account-stats.tsx:391
 #: src/pages/catchup.tsx:73
 #: src/pages/year-in-posts.tsx:1390
 msgid "Original"
 msgstr ""
 
-#: src/components/account-info.tsx:1042
+#: src/components/account-info.tsx:710
+#: src/components/account-stats.tsx:395
 #: src/components/status.tsx:1524
 #: src/pages/catchup.tsx:74
 #: src/pages/catchup.tsx:1594
@@ -231,7 +246,8 @@ msgstr ""
 msgid "Replies"
 msgstr ""
 
-#: src/components/account-info.tsx:1047
+#: src/components/account-info.tsx:715
+#: src/components/account-stats.tsx:400
 #: src/components/quotes-modal.tsx:88
 #: src/components/status.tsx:1529
 #: src/pages/catchup.tsx:75
@@ -240,7 +256,8 @@ msgstr ""
 msgid "Quotes"
 msgstr "Quotes"
 
-#: src/components/account-info.tsx:1052
+#: src/components/account-info.tsx:720
+#: src/components/account-stats.tsx:405
 #: src/pages/catchup.tsx:76
 #: src/pages/catchup.tsx:1596
 #: src/pages/catchup.tsx:2261
@@ -249,11 +266,13 @@ msgstr "Quotes"
 msgid "Boosts"
 msgstr ""
 
-#: src/components/account-info.tsx:1058
+#: src/components/account-info.tsx:726
+#: src/components/account-stats.tsx:411
 msgid "Post stats unavailable."
 msgstr "Post stats unavailable."
 
-#: src/components/account-info.tsx:1085
+#: src/components/account-info.tsx:753
+#: src/components/account-stats.tsx:438
 msgid "View post stats"
 msgstr "View post stats"
 
@@ -300,6 +319,31 @@ msgstr "View post stats"
 #: src/pages/status.tsx:1672
 msgid "Close"
 msgstr ""
+
+#. placeholder {0}: shortenNumber(followersCount)
+#: src/components/account-stats.tsx:179
+msgid "<0>{0}</0> Follower"
+msgstr "<0>{0}</0> Follower"
+
+#. placeholder {0}: shortenNumber(followersCount)
+#: src/components/account-stats.tsx:187
+msgid "<0>{0}</0> Followers"
+msgstr "<0>{0}</0> Followers"
+
+#. placeholder {0}: shortenNumber(followingCount)
+#: src/components/account-stats.tsx:221
+msgid "<0>{0}</0> Following"
+msgstr "<0>{0}</0> Following"
+
+#. placeholder {0}: shortenNumber(statusesCount)
+#: src/components/account-stats.tsx:235
+msgid "<0>{0}</0> Post"
+msgstr "<0>{0}</0> Post"
+
+#. placeholder {0}: shortenNumber(statusesCount)
+#: src/components/account-stats.tsx:243
+msgid "<0>{0}</0> Posts"
+msgstr "<0>{0}</0> Posts"
 
 #: src/components/add-remove-lists-sheet.tsx:56
 #: src/components/related-actions.tsx:492
@@ -726,6 +770,11 @@ msgstr ""
 #: src/components/edit-history-controls.tsx:57
 msgid "Exit"
 msgstr "Exit"
+
+#: src/components/edit-profile-sheet.tsx:107
+#: src/components/related-actions.tsx:869
+msgid "Edit profile"
+msgstr ""
 
 #: src/components/edit-profile-sheet.tsx:162
 msgid "Unable to update profile."
