@@ -1,16 +1,8 @@
 import styles from './custom-emojis-modal.module.css';
 
 import { Trans, useLingui } from '@lingui/react/macro';
-import { memo } from 'preact/compat';
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'preact/hooks';
+import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 
-import getCustomEmojis from '../utils/custom-emojis';
 import store from '../utils/store';
 
 import CustomEmojiButton from './custom-emoji-button';
@@ -19,6 +11,7 @@ import CustomEmojisList from './custom-emojis-list';
 import EmojiSizeControls from './emoji-size-controls';
 import Icon from './icon';
 import Loader from './loader';
+import useCustomEmojisLoader from './use-custom-emojis-loader';
 import useEmojiCategories from './use-emoji-categories';
 import useRecentlyUsedEmojis from './use-recently-used-emojis';
 import useEmojiSearch from './use-emoji-search';
@@ -46,25 +39,12 @@ function CustomEmojisModal({
   defaultSearchTerm,
 }: CustomEmojisModalProps) {
   const { t } = useLingui();
-  const [uiState, setUIState] = useState('default');
   const customEmojisList = useRef<CustomEmojiData[]>([]);
-  const [customEmojis, setCustomEmojis] = useState<CustomEmojiData[]>([]);
-  const searcherRef = useRef<unknown>(null);
-  useEffect(() => {
-    setUIState('loading');
-    (async () => {
-      try {
-        const [emojis, searcher] = await getCustomEmojis(instance, masto as never);
-        console.log('emojis', emojis);
-        searcherRef.current = searcher;
-        setCustomEmojis(emojis);
-        setUIState('default');
-      } catch (e) {
-        setUIState('error');
-        console.error(e);
-      }
-    })();
-  }, []);
+
+  const { uiState, customEmojis, searcherRef } = useCustomEmojisLoader({
+    instance,
+    masto,
+  });
 
   const scrollableRef = useRef<HTMLElement>(null);
   const [emojiSize, setEmojiSize] = useState(
