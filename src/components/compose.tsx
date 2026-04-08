@@ -54,6 +54,7 @@ import ScheduledAtField, {
   MIN_SCHEDULED_AT,
 } from './ScheduledAtField';
 import Status from './status';
+import { StatusPreview } from './compose-status-preview';
 import TextExpander from './text-expander';
 
 import { useComposeFormSubmit } from '../hooks/use-compose-form-submit';
@@ -62,15 +63,8 @@ import { useComposeDraft } from '../hooks/use-compose-draft';
 import { useComposeQuote } from '../hooks/use-compose-quote';
 import { useComposeCharacterCount } from '../hooks/use-compose-character-count';
 import { useComposeCloseConfirmation } from '../hooks/use-compose-close-confirmation';
+import { useComposeLanguages } from '../hooks/use-compose-languages';
 
-const supportedLanguagesMap = supportedLanguages.reduce((acc, l) => {
-  const [code, common, native] = l;
-  acc[code] = {
-    common,
-    native,
-  };
-  return acc;
-}, {});
 
 // Convert camelCase to kebab-case for language codes
 // e.g., "mnMong" → "mn-Mong", "msArab" → "ms-Arab"
@@ -631,45 +625,19 @@ function Compose({
   const [showEmoji2Picker, setShowEmoji2Picker] = useState(false);
   const [showGIFPicker, setShowGIFPicker] = useState(false);
 
-  const [autoDetectedLanguages, setAutoDetectedLanguages] = useState(null);
-  const [topSupportedLanguages, restSupportedLanguages] = useMemo(() => {
-    const topLanguages = [];
-    const restLanguages = [];
-    const { contentTranslationHideLanguages = [] } = states.settings;
-    supportedLanguages.forEach((l) => {
-      const [code] = l;
-      if (
-        code === language ||
-        code === prevLanguage.current ||
-        code === DEFAULT_LANG ||
-        contentTranslationHideLanguages.includes(code) ||
-        (autoDetectedLanguages?.length && autoDetectedLanguages.includes(code))
-      ) {
-        topLanguages.push(l);
-      } else {
-        restLanguages.push(l);
-      }
-    });
-    topLanguages.sort(([codeA, commonA], [codeB, commonB]) => {
-      if (codeA === language) return -1;
-      if (codeB === language) return 1;
-      return commonA.localeCompare(commonB);
-    });
-    restLanguages.sort(([codeA, commonA], [codeB, commonB]) =>
-      commonA.localeCompare(commonB),
-    );
-    return [topLanguages, restLanguages];
-  }, [language, autoDetectedLanguages]);
+  const {
+    autoDetectedLanguages,
+    setAutoDetectedLanguages,
+    topSupportedLanguages,
+    restSupportedLanguages,
+    highlightLanguageField,
+    supportedLanguagesMap,
+  } = useComposeLanguages({
+    language,
+    prevLanguage,
+    DEFAULT_LANG,
+  });
 
-  const replyToStatusMonthsAgo = useMemo(
-    () =>
-      !!replyToStatus?.createdAt &&
-      Math.floor(
-        (Date.now() - Date.parse(replyToStatus.createdAt)) /
-          (1000 * 60 * 60 * 24 * 30),
-      ),
-    [replyToStatus],
-  );
 
   const onMinimize = () => {
     saveDraft();
@@ -710,10 +678,6 @@ function Compose({
     }, 0);
   };
 
-  const highlightLanguageField =
-    language !== prevLanguage.current ||
-    (autoDetectedLanguages?.length &&
-      !autoDetectedLanguages.includes(language));
   const highlightVisibilityField = visibility !== 'public';
 
   const highlightQuoteApprovalPolicyField = quoteApprovalPolicy !== 'public';
@@ -888,36 +852,20 @@ function Compose({
           )}
         </div>
         {!!replyToStatus && (
-          <details class="status-preview" open>
-            <Status status={replyToStatus} size="s" previewMode />
-            <summary class="status-preview-legend reply-to">
-              {replyToStatusMonthsAgo > 0 ? (
-                <Trans>
-                  Replying to @
-                  {replyToStatus.account.acct || replyToStatus.account.username}
-                  &rsquo;s post (
-                  <strong>
-                    {rtf.format(-replyToStatusMonthsAgo, 'month')}
-                  </strong>
-                  )
-                </Trans>
-              ) : (
-                <Trans>
-                  Replying to @
-                  {replyToStatus.account.acct || replyToStatus.account.username}
-                  &rsquo;s post
-                </Trans>
-              )}
-            </summary>
-          </details>
+          <StatusPreview
+            status={replyToStatus}
+            currentAccountInfo={currentAccountInfo}
+            rtf={rtf}
+            type="reply"
+          />
         )}
         {!!editStatus && (
-          <details class="status-preview">
-            <Status status={editStatus} size="s" previewMode />
-            <summary class="status-preview-legend">
-              <Trans>Editing source post</Trans>
-            </summary>
-          </details>
+          <StatusPreview
+            status={editStatus}
+            currentAccountInfo={currentAccountInfo}
+            rtf={rtf}
+            type="edit"
+          />
         )}
         <form
           ref={formRef}
