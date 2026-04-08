@@ -55,6 +55,8 @@ import ScheduledAtField, {
 } from './ScheduledAtField';
 import Status from './status';
 import { StatusPreview } from './compose-status-preview';
+import { SchedulePostSection } from './compose-schedule-post';
+import { MediaAttachmentsList } from './compose-media-attachments';
 import TextExpander from './text-expander';
 
 import { useComposeFormSubmit } from '../hooks/use-compose-form-submit';
@@ -989,46 +991,17 @@ function Compose({
               }}
             />
           </div>
-          {mediaAttachments?.length > 0 && (
-            <div class="media-attachments">
-              {mediaAttachments.map((attachment, i) => {
-                const { id, file } = attachment;
-                const fileID = file?.size + file?.type + file?.name;
-                return (
-                  <MediaAttachment
-                    key={id || fileID || i}
-                    attachment={attachment}
-                    disabled={uiState === 'loading'}
-                    lang={language}
-                    supportedMimeTypes={supportedMimeTypes}
-                    descriptionLimit={descriptionLimit}
-                    onDescriptionChange={(value) => {
-                      updateMediaDescription(i, value);
-                    }}
-                    onRemove={() => {
-                      removeMedia(i);
-                    }}
-                  />
-                );
-              })}
-              <label class="media-sensitive">
-                <input
-                  name="sensitiveMedia"
-                  type="checkbox"
-                  checked={sensitiveMedia}
-                  disabled={uiState === 'loading'}
-                  onChange={(e) => {
-                    const sensitiveMedia = e.target.checked;
-                    setSensitiveMedia(sensitiveMedia);
-                  }}
-                />{' '}
-                <span>
-                  <Trans>Mark media as sensitive</Trans>
-                </span>{' '}
-                <Icon icon={`eye-${sensitiveMedia ? 'close' : 'open'}`} />
-              </label>
-            </div>
-          )}
+          <MediaAttachmentsList
+            mediaAttachments={mediaAttachments}
+            uiState={uiState}
+            language={language}
+            supportedMimeTypes={supportedMimeTypes}
+            descriptionLimit={descriptionLimit}
+            sensitiveMedia={sensitiveMedia}
+            setSensitiveMedia={setSensitiveMedia}
+            updateMediaDescription={updateMediaDescription}
+            removeMedia={removeMedia}
+          />
           {!!poll && (
             <ComposePoll
               lang={language}
@@ -1059,34 +1032,11 @@ function Compose({
               />
             </div>
           )}
-          {scheduledAt && (
-            <div class="toolbar scheduled-at">
-              <span>
-                <label>
-                  <Trans>
-                    Posting on{' '}
-                    <ScheduledAtField
-                      scheduledAt={scheduledAt}
-                      setScheduledAt={setScheduledAt}
-                    />
-                  </Trans>
-                </label>{' '}
-                <small class="tag insignificant">
-                  {getLocalTimezoneName()}
-                </small>
-              </span>
-              <button
-                type="button"
-                class="plain4 close-button small"
-                onClick={() => {
-                  setScheduledAt(null);
-                  focusLastFocusedField();
-                }}
-              >
-                <Icon icon="x" alt={t`Cancel`} />
-              </button>
-            </div>
-          )}
+          <SchedulePostSection
+            scheduledAt={scheduledAt}
+            setScheduledAt={setScheduledAt}
+            focusLastFocusedField={focusLastFocusedField}
+          />
           <QuoteSuggestion
             quoteSuggestion={quoteSuggestion}
             hasCurrentQuoteStatus={!!currentQuoteStatus?.id}

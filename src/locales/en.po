@@ -16,7 +16,7 @@ msgstr ""
 #: src/components/MediaModalControls.tsx:62
 #: src/components/account-sheet.tsx:45
 #: src/components/add-remove-lists-sheet.tsx:51
-#: src/components/compose.tsx:784
+#: src/components/compose.tsx:786
 #: src/components/custom-emojis-modal.tsx:88
 #: src/components/drafts.tsx:85
 #: src/components/edit-profile-sheet.tsx:102
@@ -217,7 +217,7 @@ msgstr ""
 
 #: src/components/account-info-mini.tsx:63
 #: src/components/account-stats.tsx:149
-#: src/components/compose.tsx:1444
+#: src/components/compose.tsx:1394
 #: src/pages/settings.tsx:305
 #: src/utils/visibility-text.tsx:7
 msgid "Followers"
@@ -450,6 +450,10 @@ msgstr "Scheduled Posts"
 msgid "Add to thread"
 msgstr "Add to thread"
 
+#: src/components/compose-media-attachments.tsx:65
+msgid "Mark media as sensitive"
+msgstr ""
+
 #. placeholder {0}: i + 1
 #: src/components/compose-poll.tsx:60
 msgid "Choice {0}"
@@ -464,7 +468,7 @@ msgid "Remove"
 msgstr ""
 
 #: src/components/compose-poll.tsx:97
-#: src/components/compose.tsx:1152
+#: src/components/compose.tsx:1102
 #: src/components/mention-modal.tsx:225
 #: src/components/shortcut-form.tsx:322
 #: src/pages/list.tsx:388
@@ -483,6 +487,10 @@ msgstr ""
 msgid "Remove poll"
 msgstr ""
 
+#: src/components/compose-schedule-post.tsx:23
+msgid "Posting on <0/>"
+msgstr "Posting on <0/>"
+
 #: src/components/compose-status-preview.tsx:35
 msgid "Editing source post"
 msgstr ""
@@ -498,66 +506,65 @@ msgstr ""
 msgid "Replying to @{0}’s post"
 msgstr ""
 
-#: src/components/compose.tsx:105
+#: src/components/compose.tsx:107
 msgid "Take photo or video"
 msgstr "Take photo or video"
 
-#: src/components/compose.tsx:106
+#: src/components/compose.tsx:108
 msgid "Add media"
 msgstr "Add media"
 
-#: src/components/compose.tsx:107
+#: src/components/compose.tsx:109
 msgid "Add custom emoji"
 msgstr ""
 
-#: src/components/compose.tsx:108
+#: src/components/compose.tsx:110
 msgid "Add GIF"
 msgstr "Add GIF"
 
-#: src/components/compose.tsx:109
+#: src/components/compose.tsx:111
 msgid "Add poll"
 msgstr ""
 
-#: src/components/compose.tsx:110
+#: src/components/compose.tsx:112
 msgid "Add content warning"
 msgstr "Add content warning"
 
-#: src/components/compose.tsx:111
+#: src/components/compose.tsx:113
 msgid "Schedule post"
 msgstr "Schedule post"
 
-#: src/components/compose.tsx:764
+#: src/components/compose.tsx:766
 msgid "Pop out"
 msgstr "Pop out"
 
-#: src/components/compose.tsx:772
+#: src/components/compose.tsx:774
 msgid "Minimize"
 msgstr "Minimize"
 
-#: src/components/compose.tsx:795
+#: src/components/compose.tsx:797
 msgid "Looks like you closed the parent window."
 msgstr "Looks like you closed the parent window."
 
-#: src/components/compose.tsx:802
+#: src/components/compose.tsx:804
 msgid "Looks like you already have a compose field open in the parent window and currently publishing. Please wait for it to be done and try again later."
 msgstr "Looks like you already have a compose field open in the parent window and currently publishing. Please wait for it to be done and try again later."
 
-#: src/components/compose.tsx:807
+#: src/components/compose.tsx:809
 msgid "Looks like you already have a compose field open in the parent window. Popping in this window will discard the changes you made in the parent window. Continue?"
 msgstr "Looks like you already have a compose field open in the parent window. Popping in this window will discard the changes you made in the parent window. Continue?"
 
-#: src/components/compose.tsx:849
+#: src/components/compose.tsx:851
 msgid "Pop in"
 msgstr "Pop in"
 
-#: src/components/compose.tsx:917
+#: src/components/compose.tsx:919
 #: src/components/status-content.tsx:229
 #: src/components/timeline-status-compact.tsx:63
 msgid "Content warning"
 msgstr ""
 
-#: src/components/compose.tsx:949
-#: src/components/compose.tsx:1086
+#: src/components/compose.tsx:951
 #: src/components/edit-profile-sheet.tsx:339
 #: src/components/import-accounts-selection.tsx:186
 #: src/components/open-link-sheet.tsx:81
@@ -566,85 +573,77 @@ msgstr ""
 msgid "Cancel"
 msgstr ""
 
-#: src/components/compose.tsx:957
+#: src/components/compose.tsx:959
 msgid "Post your reply"
 msgstr "Post your reply"
 
-#: src/components/compose.tsx:959
+#: src/components/compose.tsx:961
 msgid "Edit your post"
 msgstr "Edit your post"
 
-#: src/components/compose.tsx:961
+#: src/components/compose.tsx:963
 msgid "Ask a question"
 msgstr "Ask a question"
 
-#: src/components/compose.tsx:962
+#: src/components/compose.tsx:964
 msgid "What are you doing?"
 msgstr "What are you doing?"
 
-#: src/components/compose.tsx:1026
-msgid "Mark media as sensitive"
-msgstr ""
-
-#: src/components/compose.tsx:1066
-msgid "Posting on <0/>"
-msgstr "Posting on <0/>"
-
-#: src/components/compose.tsx:1364
+#: src/components/compose.tsx:1314
 #: src/components/quote-settings-sheet.tsx:89
 #: src/components/status.tsx:123
 #: src/pages/settings.tsx:347
 msgid "Anyone can quote"
 msgstr "Anyone can quote"
 
-#: src/components/compose.tsx:1367
+#: src/components/compose.tsx:1317
 #: src/components/quote-settings-sheet.tsx:92
 #: src/components/status.tsx:124
 #: src/pages/settings.tsx:350
 msgid "Your followers can quote"
 msgstr "Your followers can quote"
 
-#: src/components/compose.tsx:1370
+#: src/components/compose.tsx:1320
 #: src/components/quote-settings-sheet.tsx:95
 #: src/components/status.tsx:125
 #: src/pages/settings.tsx:353
 msgid "Only you can quote"
 msgstr "Only you can quote"
 
-#: src/components/compose.tsx:1410
+#: src/components/compose.tsx:1360
 msgid "Quotes can't be embedded in private mentions."
 msgstr "Quotes can't be embedded in private mentions."
 
-#: src/components/compose.tsx:1432
+#: src/components/compose.tsx:1382
 #: src/pages/settings.tsx:299
 #: src/utils/visibility-text.tsx:4
 msgid "Public"
 msgstr ""
 
-#: src/components/compose.tsx:1437
+#: src/components/compose.tsx:1387
 #: src/components/nav-menu/explore-menu-items.tsx:28
 #: src/components/shortcuts-settings.tsx:165
 #: src/utils/visibility-text.tsx:5
 msgid "Local"
 msgstr ""
 
-#: src/components/compose.tsx:1441
+#: src/components/compose.tsx:1391
 #: src/pages/settings.tsx:302
 #: src/utils/visibility-text.tsx:6
 msgid "Quiet public"
 msgstr "Quiet public"
 
-#: src/components/compose.tsx:1447
+#: src/components/compose.tsx:1397
 #: src/components/status-header.tsx:212
 #: src/utils/visibility-text.tsx:8
 msgid "Private mention"
 msgstr ""
 
-#: src/components/compose.tsx:1503
+#: src/components/compose.tsx:1453
 msgid "Schedule"
 msgstr "Schedule"
 
-#: src/components/compose.tsx:1505
+#: src/components/compose.tsx:1455
 #: src/components/keyboard-shortcuts-help.tsx:169
 #: src/components/status-menu/status-reply-menu.tsx:92
 #: src/components/status.tsx:1433
@@ -652,26 +651,26 @@ msgstr "Schedule"
 msgid "Reply"
 msgstr ""
 
-#: src/components/compose.tsx:1507
+#: src/components/compose.tsx:1457
 msgid "Update"
 msgstr "Update"
 
-#: src/components/compose.tsx:1508
+#: src/components/compose.tsx:1458
 msgctxt "Submit button in composer"
 msgid "Post"
 msgstr "Post"
 
-#: src/components/compose.tsx:1578
+#: src/components/compose.tsx:1528
 #: src/components/file-picker-input.tsx:68
 #: src/hooks/use-compose-media.ts:149
 msgid "{maxMediaAttachments, plural, one {You can only attach up to 1 file.} other {You can only attach up to # files.}}"
 msgstr ""
 
-#: src/components/compose.tsx:1590
+#: src/components/compose.tsx:1540
 msgid "Downloading GIF…"
 msgstr "Downloading GIF…"
 
-#: src/components/compose.tsx:1614
+#: src/components/compose.tsx:1564
 msgid "Failed to download GIF"
 msgstr "Failed to download GIF"
 
