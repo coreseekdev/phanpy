@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { forwardRef } from 'preact/compat';
 
 import Link from '../link';
-import useTruncated from '../utils/useTruncated';
+import useTruncated from '../../utils/useTruncated';
 
 export const TruncatedLink = forwardRef<
   HTMLAnchorElement,

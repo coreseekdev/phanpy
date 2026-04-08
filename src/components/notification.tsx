@@ -7,22 +7,18 @@ import type { JSX } from 'preact';
 import { api } from '../utils/api';
 import { isFiltered } from '../utils/filters';
 import { getInstanceURL } from '../utils/protocol';
-import shortenNumber from '../utils/shorten-number';
 import states, { statusKey } from '../utils/states';
 import { getCurrentAccountID } from '../utils/store-utils';
-import useTruncated from '../utils/useTruncated';
 
-import Avatar from './avatar';
-import CustomEmoji from './custom-emoji';
 import FollowRequestButtons from './follow-request-buttons';
 import Icon from './icon';
-import Link from './link';
 import NameText from './name-text';
-import Status from './status';
 import NOTIFICATION_ICONS from './notification/notification-icons';
 import notificationTextContent from './notification/notification-text-content';
 import { SEVERED_RELATIONSHIPS_TEXT, MODERATION_WARNING_TEXT } from './notification/notification-text-constants';
 import { useNotificationType } from './notification/use-notification-type';
+import { NotificationAvatars, SampleNotificationAvatars } from './notification/notification-avatars';
+import { NotificationStatuses, NotificationStatus } from './notification/notification-statuses';
 
 const AVATARS_LIMIT = 30;
 
@@ -59,11 +55,6 @@ function Notification({
     _notificationsCount,
     _sampleAccountsCount,
   } = notification;
-  let { type } = notification;
-
-  if ((notificationType === 'mention' || notificationType === 'quote') && !status) {
-    return null;
-  }
 
   const actualStatus = status?.reblog || status;
   const actualStatusID = actualStatus?.id;
@@ -80,6 +71,10 @@ function Notification({
     notification,
     status,
   });
+
+  if ((notificationType === 'mention' || notificationType === 'quote') && !status) {
+    return null;
+  }
 
   let text: any;
   if (notificationType === 'poll') {
@@ -327,176 +322,41 @@ function Notification({
           </>
         )}
         {_accounts?.length > 1 && (
-          <p class="avatars-stack">
-            {_accounts.slice(0, AVATARS_LIMIT).map((account: any) => (
-              <Fragment key={account.id}>
-                <a
-                  key={account.id}
-                  href={account.url}
-                  rel="noopener"
-                  class="account-avatar-stack"
-                  onClick={(e: MouseEvent) => {
-                    e.preventDefault();
-                    states.showAccount = account;
-                  }}
-                >
-                  <Avatar
-                    url={account.avatarStatic}
-                    size={
-                      _accounts.length <= 10
-                        ? 'xxl'
-                        : _accounts.length < 20
-                          ? 'xl'
-                          : 'l'
-                    }
-                    key={account.id}
-                    alt={`${account.displayName} @${account.acct}`}
-                    squircle={account?.bot}
-                  />
-                  {notificationType === 'favourite+reblog' && (
-                    <div class="account-sub-icons">
-                      {account._types.map((theType: string) => (
-                        <Icon
-                          icon={NOTIFICATION_ICONS[theType]}
-                          size="s"
-                          class={`${theType}-icon`}
-                        />
-                      ))}
-                    </div>
-                  )}
-                </a>{' '}
-              </Fragment>
-            ))}
-            {showRemoteAccounts ? (
-              <button
-                type="button"
-                class="small plain"
-                data-group-keys={_groupKeys?.join(' ')}
-                onClick={handleOpenGenericAccounts}
-              >
-                +
-                {(notificationType === 'favourite' ||
-                  notificationType === 'reblog' ||
-                  notificationType === 'admin.sign_up') &&
-                  notificationsCount - _accounts.length}
-                <Icon icon="chevron-down" />
-              </button>
-            ) : (
-              <button
-                type="button"
-                class="small plain"
-                onClick={handleOpenGenericAccounts}
-              >
-                {_accounts.length > AVATARS_LIMIT &&
-                  `+${_accounts.length - AVATARS_LIMIT}`}
-                <Icon icon="chevron-down" />
-              </button>
-            )}
-          </p>
+          <NotificationAvatars
+            _accounts={_accounts}
+            _groupKeys={_groupKeys}
+            type={notificationType}
+            instance={instance}
+            statusID={actualStatusID}
+            notificationsCount={notificationsCount}
+            sampleAccounts={sampleAccounts}
+          />
         )}
         {!_accounts?.length && sampleAccounts?.length > 1 && (
-          <p class="avatars-stack">
-            {sampleAccounts.map((account: any) => (
-              <Fragment key={account.id}>
-                <a
-                  key={account.id}
-                  href={account.url}
-                  rel="noopener"
-                  class="account-avatar-stack"
-                  onClick={(e: MouseEvent) => {
-                    e.preventDefault();
-                    states.showAccount = account;
-                  }}
-                >
-                  <Avatar
-                    url={account.avatarStatic}
-                    size="xxl"
-                    key={account.id}
-                    alt={`${account.displayName} @${account.acct}`}
-                    squircle={account?.bot}
-                  />
-                </a>{' '}
-              </Fragment>
-            ))}
-            {notificationsCount > sampleAccounts.length && status?.id && (
-              <Link
-                to={
-                  instance ? `/${instance}/s/${status.id}` : `/s/${status.id}`
-                }
-                class="button small plain centered"
-              >
-                +{notificationsCount - sampleAccounts.length}
-                <Icon icon="chevron-right" />
-              </Link>
-            )}
-          </p>
+          <SampleNotificationAvatars
+            sampleAccounts={sampleAccounts}
+            instance={instance}
+            statusID={status?.id}
+            notificationsCount={notificationsCount}
+          />
         )}
         {_statuses?.length > 1 && (
-          <ul class="notification-group-statuses">
-            {_statuses.map((status: any) => (
-              <li key={status.id}>
-                <TruncatedLink
-                  class={`status-link status-type-${notificationType}`}
-                  to={
-                    instance ? `/${instance}/s/${status.id}` : `/s/${status.id}`
-                  }
-                >
-                  <Status
-                    status={status}
-                    size="s"
-                    previewMode
-                    allowContextMenu
-                    allowFilters
-                  />
-                </TruncatedLink>
-              </li>
-            ))}
-          </ul>
+          <NotificationStatuses
+            _statuses={_statuses}
+            type={notificationType}
+            instance={instance}
+          />
         )}
         {status && (!_statuses?.length || _statuses?.length <= 1) && (
-          <TruncatedLink
-            class={`status-link status-type-${type}`}
-            to={
-              instance
-                ? `/${instance}/s/${actualStatusID}`
-                : `/s/${actualStatusID}`
-            }
-            onContextMenu={
-              !disableContextMenu
-                ? (e: MouseEvent) => {
-                    const post = (e.target as HTMLElement).querySelector('.status');
-                    if (post) {
-                      if (e.metaKey) return;
-                      e.preventDefault();
-                      post.dispatchEvent(
-                        new MouseEvent('contextmenu', {
-                          clientX: e.clientX,
-                          clientY: e.clientY,
-                        }),
-                      );
-                    }
-                  }
-                : undefined
-            }
-          >
-            {isStatic ? (
-              <Status
-                status={actualStatus}
-                size="s"
-                readOnly
-                allowContextMenu
-                allowFilters
-              />
-            ) : (
-              <Status
-                statusID={actualStatusID}
-                size="s"
-                readOnly
-                allowContextMenu
-                allowFilters
-              />
-            )}
-          </TruncatedLink>
+          <NotificationStatus
+            status={status}
+            actualStatus={actualStatus}
+            actualStatusID={actualStatusID}
+            type={notificationType}
+            instance={instance}
+            isStatic={isStatic}
+            disableContextMenu={disableContextMenu}
+          />
         )}
       </div>
     </div>

@@ -909,7 +909,7 @@ msgid "Rejected"
 msgstr ""
 
 #: src/components/generic-accounts.tsx:173
-#: src/components/notification.tsx:172
+#: src/components/notification.tsx:167
 #: src/pages/accounts.tsx:51
 #: src/pages/search.tsx:349
 #: src/pages/search.tsx:382
@@ -1526,37 +1526,37 @@ msgstr ""
 msgid "View all notifications"
 msgstr ""
 
-#: src/components/notification.tsx:90
+#: src/components/notification.tsx:85
 msgid "[Unknown notification type: {notificationType}]"
 msgstr "[Unknown notification type: {notificationType}]"
 
-#: src/components/notification.tsx:168
+#: src/components/notification.tsx:163
 #: src/components/status-menu/status-reaction-menu.tsx:42
 msgid "Boosted/Liked by…"
 msgstr ""
 
-#: src/components/notification.tsx:169
+#: src/components/notification.tsx:164
 msgid "Liked by…"
 msgstr ""
 
-#: src/components/notification.tsx:170
+#: src/components/notification.tsx:165
 msgid "Boosted by…"
 msgstr ""
 
-#: src/components/notification.tsx:171
+#: src/components/notification.tsx:166
 msgid "Followed by…"
 msgstr ""
 
-#: src/components/notification.tsx:298
-#: src/components/notification.tsx:314
+#: src/components/notification.tsx:293
+#: src/components/notification.tsx:309
 msgid "Learn more <0/>"
 msgstr ""
 
-#: src/components/notification.tsx:323
+#: src/components/notification.tsx:318
 msgid "View #Wrapstodon"
 msgstr "View #Wrapstodon"
 
-#: src/components/notification.tsx:509
+#: src/components/notification.tsx:369
 #: src/components/notification/notification-truncated-link.tsx:17
 #: src/components/quote-chain-modal.tsx:19
 #: src/components/status-utils.ts:191
