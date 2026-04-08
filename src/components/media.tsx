@@ -19,6 +19,8 @@ import states from '../utils/states';
 import Icon from './icon';
 import Link from './link';
 
+import AltBadge from './alt-badge';
+
 const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
 
 /*
@@ -30,40 +32,6 @@ gifv = Looping, soundless animation
 video = Video clip
 audio = Audio track
 */
-
-const dataAltLabel = 'ALT';
-
-interface AltBadgeProps {
-  alt?: string | null;
-  lang?: string;
-  index?: number;
-  [key: string]: unknown;
-}
-
-const AltBadge = (props: AltBadgeProps) => {
-  const { t } = useLingui();
-  const { alt, lang, index, ...rest } = props;
-  if (!alt || !alt.trim()) return null;
-  return (
-    <button
-      type="button"
-      class="alt-badge clickable"
-      {...rest}
-      onClick={(e: MouseEvent) => {
-        e.stopPropagation();
-        e.preventDefault();
-        states.showMediaAlt = {
-          alt,
-          lang,
-        };
-      }}
-      title={t`Media description`}
-    >
-      {dataAltLabel}
-      {!!index && <sup>{index}</sup>}
-    </button>
-  );
-};
 
 const MEDIA_CAPTION_LIMIT = 140;
 const MEDIA_CAPTION_LIMIT_LONGER = 280;
